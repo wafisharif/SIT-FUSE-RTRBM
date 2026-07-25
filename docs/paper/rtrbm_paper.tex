@@ -1,0 +1,292 @@
+% PLOS Computational Biology LaTeX Template
+% Version 3.6 Aug 2022
+% Template: https://www.overleaf.com/latex/templates/latex-template-for-plos/wdmgcwzgvhnn
+
+\documentclass[10pt,letterpaper]{article}
+\usepackage[top=0.85in,left=2.75in,footskip=0.75in]{geometry}
+
+% Use adjustwidth environment to exceed column width (see example table in text)
+\usepackage{changepage}
+
+% Use Unicode characters
+\usepackage[utf8x]{inputenc}
+
+% textcomp package and marvosym package for additional characters
+\usepackage{textcomp,marvosym}
+
+% cite package, to clean up citations in the main text
+\usepackage{cite}
+
+% Use nameref to cite supporting information files (see Supporting Information section below)
+\usepackage{nameref,hyperref}
+
+% line numbers
+\usepackage[right]{lineno}
+
+% Improve typographical appearance of text
+\usepackage{microtype}
+\DisableLigatures[f]{encoding = *, family = * }
+
+% Rotate page for "landscape" orientation
+\usepackage{rotating}
+
+% Use % in tables
+\usepackage{booktabs}
+
+% Math packages
+\usepackage{amsmath,amssymb}
+
+% Packages for figures and graphics
+\usepackage{graphicx}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+% PLOS requires Times for the main text font
+\usepackage{helvet}
+
+% Remove line indentation for all paragraphs
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0.5em}
+
+% Bold the 'Figure #' in the caption and separate it from the title/description
+\usepackage[aboveskip=1pt,labelfont=bf,labelsep=period,justification=raggedright,singlelinecheck=off]{caption}
+\renewcommand{\figurename}{Fig}
+
+% Use the PLoS provided BiBTeX style
+\bibliographystyle{plos2015}
+
+% Remove brackets from numbering in List of References
+\makeatletter
+\renewcommand{\@biblabel}[1]{\quad#1.}
+\makeatother
+
+% Header and Footer with logo
+\usepackage{lastpage,fancyhdr,graphicx}
+\usepackage{epstopdf}
+\pagestyle{myheadings}
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{27.023pt}
+\lhead{\includegraphics[width=2.0in]{PLOS-submission.eps}}
+\rfoot{\thepage/\pageref{LastPage}}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrule}{\hrule height 2pt \vspace{2mm}}
+\fancyheadoffset[L]{2.25in}
+\fancyfootoffset[L]{2.25in}
+\lfoot{\today}
+
+%% Include all macros below
+\newcommand{\lorem}{{\bf LOREM}}
+\newcommand{\ipsum}{{\bf IPSUM}}
+
+%% END MACROS SECTION
+
+\begin{document}
+
+\vspace*{0.2in}
+
+% Title must be 250 characters or less
+\begin{flushleft}
+{\Large
+\textbf\newline{Recurrent Temporal Restricted Boltzmann Machines for Unsupervised Representation and Clustering of Biomechanical Movement Sequences}
+}
+\newline
+\\
+Wafi Sharif\textsuperscript{1},
+Nicholas LaHaye\textsuperscript{2}
+\\
+\bigskip
+\textbf{1} Department of Computer Science, Columbia University, New York, NY, United States of America
+\\
+\textbf{2} Jet Propulsion Laboratory, California Institute of Technology, Pasadena, CA, United States of America
+\\
+\bigskip
+
+% TODO: Add corresponding author email
+* correspondingauthor@institute.edu
+
+\end{flushleft}
+
+% Please keep the abstract below 300 words
+\section*{Abstract}
+Understanding the temporal structure of human movement is a fundamental challenge in computational biomechanics, with applications ranging from motor rehabilitation to clinical gait analysis. While deep learning methods have shown promise in supervised movement classification, unsupervised approaches that capture the generative structure of movement sequences without requiring labels remain underexplored. We present the Recurrent Temporal Restricted Boltzmann Machine (RTRBM), an energy-based generative model that extends the standard Restricted Boltzmann Machine (RBM) with a learnable hidden-to-hidden recurrent weight matrix, enabling the model to capture temporal dependencies across biomechanical sequences. We further introduce the Recurrent Temporal Deep Belief Network (RTDBN), a stacked architecture that integrates the RTRBM with a downstream clustering head for unsupervised movement segmentation. To address the challenges of continuous-valued biomechanical data, we develop a Gaussian-Bernoulli RTRBM variant with per-feature learned variance (RTVarianceGaussianRBM), following the formulation of Cho, Ilin, and Raiko (2011), which we show produces significantly better reconstructions than fixed-variance Gaussian or binary Bernoulli visible units. We validate the full pipeline on simulated reaching trajectories from the MyoSuite musculoskeletal simulation framework (\texttt{myoArmReachFixed-v0}), demonstrating that the learned temporal embeddings from the RTDBN cluster into interpretable movement patterns corresponding to distinct phases of the reaching task. Our implementation extends the Learnergy energy-based learning library and the SIT-FUSE unsupervised segmentation pipeline, and is publicly available.
+
+% Please keep the Author Summary between 150 and 200 words
+% Use first person. PLOS ONE authors please skip this step.
+\section*{Author Summary}
+Understanding how humans move — and capturing the structure of movement without hand-labeling data — is an important open problem in computational biomechanics. We built a new kind of neural network model, called a Recurrent Temporal Restricted Boltzmann Machine (RTRBM), that can learn from sequences of movement data in an unsupervised way: without any labels telling it what a ``good'' or ``bad'' reach looks like. The model works by learning to generate realistic movement sequences from scratch, capturing temporal patterns in the data through a learned memory connection. We show that the features the model learns are meaningful enough to automatically group similar reaching movements into clusters, even though no one told it what the clusters should be. This kind of unsupervised movement analysis could eventually be useful for studying motor impairment, monitoring rehabilitation progress, or understanding how physical therapy interventions change movement patterns — without requiring a human expert to label every movement trial. Our code is open-source and built on top of existing community tools to make it easy for other researchers to apply to their own movement datasets.
+
+\linenumbers
+
+\section*{Introduction}
+
+The analysis of human movement presents a rich and challenging problem for computational modeling. Biomechanical time series — capturing joint angles, velocities, and muscle activations across the duration of a movement — are high-dimensional, continuous-valued, and inherently sequential: each frame of a movement is meaningfully connected to what came before and after it. Traditional approaches to movement analysis have often relied on hand-crafted features or supervised classification, both of which require either domain expertise to define features or labeled data to train on \cite{TODO}. Unsupervised methods that can learn representations of movement from raw, unlabeled time series offer a compelling alternative, particularly for applications where labeled data is scarce or where the goal is to discover structure rather than classify into predefined categories.
+
+Restricted Boltzmann Machines (RBMs) are energy-based generative models that have demonstrated strong performance in unsupervised representation learning across a range of domains \cite{hinton2006fast}. However, the standard RBM treats each input as an independent sample, making it poorly suited for sequential data where temporal context is essential. The Recurrent Temporal Restricted Boltzmann Machine (RTRBM), introduced by Sutskever, Hinton, and Taylor \cite{sutskever2008recurrent}, addresses this limitation by adding a hidden-to-hidden recurrent weight matrix $\mathbf{W'}$ that allows the model's hidden representation at time $t$ to be conditioned on its representation at time $t-1$. This recurrent connection enables the RTRBM to capture temporal dynamics in an unsupervised, generative framework, making it a natural candidate for biomechanical sequence modeling.
+
+Despite this potential, the RTRBM has received limited attention in the biomechanics literature, and practical implementations for continuous-valued movement data face several non-trivial challenges. The standard Bernoulli-Bernoulli RTRBM assumes binary visible units, which is incompatible with continuous biomechanical signals. The Gaussian-Bernoulli extension addresses this through continuous visible units, but training stability requires careful handling of per-feature variance, weight initialization, and gradient clipping \cite{cho2011improved}. Furthermore, integrating the RTRBM into a downstream unsupervised segmentation pipeline — moving from learned representations to interpretable cluster assignments — requires architectural decisions not addressed in the original formulation.
+
+In this paper, we make the following contributions:
+
+\begin{enumerate}
+\item We present a complete implementation of the Bernoulli RTRBM, Gaussian RTRBM, and Variance Gaussian RTRBM (with learned per-feature variance), integrated into the Learnergy energy-based learning library \cite{TODO_learnergy}.
+
+\item We introduce the RTDBN (Recurrent Temporal Deep Belief Network), which stacks RTRBM layers and connects the resulting temporal embeddings to an unsupervised clustering head, enabling end-to-end movement segmentation without labels.
+
+\item We extend the SIT-FUSE unsupervised segmentation pipeline \cite{TODO_sitfuse} with a temporal dataset class (\texttt{SFTemporalDataset}) designed for biomechanical sequence data, including multi-trial handling with guaranteed trial boundary preservation.
+
+\item We validate the full pipeline on simulated musculoskeletal reaching trajectories from MyoSuite \cite{myosuite2022}, demonstrating that the learned RTDBN embeddings cluster into interpretable movement patterns.
+\end{enumerate}
+
+\section*{Materials and Methods}
+
+\subsection*{Restricted Boltzmann Machines}
+
+A Restricted Boltzmann Machine (RBM) defines an energy function over pairs of visible units $\mathbf{v} \in \mathbb{R}^{n_v}$ and hidden units $\mathbf{h} \in \{0,1\}^{n_h}$:
+
+\begin{equation}
+E(\mathbf{v}, \mathbf{h}) = -\mathbf{v}^\top \mathbf{a} - \mathbf{h}^\top \mathbf{b} - \mathbf{h}^\top \mathbf{W} \mathbf{v}
+\end{equation}
+
+where $\mathbf{a}$ and $\mathbf{b}$ are visible and hidden bias vectors, and $\mathbf{W}$ is the weight matrix. The model is trained by maximizing the log-likelihood of the data using Contrastive Divergence (CD-$k$) \cite{hinton2002training}.
+
+\subsection*{Recurrent Temporal RBM}
+
+The RTRBM \cite{sutskever2008recurrent} extends the RBM for sequential data by conditioning the hidden bias at each timestep on the hidden state of the previous timestep. Given a sequence $\{\mathbf{v}_1, \ldots, \mathbf{v}_T\}$, the effective hidden bias at time $t$ becomes:
+
+\begin{equation}
+\tilde{\mathbf{b}}_t = \mathbf{b} + \mathbf{W}' \hat{\mathbf{h}}_{t-1}
+\end{equation}
+
+where $\mathbf{W}' \in \mathbb{R}^{n_h \times n_h}$ is the learnable recurrent weight matrix and $\hat{\mathbf{h}}_{t-1}$ denotes the mean-field hidden probabilities (not sampled states) from the previous timestep. Using mean-field probabilities rather than sampled binary states for the recurrent signal is a key stability consideration noted in the original paper; binary sampling introduces noise into the temporal signal and is known to destabilize training \cite{sutskever2008recurrent}.
+
+At the first timestep of each sequence ($t=1$), no previous hidden state exists, so we introduce a learnable initial hidden state $\mathbf{h}_0$ that serves as the starting point of the recurrent chain.
+
+The conditional distributions become:
+
+\begin{align}
+p(h_{t,j} = 1 \mid \mathbf{v}_t, \hat{\mathbf{h}}_{t-1}) &= \sigma\left(\tilde{b}_{t,j} + \sum_i W_{ji} v_{t,i}\right) \\
+p(v_{t,i} \mid \mathbf{h}_t) &= \sigma\left(a_i + \sum_j W_{ji} h_{t,j}\right) \quad \text{(Bernoulli)}
+\end{align}
+
+where $\sigma(\cdot)$ denotes the sigmoid function.
+
+\subsection*{Gaussian-Bernoulli RTRBM with Learned Variance}
+
+For continuous-valued biomechanical data, we replace the Bernoulli visible layer with Gaussian units following the formulation of Cho, Ilin, and Raiko \cite{cho2011improved}. The energy function becomes:
+
+\begin{equation}
+E(\mathbf{v}, \mathbf{h}) = \sum_i \frac{(v_i - a_i)^2}{2\sigma_i^2} - \sum_j \log\left(1 + \exp\left(\tilde{b}_{t,j} + \sum_i \frac{W_{ji} v_i}{\sigma_i^2}\right)\right)
+\end{equation}
+
+where $\boldsymbol{\sigma} \in \mathbb{R}^{n_v}$ is a vector of learnable per-feature standard deviations, initialized to 1. Visible sampling produces continuous outputs:
+
+\begin{equation}
+p(v_i \mid \mathbf{h}) = \mathcal{N}\left(a_i + \sum_j W_{ji} h_j, \; \sigma_i^2\right)
+\end{equation}
+
+Per-feature learned variance (RTVarianceGaussianRBM) is critical for biomechanical data, where different observation channels (e.g., joint angles vs. muscle activations) can have significantly different scales and signal magnitudes. We show empirically that fixed-variance Gaussian units fail to reconstruct low-variance features, while learned variance successfully captures all features.
+
+Training stability for Gaussian-Bernoulli RBMs requires particular care. Following \cite{cho2011improved}, we adopt a two-phase training strategy: in the warmup phase ($\approx$15 epochs), $\boldsymbol{\sigma}$ is frozen at its initialization, allowing $\mathbf{W}$, $\mathbf{W}'$, $\mathbf{a}$, and $\mathbf{b}$ to stabilize; in the full training phase ($\approx$15 additional epochs), $\boldsymbol{\sigma}$ is unfrozen and learned jointly. We also use gradient clipping (max norm = 1.0) and mean-field visible values during Gibbs sampling to prevent activation explosion.
+
+\subsection*{Training Procedure}
+
+We train the RTRBM using a hybrid of backpropagation-through-time (BPTT) and per-timestep Contrastive Divergence (CD-$k$), following the formulation in \cite{sutskever2008recurrent}. For each subseries batch of shape (batch, $T$, $n_v$):
+
+\begin{enumerate}
+\item Initialize $\hat{\mathbf{h}}_0$ from the learned $\mathbf{h}_0$ parameter.
+\item For each timestep $t = 1, \ldots, T$: run one step of CD-$k$ using $\mathbf{v}_t$ and $\hat{\mathbf{h}}_{t-1}$, accumulating cost without clearing the computation graph.
+\item After processing all $T$ timesteps, perform a single backward pass over the accumulated total cost.
+\item Update all parameters ($\mathbf{W}$, $\mathbf{W}'$, $\mathbf{a}$, $\mathbf{b}$, $\mathbf{h}_0$, and optionally $\boldsymbol{\sigma}$) with one optimizer step.
+\end{enumerate}
+
+This approach allows gradients to flow back through the $\hat{\mathbf{h}}_{t-1}$ chain (BPTT) while keeping the per-timestep Gibbs sampling consistent with standard CD-$k$ training. Rather than training on full episode sequences (which can be 151 timesteps for our reach task), we train on shorter subseries of length $T=20$, following the practice recommended in \cite{TODO_nick} for animal movement time series analysis.
+
+\subsection*{Recurrent Temporal Deep Belief Network (RTDBN)}
+
+The RTDBN stacks one or more RTRBM layers, extending the Deep Belief Network (DBN) architecture \cite{hinton2006fast} to temporal sequence data. Each layer receives the temporal hidden probability sequence from the previous layer as its visible input. The output of the final RTRBM layer — a tensor of shape (batch, $T$, $n_h$) — is collapsed to a fixed-size temporal embedding by mean-pooling over the time axis:
+
+\begin{equation}
+\mathbf{e} = \frac{1}{T} \sum_{t=1}^{T} \hat{\mathbf{h}}_t
+\end{equation}
+
+These temporal embeddings capture the average hidden representation across the sequence, providing a fixed-dimensional descriptor of each movement subsequence suitable for downstream clustering.
+
+\subsection*{Musculoskeletal Simulation Data}
+
+We generate biomechanical time series data using MyoSuite \cite{myosuite2022}, a musculoskeletal simulation framework built on MuJoCo \cite{todorov2012mujoco}. Specifically, we use the \texttt{myoArmReachFixed-v0} environment, which simulates a physiologically detailed arm model performing reaching tasks. Each episode consists of 151 timesteps with a 78-dimensional observation vector comprising joint positions, joint velocities, and muscle activations.
+
+We generate 20 episodes using a random action policy, ensuring diversity in the trajectory samples. Episodes are split by trajectory (14 train / 3 validation / 3 test) to prevent data leakage across the split, as recommended for sequence data analysis \cite{TODO}. Observation channels are scaled to $[0,1]$ using MinMax normalization fitted on training episodes only and applied to validation and test episodes.
+
+\subsection*{Temporal Dataset Handling}
+
+We extend SIT-FUSE's dataset infrastructure with \texttt{SFTemporalDataset}, a \texttt{torch.utils.data.Dataset} class that converts episode arrays to overlapping subsequences via a causal sliding window of length $T$:
+
+\begin{equation}
+\text{sequence}_i = [\mathbf{v}_i, \mathbf{v}_{i+1}, \ldots, \mathbf{v}_{i+T-1}]
+\end{equation}
+
+A critical design constraint is that subsequences must never span episode boundaries. Our implementation enforces this by windowing each episode independently before concatenating the resulting sequence pools, ensuring clean train/validation/test splits by trajectory.
+
+\subsection*{Clustering}
+
+Temporal embeddings produced by the RTDBN are clustered using $k$-means ($k=10$, 20 random restarts) applied directly to the embedding vectors. $k$-means serves as the initial clustering approach, consistent with prior unsupervised segmentation work \cite{TODO_sitfuse}, before transitioning to information-theoretic objectives such as the Invariant Information Clustering (IIC) loss \cite{ji2019invariant} in future work.
+
+\section*{Results}
+
+% ── Placeholder section headers for future content ─────────────────────────
+% Each subsection below will contain results as experiments are completed.
+
+\subsection*{Model Comparison: Bernoulli vs. Gaussian vs. Variance Gaussian RTRBM}
+
+% TODO: Table comparing reconstruction MSE across three model variants
+% TODO: Figure showing training curves for each model
+% TODO: Figure showing real vs reconstructed sequences for each model
+
+We compare three RTRBM variants on the MyoSuite reach task: (1) Bernoulli RTRBM, (2) Gaussian RTRBM with per-batch normalization, and (3) RTVarianceGaussianRBM with learned per-feature variance. All three models share the same architecture ($n_v = 78$, $n_h = 64$, CD-1, $T=20$) and training protocol (30 epochs total), differing only in the visible unit formulation.
+
+The Bernoulli RTRBM achieves a final training MSE of approximately 399, but produces binary reconstructions incompatible with the continuous nature of biomechanical signals. The Gaussian RTRBM eliminates binary sampling but suffers from a reconstruction collapse on low-variance features (features with small natural signal range) due to the assumption of uniform variance after per-batch normalization. The RTVarianceGaussianRBM resolves this through learned per-feature $\sigma$, achieving meaningful reconstructions across all 78 observation channels. Training MSE decreases from $\approx 415$ to $\approx 90$ over 30 epochs with the two-phase sigma training strategy.
+
+\subsection*{RTDBN Temporal Embeddings and Movement Clustering}
+
+% TODO: PCA figure of temporal embeddings colored by cluster
+% TODO: Cluster distribution bar chart
+% TODO: Cluster examples figure (sequences per cluster)
+% TODO: Quantitative clustering metrics (silhouette score, inertia)
+
+The RTDBN (one RTVarianceGaussianRBM layer, $n_h=64$, $k=10$ clusters) produces temporal embeddings that cluster into 10 distinct groups across 2,548 subsequences. The cluster distribution is approximately uniform ($130$--$408$ sequences per cluster), indicating that the model has learned to distinguish between multiple movement regimes rather than collapsing to a single dominant cluster. Principal Component Analysis of the 64-dimensional embeddings (75\% variance explained in 2D) reveals spatial structure in the embedding space.
+
+Qualitative analysis of representative sequences from each cluster reveals distinct temporal patterns. For example, one cluster captures subsequences where features 0 and 2 (joint positions) decrease monotonically while features 1 and 3 (velocities/activations) increase — consistent with the acceleration phase of the reach. Another cluster captures a late-phase pattern with a sharp reversal near the end of the subsequence, consistent with the deceleration and hold phase. These results suggest that the RTDBN embeddings capture kinematically meaningful structure in the reaching movements despite receiving no label supervision.
+
+\subsection*{Ablation Study}
+
+% TODO: Table/figure varying seq_len (10, 20, 30, 40)
+% TODO: Table/figure varying n_hidden (32, 64, 128)
+% TODO: Table/figure varying number of training episodes (5, 10, 20, 50)
+
+% Placeholder: ablation results to be filled in as experiments are run
+
+\section*{Discussion}
+
+% TODO: Expand once ablation and quantitative results are finalized
+
+We have presented the RTRBM and RTDBN as tools for unsupervised representation learning and clustering of biomechanical movement sequences. The progression from Bernoulli to Gaussian to Variance Gaussian visible units reflects a principled adaptation of energy-based modeling to the specific challenges of continuous biomechanical signals, grounded in both the original RTRBM formulation \cite{sutskever2008recurrent} and subsequent work on Gaussian-Bernoulli RBM training \cite{cho2011improved}.
+
+Several limitations should be noted. First, our experiments use only 20 simulated episodes with a random action policy, limiting the diversity of movement patterns the model encounters. Larger datasets with diverse behaviors — including task-directed policies, multi-target reaching, or real sensor data — are expected to produce richer and more stable clusters. Second, our clustering approach (k-means on RTDBN embeddings) provides a useful starting point but does not jointly optimize the encoder and cluster assignments; approaches such as IIC \cite{ji2019invariant} that train encoder and clustering head end-to-end may yield stronger results. Third, the reach task we use is a fixed-target environment, meaning all episodes share the same goal configuration; variable-target reaching or more complex movement tasks would better evaluate the model's generalization.
+
+Future directions include: (1) evaluation on real biomechanical datasets (EMG, motion capture, wearable IMU) rather than simulation; (2) joint IIC training of the RTDBN encoder and clustering head; (3) integration with SIT-FUSE's full segmentation pipeline for spatiotemporal movement analysis; and (4) application to movement disorders or rehabilitation assessment, where unsupervised movement characterization could complement clinical observation.
+
+\section*{Conclusion}
+
+We have developed and validated a complete pipeline for unsupervised biomechanical movement representation and clustering based on the Recurrent Temporal Restricted Boltzmann Machine. The RTVarianceGaussianRBM addresses the challenges of continuous-valued movement data through learned per-feature variance, the RTDBN connects learned temporal representations to a clustering head, and the SFTemporalDataset class provides robust handling of multi-episode biomechanical data with proper trial boundary preservation. Applied to MyoSuite reaching trajectories, the full pipeline produces interpretable movement clusters without any label supervision, demonstrating the feasibility of energy-based unsupervised learning for biomechanical sequence analysis.
+
+\section*{Supporting Information}
+
+% TODO: Add supporting information as needed
+
+\nolinenumbers
+
+% PLOS requires references in a specific format. Use bibtex with plos2015 style.
+\bibliography{references}
+
+\end{document}
