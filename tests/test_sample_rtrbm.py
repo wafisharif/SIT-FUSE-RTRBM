@@ -1,8 +1,3 @@
-"""
-Smoke test for RTRBM.sample().
-Verifies the paper's sampling procedure generates valid sequences
-from scratch with no input data required.
-"""
 from sit_fuse_rtrbm.temporal.rtrbm import RTRBM
 import torch
 import logging

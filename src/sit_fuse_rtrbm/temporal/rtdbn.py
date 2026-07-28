@@ -3,7 +3,6 @@
 Extends learnergy's DBN (dbn.py) with RTRBMs as the layer type
 instead of plain RBMs, making it suitable for temporal sequence data.
 
-Key differences from DBN:
 - Each layer is an RTRBM (specifically RTVarianceGaussianRBM by default)
   rather than a plain RBM -- handles (batch, seq_len, n_visible) input
 - forward() returns temporal embeddings via mean pooling over the time
@@ -11,20 +10,6 @@ Key differences from DBN:
 - fit() trains each layer on sequences rather than flat vectors
 - Includes a simple IIC-compatible clustering head matching SIT-FUSE's
   pattern (fully connected layers trained with IIC loss)
-
-Per Nick's direction (meeting 2026-07-14): start with ONE layer, build
-the wrapper so adding more layers later is just a parameter change.
-
-References:
-    I. Sutskever, G. Hinton, G. Taylor. The recurrent temporal restricted
-    Boltzmann machine. NeurIPS (2008).
-
-    G. Hinton, S. Osindero, Y. Teh. A fast learning algorithm for deep
-    belief nets. Neural computation (2006).
-
-    X. Ji, J. Henriques, A. Vedaldi. Invariant information clustering for
-    unsupervised image classification and segmentation. ICCV (2019).
-    -- IIC loss used in SIT-FUSE's clustering head.
 """
 from typing import List, Optional, Tuple
 

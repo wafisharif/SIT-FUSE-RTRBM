@@ -1,6 +1,3 @@
-"""
-Smoke test for the min-max scaling utility.
-"""
 import numpy as np
 
 from sit_fuse_rtrbm.utils.scale import (
@@ -26,8 +23,6 @@ def test_basic_scaling_range():
 
 
 def test_per_feature_independence():
-    """Each feature/column must be scaled using ITS OWN min/max, not a
-    global min/max across all features mixed together."""
     # Feature 0 ranges 0-10, feature 1 ranges 1000-2000 -- very different
     # scales. If features were accidentally mixed, feature 0 would barely
     # move off zero.

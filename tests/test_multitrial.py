@@ -1,8 +1,3 @@
-"""
-Smoke test for the multi-trial loader. Critical check: sequences must
-NEVER cross a trial boundary, even though the data is fed as separate
-files.
-"""
 import numpy as np
 import tempfile
 import os
@@ -14,8 +9,6 @@ logging.disable(logging.CRITICAL)
 
 
 def test_single_trial_path_unchanged():
-    """Regression check: the original single-array path must still work
-    identically after refactoring to share __window_single_trial__."""
     n_timesteps, n_features, seq_len = 20, 5, 4
     data = np.tile(np.arange(n_timesteps).reshape(-1, 1),
                    (1, n_features)).astype(np.float32)

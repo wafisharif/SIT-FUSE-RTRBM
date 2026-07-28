@@ -1,16 +1,3 @@
-"""
-Gaussian RTRBM training experiment on real MyoSuite biomechanical data.
-Companion to train_reach_rtrbm.py (Bernoulli) -- same data, same split,
-same hyperparameters where possible, so results are directly comparable.
-
-Key difference: RTGaussianRBM uses continuous-valued visible units
-instead of binary Bernoulli units, giving smoother reconstructions
-for continuous biomechanical data like joint angles and velocities.
-
-Environment: myoArmReachFixed-v0
-Episodes: 20 (each 151 timesteps, n_visible=78)
-Split: by episode -- 14 train / 3 val / 3 test (same seed as Bernoulli run)
-"""
 from sit_fuse_rtrbm.temporal.rt_gaussian_rbm import RTGaussianRBM
 from sit_fuse_rtrbm.datasets.sf_temporal_dataset import SFTemporalDataset
 from sklearn.preprocessing import MinMaxScaler

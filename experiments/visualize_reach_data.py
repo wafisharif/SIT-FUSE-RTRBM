@@ -1,8 +1,3 @@
-"""
-Quick visualization of raw myoArmReachFixed-v0 trajectory data.
-Per Nick's guidance: step through visualizations as you go, start small,
-make sure everything looks sane before training.
-"""
 import numpy as np
 import matplotlib.pyplot as plt
 import os

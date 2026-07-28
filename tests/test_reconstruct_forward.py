@@ -1,8 +1,3 @@
-"""
-Smoke test for RTRBM.forward() and RTRBM.reconstruct().
-Both methods mirror their RBM counterparts in learnergy's rbm.py,
-adapted for temporal sequences (batch, seq_len, n_visible).
-"""
 from sit_fuse_rtrbm.temporal.rtrbm import RTRBM
 from torch.utils.data import TensorDataset
 import numpy as np

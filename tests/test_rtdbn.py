@@ -1,12 +1,3 @@
-"""
-Smoke test for RTDBN and IICClusteringHead.
-Key things to verify:
-- RTDBN wraps RTVarianceGaussianRBM correctly
-- encode() collapses (batch, seq_len, n_hidden) -> (batch, n_hidden)
-- forward() returns valid embeddings and cluster probabilities
-- IIC loss is finite and decreases with training
-- get_cluster_assignments() returns valid cluster indices
-"""
 from sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm import RTVarianceGaussianRBM
 from sit_fuse_rtrbm.temporal.rtdbn import RTDBN, IICClusteringHead
 from torch.utils.data import TensorDataset

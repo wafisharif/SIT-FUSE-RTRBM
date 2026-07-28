@@ -5,10 +5,6 @@ can be built/tested against the real installed `learnergy` package without
 naming collisions. Once ready for the actual upstream contribution, this
 file gets copied into a fork of github.com/gugarosa/learnergy at
 learnergy/models/temporal/rtrbm.py -- see Technical Design Note.
-
-Reference:
-    I. Sutskever, G. Hinton, G. Taylor. The recurrent temporal restricted
-    Boltzmann machine. NeurIPS (2008).
 """
 from typing import Tuple
 

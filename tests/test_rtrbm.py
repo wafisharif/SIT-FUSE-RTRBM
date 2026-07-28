@@ -1,7 +1,3 @@
-"""
-Smoke test for RTRBM.hidden_sampling, run against the REAL installed
-learnergy package (not stand-ins), via the sit_fuse_rtrbm dev package.
-"""
 from sit_fuse_rtrbm.temporal.rtrbm import RTRBM
 import torch
 import logging

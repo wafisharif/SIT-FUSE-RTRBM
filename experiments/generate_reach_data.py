@@ -1,16 +1,3 @@
-"""
-Data generation script for myoArmReachFixed-v0.
-Generates trajectory data using a random policy.
-Each episode saved as a separate .npy file (one per trial),
-matching SFTemporalDataset's multi-trial loading convention.
-
-Per Data Note:
-- Environment: myoArmReachFixed-v0 (simplest reach task, lowest dimensional)
-- Policy: random (diverse, plausible movement)
-- Features recorded: full observation vector (qpos, qvel, act, end-effector)
-- n_visible: 78 (confirmed from environment)
-- Start small per Nick's guidance: 20 episodes
-"""
 import os
 import numpy as np
 import myosuite
@@ -19,19 +6,10 @@ import gymnasium as gym
 
 def generate_episodes(
     env_name="myoArmReachFixed-v0",
-    n_episodes=20,
+    n_episodes=100,
     out_dir="data/reach_fixed",
     seed=42,
 ):
-    """
-    Runs n_episodes of random-policy rollouts and saves each as a
-    separate .npy file of shape (n_timesteps, n_visible).
-
-    :param env_name: MyoSuite environment name.
-    :param n_episodes: Number of episodes to generate.
-    :param out_dir: Directory to save .npy files.
-    :param seed: Random seed for reproducibility.
-    """
     os.makedirs(out_dir, exist_ok=True)
 
     env = gym.make(env_name)

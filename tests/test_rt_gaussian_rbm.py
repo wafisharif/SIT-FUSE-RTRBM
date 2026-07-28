@@ -1,10 +1,3 @@
-"""
-Smoke test for RTGaussianRBM.
-Key thing to verify: visible_sampling returns continuous values,
-not binary 0/1 -- this is the whole point of the Gaussian extension.
-Everything else (recurrence, h0, W_prime, fit, forward, reconstruct,
-sample) is inherited from RTRBM and already tested there.
-"""
 from sit_fuse_rtrbm.temporal.rtrbm import RTRBM
 from sit_fuse_rtrbm.temporal.rt_gaussian_rbm import RTGaussianRBM
 from torch.utils.data import TensorDataset

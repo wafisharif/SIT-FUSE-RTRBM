@@ -10,15 +10,6 @@ This directly addresses the limitation observed with RTGaussianRBM where
 low-variance features (e.g. features 1 and 3 in the reach data) were
 reconstructed as flat lines because per-batch normalization assumed unit
 variance for all features.
-
-References:
-    I. Sutskever, G. Hinton, G. Taylor. The recurrent temporal restricted
-    Boltzmann machine. NeurIPS (2008).
-
-    K. Cho, A. Ilin, T. Raiko. Improved learning of Gaussian-Bernoulli
-    restricted Boltzmann machines. ICANN (2011).
-    -- Specifically: Section 3.1 (new energy parameterization),
-       Section 4 (learning variances is important, Fig 1b).
 """
 from typing import Tuple
 

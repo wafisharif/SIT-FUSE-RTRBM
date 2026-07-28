@@ -1,14 +1,3 @@
-"""
-Forward-pass-only smoke test for RTRBM, run across a FULL toy sequence
-(not a single isolated timestep). No training/backward() happens here --
-this only confirms the recurrence loop itself runs correctly end-to-end:
-h_prev correctly carries forward from one timestep to the next, t=0
-correctly uses the learned h0, and shapes stay correct across the whole
-sequence.
-
-Corresponds to Work Plan Weeks 4-8 deliverable: "successful runs of
-RTRBM... forward pass... on toy sequences."
-"""
 import numpy as np
 import torch
 
@@ -20,11 +9,6 @@ logging.disable(logging.CRITICAL)
 
 
 def build_toy_dataset(n_timesteps=30, n_features=8, seq_len=10):
-    """
-    Toy data: smooth-ish synthetic signal (sum of a couple sine waves +
-    small noise) per feature, so it's a bit more realistic than pure
-    np.arange ramps used in earlier tests, but still small and fast.
-    """
     t = np.linspace(0, 4 * np.pi, n_timesteps)
     data = np.zeros((n_timesteps, n_features), dtype=np.float32)
     rng = np.random.default_rng(42)
@@ -42,15 +26,6 @@ def build_toy_dataset(n_timesteps=30, n_features=8, seq_len=10):
 
 
 def run_forward_pass_on_sequence(model, sequence):
-    """
-    Chains hidden_sampling across every timestep in ONE sequence.
-
-    :param model: an RTRBM instance.
-    :param sequence: tensor, shape (seq_len, n_visible) -- ONE sequence,
-        not yet batched.
-    :return: list of hidden probability tensors, one per timestep, each
-        shape (n_hidden,).
-    """
     seq_len = sequence.shape[0]
 
     # t=0: no real h_prev exists yet, so we use the model's learned
@@ -101,11 +76,6 @@ def test_forward_pass_runs_without_shape_errors():
 
 
 def test_first_timestep_uses_h0():
-    """
-    Confirms t=0 actually used self.h0 as h_prev, not some other default
-    (e.g. zeros), by manually recomputing what t=0's output SHOULD be and
-    comparing.
-    """
     n_features, seq_len, n_hidden = 8, 10, 6
 
     ds = build_toy_dataset(n_features=n_features, seq_len=seq_len)
@@ -131,12 +101,6 @@ def test_first_timestep_uses_h0():
 
 
 def test_hidden_probs_actually_change_across_sequence():
-    """
-    If the recurrence were silently broken (e.g. h_prev gets overwritten
-    with something constant each step), every timestep's output would end
-    up identical despite different v_t inputs feeding in -- this check
-    would catch that.
-    """
     n_features, seq_len, n_hidden = 8, 10, 6
 
     ds = build_toy_dataset(n_features=n_features, seq_len=seq_len)
@@ -161,11 +125,6 @@ def test_hidden_probs_actually_change_across_sequence():
 
 
 def test_forward_pass_works_on_batch_of_sequences():
-    """
-    Same forward pass, but using ALL sequences from the dataset at once
-    via batched hidden_sampling calls -- closer to how this will actually
-    run during real training (whole batches, not one sequence at a time).
-    """
     n_features, seq_len, n_hidden = 8, 10, 6
 
     ds = build_toy_dataset(n_features=n_features, seq_len=seq_len)

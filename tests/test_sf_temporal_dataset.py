@@ -1,6 +1,3 @@
-"""
-Smoke test for SFTemporalDataset, via the installed sit_fuse_rtrbm package.
-"""
 import numpy as np
 
 from sit_fuse_rtrbm.datasets.sf_temporal_dataset import SFTemporalDataset

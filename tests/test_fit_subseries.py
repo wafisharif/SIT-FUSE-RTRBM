@@ -1,8 +1,3 @@
-"""
-Smoke test for RTRBM.fit_subseries -- chained CD-k training across a
-whole subseries, with real BPTT through the h_prev chain (single
-accumulated backward/step, not one per timestep).
-"""
 from sit_fuse_rtrbm.temporal.rtrbm import RTRBM
 import torch
 import logging
@@ -35,12 +30,6 @@ def test_fit_subseries_runs_and_updates_all_parameters():
 
 
 def test_h0_gradient_present_before_step():
-    """
-    More direct check than the above: confirms h0.grad is populated and
-    non-zero BEFORE the optimizer step consumes it -- proving gradient
-    genuinely flows back through the whole chain to h0, not just that
-    h0 happened to change for some other reason.
-    """
     n_visible, n_hidden, batch_size, seq_len = 8, 6, 4, 5
     model = RTRBM(n_visible=n_visible, n_hidden=n_hidden)
     sequence = torch.rand(batch_size, seq_len, n_visible)
@@ -69,10 +58,6 @@ def test_h0_gradient_present_before_step():
 
 
 def test_repeated_subseries_training_reduces_reconstruction_error():
-    """
-    Same memorization sanity check as cd_step's test, but now across a
-    WHOLE subseries with real BPTT, not a single isolated timestep.
-    """
     torch.manual_seed(0)
     n_visible, n_hidden, batch_size, seq_len = 8, 6, 1, 5
 

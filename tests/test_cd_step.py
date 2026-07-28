@@ -1,10 +1,3 @@
-"""
-Smoke test for RTRBM.cd_step -- ONE timestep's worth of CD-k training.
-The classic sanity check: repeatedly training on the SAME single example
-should make reconstruction error (MSE) trend downward over iterations.
-If it doesn't, something in energy()/gibbs_sampling()/hidden_sampling()
-is wired together inconsistently.
-"""
 from sit_fuse_rtrbm.temporal.rtrbm import RTRBM
 import torch
 import logging

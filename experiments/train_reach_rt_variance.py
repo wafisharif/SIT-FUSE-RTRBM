@@ -1,16 +1,3 @@
-"""
-RTVarianceGaussianRBM training experiment on real MyoSuite biomechanical data.
-
-Key difference from RTGaussianRBM: learns per-feature variance (sigma),
-so no per-batch normalization needed. Each feature's scale is learned
-directly from data, fixing the flat-line issue on low-variance features.
-
-Training strategy per Cho et al. (2011) Fig 1b:
-  Phase 1 (warmup): freeze sigma, train W/a/b/W_prime/h0 only
-  Phase 2 (full):   unfreeze sigma, continue training all parameters
-
-This prevents early divergence from sigma learning before W has stabilized.
-"""
 from sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm import RTVarianceGaussianRBM
 from sit_fuse_rtrbm.datasets.sf_temporal_dataset import SFTemporalDataset
 from sklearn.preprocessing import MinMaxScaler

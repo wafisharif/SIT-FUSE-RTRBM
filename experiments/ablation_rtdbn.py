@@ -9,16 +9,6 @@ For each configuration, measures:
   - Encoder training MSE (final epoch)
   - Silhouette score on RTDBN temporal embeddings (clustering quality)
   - Cluster distribution entropy (how balanced the clusters are)
-
-Everything else is held fixed:
-  - 20 episodes, same train/val split (seed=42)
-  - MinMaxScaler fitted on train only
-  - RTVarianceGaussianRBM with learned sigma
-  - 15 warmup + 15 full epochs
-  - K-means clustering (n_clusters=10, n_init=20)
-  - n_visible=78 (confirmed from environment)
-
-Results saved to experiments/ablation/ as CSV for paper table.
 """
 import csv
 from sit_fuse_rtrbm.temporal.rtdbn import RTDBN

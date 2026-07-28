@@ -1,8 +1,3 @@
-"""
-Smoke test for RTRBM.fit() -- the full outer training loop.
-Wires together SFTemporalDataset + RTRBM.fit() end to end for the
-first time, on a small toy dataset.
-"""
 from sit_fuse_rtrbm.datasets.sf_temporal_dataset import SFTemporalDataset
 from sit_fuse_rtrbm.temporal.rtrbm import RTRBM
 import torch
@@ -68,12 +63,6 @@ def test_fit_populates_history():
 
 
 def test_fit_mse_trends_downward_with_overfit():
-    """
-    With a tiny dataset, many epochs, and a small model, MSE should
-    trend downward as the model overfits -- same memorization check as
-    before, just now going through the full fit() pipeline instead of
-    calling fit_subseries() directly.
-    """
     torch.manual_seed(0)
     np.random.seed(0)
 

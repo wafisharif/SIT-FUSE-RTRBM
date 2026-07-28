@@ -1,7 +1,3 @@
-"""
-Smoke test for subset_training on sequences (random subsetting, resolved
-per Nick 2026-06-29). K-means stratification remains explicitly deferred.
-"""
 import numpy as np
 
 from sit_fuse_rtrbm.datasets.sf_temporal_dataset import SFTemporalDataset

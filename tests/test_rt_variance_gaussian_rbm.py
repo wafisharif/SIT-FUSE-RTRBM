@@ -1,12 +1,3 @@
-"""
-Smoke test for RTVarianceGaussianRBM.
-Key things to verify vs RTGaussianRBM:
-- sigma exists, initialized to ones, gets gradient
-- visible_sampling returns continuous values sampled from Normal
-- hidden_sampling scales by sigma^2
-- energy uses learned variance term
-- No per-batch normalization needed
-"""
 from sit_fuse_rtrbm.temporal.rtrbm import RTRBM
 from sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm import RTVarianceGaussianRBM
 from torch.utils.data import TensorDataset

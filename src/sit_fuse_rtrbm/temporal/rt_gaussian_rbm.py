@@ -13,13 +13,6 @@ Only four things change vs. Bernoulli RTRBM:
   3. normalize/input_normalize -- per-batch normalization flags
   4. fit_subseries()    -- applies per-batch normalization before training,
                           mirroring GaussianRBM.fit()'s normalize step
-
-References:
-    I. Sutskever, G. Hinton, G. Taylor. The recurrent temporal restricted
-    Boltzmann machine. NeurIPS (2008).
-
-    K. Cho, A. Ilin, T. Raiko. Improved learning of Gaussian-Bernoulli
-    restricted Boltzmann machines. ICANN (2011).
 """
 from typing import Tuple
 

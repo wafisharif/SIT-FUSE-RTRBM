@@ -1,23 +1,3 @@
-"""
-End-to-end RTDBN experiment on real MyoSuite biomechanical data.
-
-Pipeline:
-  1. Load + scale MyoSuite reach episodes
-  2. Train RTDBN encoder (RTVarianceGaussianRBM, warmup then full)
-  3. Cluster temporal embeddings with k-means
-  4. Visualize: cluster distribution, PCA of embeddings, example sequences
-
-NOTE ON CLUSTERING APPROACH:
-IIC requires training the encoder and clustering head jointly end-to-end
-to learn discriminative features -- training a clustering head on frozen
-RTRBM embeddings leads to collapse when embeddings lack discriminability.
-Per SIT-FUSE's own history (BIRCH/k-means before transitioning to IIC),
-k-means on frozen encoder embeddings is the correct starting point for
-initial qualitative analysis. IIC joint training is a natural next step
-once the pipeline is proven end-to-end.
-
-Per Nick: start small, get to end-to-end output, sanity check what comes out.
-"""
 from sit_fuse_rtrbm.temporal.rtdbn import RTDBN
 from sit_fuse_rtrbm.datasets.sf_temporal_dataset import SFTemporalDataset
 from sklearn.cluster import KMeans
@@ -35,7 +15,7 @@ logging.disable(logging.CRITICAL)
 matplotlib.use("Agg")
 
 
-# ── Config ────────────────────────────────────────────────────────────────────
+# Config
 DATA_DIR = "data/reach_fixed"
 OUT_DIR = "experiments/reach_rtdbn"
 SEQ_LEN = 20
@@ -48,7 +28,7 @@ FULL_EPOCHS = 15
 ENCODER_LR = 0.001
 os.makedirs(OUT_DIR, exist_ok=True)
 
-# ── Load and split ────────────────────────────────────────────────────────────
+# Load and split
 all_files = sorted(glob.glob(os.path.join(DATA_DIR, "episode_*.npy")))
 print(f"Found {len(all_files)} episodes")
 
@@ -60,7 +40,7 @@ test_files = [all_files[i] for i in indices[17:]]
 print(
     f"Split: {len(train_files)} train / {len(val_files)} val / {len(test_files)} test")
 
-# ── Scale ─────────────────────────────────────────────────────────────────────
+# Scale
 scaler = MinMaxScaler()
 for fpath in train_files:
     scaler.partial_fit(np.load(fpath).astype(np.float32))
@@ -90,7 +70,7 @@ all_ds = load_and_scale(
 print(f"Train: {len(train_ds)} sequences, Val: {len(val_ds)} sequences")
 print(f"All (train+val): {len(all_ds)} sequences")
 
-# ── Build RTDBN ───────────────────────────────────────────────────────────────
+# Build RTDBN
 model = RTDBN(
     model=("variance_gaussian",),
     n_visible=N_VISIBLE,
@@ -106,7 +86,7 @@ model = RTDBN(
 print(f"\nModel: RTDBN(n_visible={N_VISIBLE}, n_hidden={N_HIDDEN}, "
       f"n_clusters={N_CLUSTERS})")
 
-# ── Phase 1: Train encoder ────────────────────────────────────────────────────
+# Phase 1: Train encoder
 print(f"\nPhase 1: Training encoder "
       f"({WARMUP_EPOCHS} warmup + {FULL_EPOCHS} full epochs)...")
 
@@ -120,7 +100,7 @@ model.models[0].fit(train_ds, batch_size=BATCH_SIZE, epochs=FULL_EPOCHS)
 all_encoder_history = model.models[0].history["mse"].copy()
 print(f"Encoder final MSE: {all_encoder_history[-1]:.4f}")
 
-# ── Phase 2: Extract embeddings and cluster with k-means ──────────────────────
+# Phase 2: Extract embeddings and cluster with k-means
 print(f"\nPhase 2: Extracting embeddings and clustering with k-means "
       f"(n_clusters={N_CLUSTERS})...")
 
@@ -145,7 +125,7 @@ for c, n in zip(unique, counts):
     print(
         f"  Cluster {c:2d}: {n:4d} sequences ({100*n/len(all_assignments_np):.1f}%)")
 
-# ── Plot 1: Encoder training MSE ─────────────────────────────────────────────
+# Plot 1: Encoder training MSE
 fig, ax = plt.subplots(figsize=(10, 4))
 ax.plot(range(1, len(all_encoder_history)+1), all_encoder_history,
         color="green", linewidth=2)
@@ -161,7 +141,7 @@ plt.savefig(os.path.join(OUT_DIR, "encoder_mse.png"), dpi=120)
 plt.close()
 print("\nSaved: encoder_mse.png")
 
-# ── Plot 2: Cluster distribution ──────────────────────────────────────────────
+# Plot 2: Cluster distribution
 fig, ax = plt.subplots(figsize=(10, 4))
 ax.bar(unique, counts, color="steelblue", alpha=0.8)
 ax.set_xlabel("Cluster")
@@ -174,7 +154,7 @@ plt.savefig(os.path.join(OUT_DIR, "cluster_distribution.png"), dpi=120)
 plt.close()
 print("Saved: cluster_distribution.png")
 
-# ── Plot 3: PCA of embeddings colored by cluster ─────────────────────────────
+# Plot 3: PCA of embeddings colored by cluster
 pca = PCA(n_components=2)
 embeddings_2d = pca.fit_transform(all_embeddings_np)
 
@@ -194,7 +174,7 @@ plt.savefig(os.path.join(OUT_DIR, "embeddings_pca.png"), dpi=120)
 plt.close()
 print("Saved: embeddings_pca.png")
 
-# ── Plot 4: Example sequences per cluster (3 largest clusters) ───────────────
+# Plot 4: Example sequences per cluster (3 largest clusters)
 top_clusters = unique[np.argsort(counts)[::-1]][:3]
 
 fig, axes = plt.subplots(3, 4, figsize=(14, 9))
@@ -229,7 +209,7 @@ plt.savefig(os.path.join(OUT_DIR, "cluster_examples.png"), dpi=120)
 plt.close()
 print("Saved: cluster_examples.png")
 
-# ── Summary ───────────────────────────────────────────────────────────────────
+# Summary
 print(f"\n{'='*55}")
 print(f"RTDBN end-to-end experiment complete.")
 print(f"  Encoder MSE (epoch 1):        {all_encoder_history[0]:.4f}")
