@@ -31,9 +31,9 @@ print(f"Found {len(all_files)} episodes")
 
 np.random.seed(42)
 indices = np.random.permutation(len(all_files))
-train_files = [all_files[i] for i in indices[:14]]
-val_files = [all_files[i] for i in indices[14:17]]
-test_files = [all_files[i] for i in indices[17:]]
+train_files = [all_files[i] for i in indices[:70]]
+val_files = [all_files[i] for i in indices[70:85]]
+test_files = [all_files[i] for i in indices[85:]]
 print(
     f"Split: {len(train_files)} train / {len(val_files)} val / {len(test_files)} test")
 

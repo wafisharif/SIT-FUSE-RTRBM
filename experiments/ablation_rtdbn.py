@@ -51,8 +51,9 @@ print(f"Found {len(all_files)} episodes")
 
 np.random.seed(SEED)
 indices = np.random.permutation(len(all_files))
-train_files = [all_files[i] for i in indices[:14]]
-val_files = [all_files[i] for i in indices[14:17]]
+train_files = [all_files[i] for i in indices[:70]]
+val_files = [all_files[i] for i in indices[70:85]]
+test_files = [all_files[i] for i in indices[85:]]
 
 # Fit scaler once on train data -- reused across all ablation runs
 scaler = MinMaxScaler()
