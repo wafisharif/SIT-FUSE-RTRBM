@@ -1,11 +1,6 @@
 """
 Number-of-clusters analysis for RTDBN on myoArmReachFixed-v0.
 
-Per Nick's direction: check that there's a plateau in cluster quality
-as k increases, so we're not just cheating by giving every sequence
-its own label. Also check whether our chosen k=10 is actually near
-the optimal.
-
 Strategy:
   1. Train the RTVarianceGaussianRBM encoder once (same config as main run)
   2. Extract temporal embeddings for all train+val sequences
@@ -14,16 +9,6 @@ Strategy:
        - Silhouette score (cluster separation quality)
        - Inertia / WCSS (within-cluster sum of squares, for elbow method)
   5. Plot both curves and identify the plateau / elbow
-
-This is standard cluster analysis methodology per:
-  - Rousseeuw (1987) silhouettes paper
-  - Thorndike (1953) elbow method
-  - sklearn docs on cluster evaluation
-
-We do NOT retrain for each k -- the encoder is fixed after step 1,
-and only k-means changes. This is intentional: we want to evaluate
-how many natural groupings exist in the learned embedding space,
-not how different k values affect the encoder.
 """
 import csv
 from sit_fuse_rtrbm.temporal.rtdbn import RTDBN
