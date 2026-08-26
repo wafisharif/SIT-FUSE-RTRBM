@@ -58,7 +58,6 @@ def test_h_prev_actually_changes_output():
 
 
 def test_fit_is_now_implemented():
-    """fit() must NOT raise NotImplementedError -- it is implemented now."""
     import numpy as np
     from sit_fuse_rtrbm.datasets.sf_temporal_dataset import SFTemporalDataset
 
@@ -76,11 +75,7 @@ def test_fit_is_now_implemented():
 
 
 def test_inherits_real_learnergy_rbm():
-    """
-    Confirms RTRBM is actually built on top of the REAL installed
-    learnergy package, not a stand-in -- e.g. catches accidental
-    namespace collisions if a local 'learnergy' folder existed.
-    """
+    """Confirms RTRBM is built on the real installed learnergy package."""
     from learnergy.models.bernoulli import RBM
     model = RTRBM(n_visible=10, n_hidden=6)
     assert isinstance(

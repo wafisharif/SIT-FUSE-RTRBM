@@ -14,7 +14,6 @@ def test_sigma_initialized_correctly():
 
 
 def test_visible_sampling_returns_continuous():
-    """Samples from Normal(mean, sigma^2) -- not binary, not bounded."""
     model = RTVarianceGaussianRBM(n_visible=8, n_hidden=6)
     h = torch.rand(4, 6)
     states, acts = model.visible_sampling(h)
@@ -27,11 +26,9 @@ def test_visible_sampling_returns_continuous():
 
 
 def test_visible_sampling_return_order():
-    """VarianceGaussianRBM returns (states, activations) -- reversed vs GaussianRBM."""
     model = RTVarianceGaussianRBM(n_visible=8, n_hidden=6)
     h = torch.rand(4, 6)
     first, second = model.visible_sampling(h)
-    # states (noisy samples) should have more variance than activations (means)
     assert first.std() >= second.std() - 1e-3, (
         "Return order may be wrong -- first should be noisy states, second clean activations"
     )
@@ -39,7 +36,6 @@ def test_visible_sampling_return_order():
 
 
 def test_hidden_sampling_scales_by_sigma():
-    """hidden_sampling must divide v by sigma^2 -- different from plain RTRBM."""
     model = RTVarianceGaussianRBM(n_visible=8, n_hidden=6)
     plain = RTRBM(n_visible=8, n_hidden=6)
     v = torch.rand(4, 8)
@@ -65,7 +61,6 @@ def test_energy_uses_sigma():
 
 
 def test_sigma_receives_gradient():
-    """sigma must get a gradient -- it's a learnable parameter."""
     model = RTVarianceGaussianRBM(n_visible=8, n_hidden=6)
     x = torch.rand(4, 5, 8)
     h_prev = model.h0.unsqueeze(0).expand(4, -1)
@@ -87,7 +82,6 @@ def test_sigma_receives_gradient():
 
 
 def test_recurrence_still_works():
-    """W_prime and h0 must still function correctly."""
     model = RTVarianceGaussianRBM(n_visible=8, n_hidden=6)
     assert hasattr(model, 'W_prime')
     assert hasattr(model, 'h0')

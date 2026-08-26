@@ -1,16 +1,4 @@
-"""Recurrent Temporal Deep Belief Network (RTDBN).
-
-Extends learnergy's DBN (dbn.py) with RTRBMs as the layer type
-instead of plain RBMs, making it suitable for temporal sequence data.
-
-- Each layer is an RTRBM (specifically RTVarianceGaussianRBM by default)
-  rather than a plain RBM -- handles (batch, seq_len, n_visible) input
-- forward() returns temporal embeddings via mean pooling over the time
-  axis, collapsing (batch, seq_len, n_hidden) -> (batch, n_hidden)
-- fit() trains each layer on sequences rather than flat vectors
-- Includes a simple IIC-compatible clustering head matching SIT-FUSE's
-  pattern (fully connected layers trained with IIC loss)
-"""
+"""Recurrent Temporal Deep Belief Network: stacked RTRBMs with an IIC clustering head."""
 from typing import List, Optional, Tuple
 
 import torch
@@ -28,24 +16,14 @@ from sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm import RTVarianceGaussianR
 logger = logging.get_logger(__name__)
 
 
-# Registry of supported RTRBM types -- mirrors DBN's MODELS dict (dbn.py)
-# so additional RTRBM variants can be added later without changing RTDBN.
+# Registry of supported RTRBM types, mirroring DBN's MODELS dict.
 RT_MODELS = {
     "variance_gaussian": RTVarianceGaussianRBM,
 }
 
 
 class IICClusteringHead(nn.Module):
-    """Simple IIC-compatible clustering head.
-
-    Matches SIT-FUSE's clustering head pattern: fully connected layers
-    that take the encoder's output and produce soft cluster assignments.
-    Trained using the IIC loss (mutual information between a sample and
-    its perturbed version).
-
-    Per SIT-FUSE paper: perturbations are additions of Gaussian noise
-    to the outputs of RBM-based architectures.
-    """
+    """IIC-compatible clustering head: FC layers trained with the IIC loss."""
 
     def __init__(
         self,
@@ -54,19 +32,10 @@ class IICClusteringHead(nn.Module):
         n_hidden: int = 256,
         noise_std: float = 0.1,
     ) -> None:
-        """
-        Args:
-            n_input: Size of the encoder's output (n_hidden of last RTRBM).
-            n_clusters: Number of output clusters.
-            n_hidden: Hidden layer size in the clustering head.
-            noise_std: Std of Gaussian noise used for IIC perturbations.
-        """
         super(IICClusteringHead, self).__init__()
 
         self.noise_std = noise_std
 
-        # Two fully connected layers -- same pattern as SIT-FUSE's
-        # clustering head architecture from the paper
         self.fc = nn.Sequential(
             nn.Linear(n_input, n_hidden),
             nn.ReLU(),
@@ -75,57 +44,23 @@ class IICClusteringHead(nn.Module):
         )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        """Returns soft cluster assignments for input embeddings.
-
-        Args:
-            x: Encoder output, shape (batch, n_input).
-
-        Returns:
-            Cluster probabilities, shape (batch, n_clusters).
-        """
+        """Returns soft cluster assignments for input embeddings."""
         return self.fc(x)
 
     def perturb(self, x: torch.Tensor) -> torch.Tensor:
-        """Adds Gaussian noise to encoder output for IIC perturbation.
-
-        Mirrors SIT-FUSE's perturbation strategy: Gaussian noise added
-        to RBM-based encoder outputs before the clustering head.
-
-        Args:
-            x: Encoder output, shape (batch, n_input).
-
-        Returns:
-            Perturbed encoder output, same shape.
-        """
+        """Adds Gaussian noise to encoder output for IIC perturbation."""
         return x + torch.randn_like(x) * self.noise_std
 
     @staticmethod
     def iic_loss(p: torch.Tensor, p_perturbed: torch.Tensor, eps: float = 1e-6) -> torch.Tensor:
-        """Computes the IIC loss (negative mutual information).
-
-        Maximizes mutual information between cluster assignments of a
-        sample and its perturbed version. Per Ji et al. (2019):
-            I(z; z') = sum_{c,c'} P(c,c') * log[ P(c,c') / (P(c)*P(c')) ]
-
-        Args:
-            p: Cluster probabilities, shape (batch, n_clusters).
-            p_perturbed: Cluster probs for perturbed version, same shape.
-            eps: Small value for numerical stability.
-
-        Returns:
-            Scalar IIC loss (negative mutual information, to minimize).
-        """
-        # Joint distribution P(c, c') -- outer product averaged over batch
-        # Shape: (n_clusters, n_clusters)
+        """IIC loss (negative mutual information, Ji et al. 2019)."""
         p_joint = torch.einsum("bi,bj->ij", p, p_perturbed) / p.shape[0]
         p_joint = (p_joint + p_joint.t()) / 2  # symmetrize
         p_joint = torch.clamp(p_joint, min=eps)
 
-        # Marginal distributions
-        p_i = p_joint.sum(dim=1, keepdim=True)  # (n_clusters, 1)
-        p_j = p_joint.sum(dim=0, keepdim=True)  # (1, n_clusters)
+        p_i = p_joint.sum(dim=1, keepdim=True)
+        p_j = p_joint.sum(dim=0, keepdim=True)
 
-        # Mutual information (negative, since we minimize loss)
         mi = (p_joint * (torch.log(p_joint) -
               torch.log(p_i) - torch.log(p_j))).sum()
 
@@ -133,14 +68,7 @@ class IICClusteringHead(nn.Module):
 
 
 class RTDBN(Model):
-    """Recurrent Temporal Deep Belief Network.
-
-    Wraps one or more RTRBMs into a deep stack, mirroring learnergy's
-    DBN (dbn.py) structure but adapted for temporal sequences.
-
-    Per Nick's direction: start with one layer. Adding more layers
-    later is just changing n_hidden from (64,) to (64, 32) etc.
-    """
+    """Stacks RTRBMs into a deep model, adapted from learnergy's DBN for temporal sequences."""
 
     def __init__(
         self,
@@ -157,27 +85,7 @@ class RTDBN(Model):
         cluster_hidden: int = 256,
         noise_std: float = 0.1,
     ) -> None:
-        """Initialization method.
-
-        Mirrors DBN.__init__ (dbn.py) exactly in parameter structure,
-        adapted for RTRBM layer types and the addition of the IIC
-        clustering head.
-
-        Args:
-            model: Tuple of RTRBM type strings, one per layer.
-                   Currently supports: "variance_gaussian".
-            n_visible: Number of visible units (input features).
-            n_hidden: Tuple of hidden unit counts, one per layer.
-            steps: CD-k steps per layer.
-            learning_rate: Learning rate per layer.
-            momentum: Momentum per layer.
-            decay: Weight decay per layer.
-            temperature: Temperature per layer.
-            use_gpu: Whether to use GPU.
-            n_clusters: Number of output clusters for IIC head.
-            cluster_hidden: Hidden size of IIC clustering head.
-            noise_std: Std of Gaussian perturbation noise for IIC.
-        """
+        """Mirrors DBN.__init__, adapted for RTRBM layers plus the IIC clustering head."""
         logger.info("Overriding class: Model -> RTDBN.")
 
         super(RTDBN, self).__init__(use_gpu=use_gpu)
@@ -195,7 +103,6 @@ class RTDBN(Model):
         if not isinstance(model, tuple):
             model = (model,)
 
-        # Build RTRBM layers -- mirrors DBN's nn.ModuleList pattern
         self.models = nn.ModuleList([])
         for i in range(self.n_layers):
             n_input = self.n_visible if i == 0 else self.n_hidden[i - 1]
@@ -218,8 +125,6 @@ class RTDBN(Model):
             )
             self.models.append(m)
 
-        # IIC clustering head -- takes the temporal embedding from the
-        # last RTRBM layer and produces cluster assignments
         self.clustering_head = IICClusteringHead(
             n_input=self.n_hidden[-1],
             n_clusters=n_clusters,
@@ -262,44 +167,17 @@ class RTDBN(Model):
         self._n_layers = n_layers
 
     def encode(self, x: torch.Tensor) -> torch.Tensor:
-        """Encodes a sequence through all RTRBM layers and returns a
-        temporal embedding via mean pooling over the time axis.
-
-        This is the key method connecting RTDBN to the IIC clustering
-        head: the (batch, seq_len, n_hidden) output of forward() is
-        collapsed to (batch, n_hidden) by averaging over timesteps,
-        giving one embedding per sequence that can be clustered.
-
-        Args:
-            x: Input sequences, shape (batch, seq_len, n_visible).
-
-        Returns:
-            Temporal embeddings, shape (batch, n_hidden[-1]).
-        """
-        # Pass through each RTRBM layer sequentially --
-        # mirrors DBN.forward()'s layer-by-layer pattern (dbn.py line 404)
-        # but adapted for temporal (batch, seq_len, n_features) shape
+        """Encodes a sequence through all RTRBM layers, mean-pooled over time."""
         h = x
         for model in self.models:
             h = model.forward(h)  # (batch, seq_len, n_hidden_i)
 
-        # Mean pool over time axis: (batch, seq_len, n_hidden) -> (batch, n_hidden)
-        # Standard approach for collapsing sequence embeddings to fixed-size vectors
         embedding = h.mean(dim=1)
 
         return embedding
 
     def forward(self, x: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
-        """Full forward pass: encode sequences and produce cluster assignments.
-
-        Args:
-            x: Input sequences, shape (batch, seq_len, n_visible).
-
-        Returns:
-            (embeddings, cluster_probs):
-            - embeddings: shape (batch, n_hidden[-1]) -- temporal embeddings
-            - cluster_probs: shape (batch, n_clusters) -- soft cluster assignments
-        """
+        """Encodes sequences and produces cluster assignments."""
         embeddings = self.encode(x)
         cluster_probs = self.clustering_head(embeddings)
         return embeddings, cluster_probs
@@ -311,23 +189,7 @@ class RTDBN(Model):
         epochs: Tuple[int, ...] = (30,),
         warmup_epochs: Tuple[int, ...] = (15,),
     ) -> List[torch.Tensor]:
-        """Trains each RTRBM layer sequentially, mirroring DBN.fit().
-
-        Layer 0 trains on raw sequences. Each subsequent layer trains
-        on the temporal output of the previous layer -- same greedy
-        layer-wise pre-training as DBN (dbn.py lines 305-341), adapted
-        for sequence data.
-
-        Args:
-            dataset: SFTemporalDataset where each sample is (seq_len, n_visible).
-            batch_size: Batch size.
-            epochs: Training epochs per layer.
-            warmup_epochs: Sigma warmup epochs per layer (only used by
-                RTVarianceGaussianRBM -- number of epochs to freeze sigma).
-
-        Returns:
-            List of final MSE per layer.
-        """
+        """Trains each RTRBM layer sequentially (greedy layer-wise pre-training)."""
         if len(epochs) != self.n_layers:
             raise e.SizeError(
                 f"`epochs` should have size equal to {self.n_layers}"
@@ -339,7 +201,6 @@ class RTDBN(Model):
             logger.info("Fitting RTDBN layer %d/%d ...", i + 1, self.n_layers)
 
             if i == 0:
-                # First layer trains on raw sequences
                 warmup = warmup_epochs[i] if i < len(warmup_epochs) else 0
                 full = epochs[i] - warmup
 
@@ -353,18 +214,9 @@ class RTDBN(Model):
                 mse_per_layer.append(model.history["mse"][-1])
 
             else:
-                # Subsequent layers train on hidden output of previous layers.
-                # We need to transform the dataset by passing it through
-                # all previous layers first -- same principle as DBN.fit()
-                # lines 325-326 which pass samples through previous models.
-                # TODO: implement multi-layer training when n_layers > 1.
-                # For now, Nick said start with one layer -- this path won't
-                # be hit with the default single-layer config.
                 raise NotImplementedError(
                     "Multi-layer RTDBN training not yet implemented. "
-                    "Per Nick's direction, start with one layer "
-                    "(n_hidden=(64,)) -- this error should not appear "
-                    "in the single-layer configuration."
+                    "Use a single-layer config (n_hidden=(64,))."
                 )
 
         return mse_per_layer
@@ -376,33 +228,7 @@ class RTDBN(Model):
         epochs: int = 20,
         learning_rate: float = 0.001,
     ) -> List[float]:
-        """Trains the IIC clustering head on top of the frozen RTRBM encoder.
-
-        Mirrors SIT-FUSE's pattern: encoder pre-trained first, then frozen,
-        then clustering head trained with IIC loss. Perturbations are Gaussian
-        noise added to encoder outputs, per the SIT-FUSE paper.
-
-        KEY FIX vs. original implementation:
-        - Embeddings are computed FRESH per batch inside the training loop,
-          not pre-cached with torch.no_grad(). Pre-caching caused the IIC
-          loss to stay at zero because all batches saw identical deterministic
-          embeddings -- the noise was the only source of variation, making
-          the joint distribution P(c,c') degenerate.
-        - Noise std is scaled RELATIVE to the embedding magnitude (10% of
-          per-batch std) rather than a fixed absolute value. The encoder
-          outputs are small in magnitude; fixed noise_std=0.1 was larger
-          than the entire embedding range, destroying the MI signal.
-
-        Args:
-            dataset: SFTemporalDataset (same as used for RTRBM training).
-            batch_size: Batch size.
-            epochs: Number of IIC training epochs.
-            learning_rate: Learning rate for clustering head optimizer.
-
-        Returns:
-            List of IIC loss values per epoch.
-        """
-        # Freeze the RTRBM encoder -- only train the clustering head
+        """Trains the IIC clustering head on the frozen RTRBM encoder."""
         for model in self.models:
             for param in model.parameters():
                 param.requires_grad_(False)
@@ -425,31 +251,19 @@ class RTDBN(Model):
                 if self.device == "cuda":
                     samples = samples.cuda()
 
-                # Compute embeddings FRESH per batch -- NOT cached.
-                # Encoder is frozen so no grad needed through it,
-                # but embeddings must be computed here (not pre-cached)
-                # so each batch draws from the actual data distribution.
                 with torch.no_grad():
                     embeddings = self.encode(samples)
 
-                # Scale noise relative to embedding magnitude --
-                # fixed noise_std can be too large or too small depending
-                # on the encoder's output scale. Using 10% of per-batch
-                # std keeps perturbations meaningful without destroying signal.
+                # Noise scaled to 10% of per-batch embedding std.
                 emb_std = embeddings.std().item()
                 adaptive_noise = max(emb_std * 0.1, 1e-4)
 
-                # Perturb embeddings (adaptive Gaussian noise)
                 perturbed = embeddings + \
                     torch.randn_like(embeddings) * adaptive_noise
 
-                # Forward pass through clustering head
-                # embeddings.detach() so gradients only flow through
-                # the clustering head, not back to the frozen encoder
                 p = self.clustering_head(embeddings.detach())
                 p_perturbed = self.clustering_head(perturbed.detach())
 
-                # IIC loss
                 loss = IICClusteringHead.iic_loss(p, p_perturbed)
 
                 optimizer.zero_grad()
@@ -466,7 +280,6 @@ class RTDBN(Model):
             logger.info("IIC Epoch %d/%d | Loss: %.4f",
                         epoch + 1, epochs, avg_loss)
 
-        # Unfreeze encoder after clustering head training
         for model in self.models:
             for param in model.parameters():
                 param.requires_grad_(True)
@@ -479,35 +292,12 @@ class RTDBN(Model):
         batch_size: int = 32,
         n_init: int = 10,
     ) -> torch.Tensor:
-        """Clusters temporal embeddings using k-means.
-
-        Practical alternative to IIC for initial end-to-end analysis.
-        IIC requires training the encoder jointly with the clustering head
-        to learn discriminative features -- training a clustering head on
-        frozen RTRBM embeddings alone leads to collapse when the embeddings
-        lack sufficient discriminability (common at early training stages).
-
-        K-means directly on the frozen RTRBM embeddings is a reliable
-        starting point for qualitative analysis, consistent with SIT-FUSE's
-        earlier clustering approach (BIRCH/k-means before transitioning to
-        IIC per the paper). This produces meaningful clusters from whatever
-        structure the RTRBM has learned, without requiring joint training.
-
-        Args:
-            dataset: SFTemporalDataset to cluster.
-            batch_size: Batch size for embedding extraction.
-            n_init: Number of k-means initializations (higher = more stable).
-
-        Returns:
-            Cluster assignment tensor, shape (n_samples,).
-        """
+        """Clusters temporal embeddings using k-means (a practical alternative to IIC)."""
         from sklearn.cluster import KMeans
 
-        # Extract all embeddings
         embeddings, _ = self.get_cluster_assignments(dataset, batch_size)
         emb_np = embeddings.numpy()
 
-        # Fit k-means
         km = KMeans(
             n_clusters=self.clustering_head.fc[-2].out_features,
             n_init=n_init,
@@ -520,20 +310,7 @@ class RTDBN(Model):
     def get_cluster_assignments(
         self, dataset: torch.utils.data.Dataset, batch_size: int = 32
     ) -> Tuple[torch.Tensor, torch.Tensor]:
-        """Returns cluster assignments and embeddings for a full dataset.
-
-        This is the main analysis output -- used to visualize what the
-        model has learned about the structure of the biomechanical data.
-
-        Args:
-            dataset: SFTemporalDataset to cluster.
-            batch_size: Batch size.
-
-        Returns:
-            (embeddings, cluster_assignments):
-            - embeddings: shape (n_samples, n_hidden[-1])
-            - cluster_assignments: shape (n_samples,) -- hard cluster labels
-        """
+        """Returns cluster assignments and embeddings for a full dataset."""
         batches = DataLoader(
             dataset, batch_size=batch_size, shuffle=False, num_workers=0
         )

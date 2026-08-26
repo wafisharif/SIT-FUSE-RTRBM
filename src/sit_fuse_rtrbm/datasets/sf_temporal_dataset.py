@@ -1,9 +1,4 @@
-"""
-Temporal extension of SFDataset for sequence/time-series data.
-Modeled on sit_fuse.datasets.sf_dataset.SFDataset's vector-based path
-(init_from_array / read_data_preprocessed), with spatial windowing
-replaced by causal temporal windowing.
-"""
+"""Temporal extension of SFDataset for sequence/time-series data."""
 import numpy as np
 import torch
 
@@ -95,11 +90,7 @@ class SFTemporalDataset(torch.utils.data.Dataset):
         self.targets_full = seq_targets
 
     def __subset_sequences__(self, sequences, seq_targets):
-        """
-        Internal. Applies subset_training / stratify_data to an already-
-        built pool of sequences, shared by both the single-trial and
-        multi-trial paths.
-        """
+        """Applies subset_training/stratify_data to an already-built pool of sequences."""
         if self.subset_training is None or self.subset_training <= 0:
             return sequences, seq_targets
 

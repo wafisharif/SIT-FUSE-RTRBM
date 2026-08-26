@@ -5,10 +5,7 @@ logging.disable(logging.CRITICAL)
 
 
 def test_energy_accounts_for_recurrent_bias():
-    """
-    Confirms energy() actually responds to h_prev (i.e. is NOT silently
-    using the old parent-class behavior that ignores the recurrent term).
-    """
+    """Confirms energy() responds to h_prev, not the parent's ignoring behavior."""
     n_visible, n_hidden, batch_size = 8, 6, 4
     model = RTRBM(n_visible=n_visible, n_hidden=n_hidden)
 
@@ -46,8 +43,7 @@ def test_cd_step_runs_and_updates_parameters():
 
 
 def test_w_prime_gradient_present_during_cd_step():
-    """Confirms W_prime specifically gets a gradient during cd_step, not
-    just W/a/b -- this is the whole point of overriding energy()."""
+    """Confirms W_prime (not just W/a/b) gets a gradient during cd_step."""
     n_visible, n_hidden, batch_size = 8, 6, 4
     model = RTRBM(n_visible=n_visible, n_hidden=n_hidden)
 
@@ -66,13 +62,7 @@ def test_w_prime_gradient_present_during_cd_step():
 
 
 def test_repeated_training_on_one_example_reduces_reconstruction_error():
-    """
-    THE key sanity check: hammering the model with the SAME single
-    example over and over should make its reconstruction of that example
-    get BETTER (lower MSE) over time. This is the standard way to sanity
-    check an energy-based model's training mechanics before trusting it
-    on real varied data.
-    """
+    """Repeated training on one example should lower its reconstruction MSE."""
     torch.manual_seed(0)
     n_visible, n_hidden, batch_size = 8, 6, 1
 

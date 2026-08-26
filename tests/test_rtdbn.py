@@ -110,8 +110,8 @@ def test_get_cluster_assignments_returns_valid_indices():
           f"assignments in [0,2]: PASS")
 
 
-def test_single_layer_config_matches_nick_direction():
-    """Confirm default single-layer config works exactly as Nick requested."""
+def test_single_layer_default_config():
+    """Confirm the default single-layer config works end-to-end."""
     model = RTDBN(
         n_visible=78,     # our actual MyoSuite n_visible
         n_hidden=(64,),   # one layer, 64 hidden units
@@ -140,5 +140,5 @@ if __name__ == "__main__":
     test_iic_loss_is_finite()
     test_iic_clustering_head_trains()
     test_get_cluster_assignments_returns_valid_indices()
-    test_single_layer_config_matches_nick_direction()
+    test_single_layer_default_config()
     print("\nAll RTDBN smoke tests passed.")

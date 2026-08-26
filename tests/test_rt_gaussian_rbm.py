@@ -8,8 +8,6 @@ logging.disable(logging.CRITICAL)
 
 
 def test_visible_sampling_is_continuous():
-    """The whole point of Gaussian visible units -- outputs must be
-    continuous real values, not binary 0/1 like Bernoulli."""
     model = RTGaussianRBM(n_visible=8, n_hidden=6)
     h = torch.rand(4, 6)
     probs, states = model.visible_sampling(h)
@@ -21,8 +19,6 @@ def test_visible_sampling_is_continuous():
 
 
 def test_energy_uses_quadratic_visible_term():
-    """Gaussian energy uses 0.5*(v-a)^2, not -v*a like Bernoulli.
-    Confirmed by checking values differ from Bernoulli RTRBM."""
     gauss_model = RTGaussianRBM(n_visible=8, n_hidden=6)
     bern_model = RTRBM(n_visible=8, n_hidden=6)
 
@@ -41,7 +37,6 @@ def test_energy_uses_quadratic_visible_term():
 
 
 def test_inherits_recurrence_from_rtrbm():
-    """W_prime and h0 must still be present and functional."""
     model = RTGaussianRBM(n_visible=8, n_hidden=6)
     assert hasattr(model, 'W_prime'), "W_prime missing"
     assert hasattr(model, 'h0'), "h0 missing"
@@ -58,8 +53,6 @@ def test_inherits_recurrence_from_rtrbm():
 
 
 def test_forward_returns_continuous_hidden_sequence():
-    """forward() should return continuous hidden probabilities across
-    the sequence -- same as RTRBM since hidden layer is unchanged."""
     model = RTGaussianRBM(n_visible=8, n_hidden=6)
     x = torch.rand(4, 5, 8)
     out = model.forward(x)
@@ -69,8 +62,6 @@ def test_forward_returns_continuous_hidden_sequence():
 
 
 def test_reconstruct_returns_continuous_visible():
-    """reconstruct() visible probs should be continuous for Gaussian --
-    this is the key improvement over Bernoulli RTRBM."""
     model = RTGaussianRBM(n_visible=8, n_hidden=6)
     x = torch.rand(4, 5, 8)
     targets = torch.zeros(4)
@@ -80,7 +71,6 @@ def test_reconstruct_returns_continuous_visible():
 
     assert vis_probs.shape == (4, 5, 8)
     assert torch.isfinite(mse)
-    # Key check: reconstructed visible values should NOT all be binary
     assert not torch.all((vis_probs == 0) | (vis_probs == 1)), (
         "reconstruct() returned binary values -- Gaussian visible "
         "override not flowing through to reconstruction"
@@ -89,7 +79,6 @@ def test_reconstruct_returns_continuous_visible():
 
 
 def test_fit_runs_on_continuous_data():
-    """fit() should run cleanly on continuous-valued sequences."""
     torch.manual_seed(0)
     model = RTGaussianRBM(n_visible=8, n_hidden=6, learning_rate=0.01)
     x = torch.rand(8, 5, 8)

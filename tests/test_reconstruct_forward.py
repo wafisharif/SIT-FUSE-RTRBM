@@ -41,8 +41,7 @@ def test_forward_varies_across_timesteps():
 
 
 def test_reconstruct_output_shape():
-    """reconstruct() must return (mse, visible_probs) where
-    visible_probs shape is (batch, seq_len, n_visible)."""
+    """reconstruct() must return (mse, visible_probs) of shape (batch, seq_len, n_visible)."""
     model = RTRBM(n_visible=8, n_hidden=6)
     ds, x = build_toy_dataset()
 
@@ -56,8 +55,7 @@ def test_reconstruct_output_shape():
 
 
 def test_reconstruct_output_is_valid_probabilities():
-    """reconstruct() visible_probs must be in [0,1] since they are
-    P(v|h) values, not binary samples."""
+    """reconstruct() visible_probs must be in [0,1] (P(v|h) values, not binary)."""
     model = RTRBM(n_visible=8, n_hidden=6)
     ds, x = build_toy_dataset()
 

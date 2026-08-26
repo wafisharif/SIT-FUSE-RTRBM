@@ -39,8 +39,7 @@ def test_per_feature_independence():
 
 
 def test_constant_feature_does_not_divide_by_zero():
-    """A feature with no variation at all (max == min) must not produce
-    NaN/Inf -- this is exactly what EPSILON guards against."""
+    """A constant feature (max == min) must not produce NaN/Inf."""
     data = np.array([[5.0, 1.0], [5.0, 2.0], [5.0, 3.0]], dtype=np.float32)
 
     scaled, d_min, d_max = minmax_scale(data)
@@ -50,12 +49,7 @@ def test_constant_feature_does_not_divide_by_zero():
 
 
 def test_fit_on_train_apply_to_val_no_leakage():
-    """
-    THE important real-world check: fit stats on a TRAIN split only, then
-    apply those same stats to a separate VAL split. Val data should NOT
-    influence the stats at all, and val values outside train's range
-    should land outside [0, 1] (not clipped, not silently renormalized).
-    """
+    """Fit stats on train only; out-of-range val values should land outside [0, 1]."""
     train_data = np.array([[0.0], [10.0], [20.0]], dtype=np.float32)
     val_data = np.array([[-5.0], [25.0], [10.0]], dtype=np.float32)
 
@@ -78,11 +72,7 @@ def test_fit_on_train_apply_to_val_no_leakage():
 
 
 def test_works_on_3d_sequence_shaped_data():
-    """
-    SFTemporalDataset produces (batch, seq_len, n_features)-shaped data.
-    Confirm scaling still works correctly with that shape, treating the
-    LAST axis as features (the default).
-    """
+    """Confirms scaling works on (batch, seq_len, n_features) data."""
     # shape (batch=2, seq_len=3, n_features=2)
     data = np.array([
         [[0.0, 100.0], [5.0, 150.0], [10.0, 200.0]],
