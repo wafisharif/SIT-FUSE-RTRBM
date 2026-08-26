@@ -1,94 +1,47 @@
-% PLOS Computational Biology LaTeX Template
-% Version 3.6 Aug 2022
-% Template: https://www.overleaf.com/latex/templates/latex-template-for-plos/wdmgcwzgvhnn
-
+% Template for PLoS
 \documentclass[10pt,letterpaper]{article}
 \usepackage[top=0.85in,left=2.75in,footskip=0.75in]{geometry}
-
-% Use adjustwidth environment to exceed column width (see example table in text)
 \usepackage{changepage}
-
-% Use Unicode characters
 \usepackage[utf8x]{inputenc}
-
-% textcomp package and marvosym package for additional characters
 \usepackage{textcomp,marvosym}
-
-% cite package, to clean up citations in the main text
 \usepackage{cite}
-
-% Use nameref to cite supporting information files (see Supporting Information section below)
 \usepackage{nameref,hyperref}
-
-% line numbers
 \usepackage[right]{lineno}
-
-% Improve typographical appearance of text
 \usepackage{microtype}
 \DisableLigatures[f]{encoding = *, family = * }
-
-% Rotate page for "landscape" orientation
 \usepackage{rotating}
-
-% Use % in tables
 \usepackage{booktabs}
-
-% Math packages
 \usepackage{amsmath,amssymb}
-
-% Packages for figures and graphics
 \usepackage{graphicx}
-\usepackage{algorithm}
-\usepackage{algpseudocode}
-
-% PLOS requires Times for the main text font
-\usepackage{helvet}
-
-% Remove line indentation for all paragraphs
 \setlength{\parskip}{0.5em}
 \setlength{\parindent}{0.5em}
-
-% Bold the 'Figure #' in the caption and separate it from the title/description
-\usepackage[aboveskip=1pt,labelfont=bf,labelsep=period,justification=raggedright,singlelinecheck=off]{caption}
+\usepackage[aboveskip=1pt,labelfont=bf,labelsep=period,
+            justification=raggedright,singlelinecheck=off]{caption}
 \renewcommand{\figurename}{Fig}
-
-% Use the PLoS provided BiBTeX style
 \bibliographystyle{plos2015}
-
-% Remove brackets from numbering in List of References
 \makeatletter
 \renewcommand{\@biblabel}[1]{\quad#1.}
 \makeatother
-
-% Header and Footer with logo
 \usepackage{lastpage,fancyhdr,graphicx}
 \usepackage{epstopdf}
 \pagestyle{myheadings}
 \pagestyle{fancy}
 \fancyhf{}
 \setlength{\headheight}{27.023pt}
-\lhead{\includegraphics[width=2.0in]{PLOS-submission.eps}}
+% \lhead{\includegraphics[width=2.0in]{PLOS-submission.eps}}
 \rfoot{\thepage/\pageref{LastPage}}
 \renewcommand{\headrulewidth}{0pt}
 \renewcommand{\footrule}{\hrule height 2pt \vspace{2mm}}
 \fancyheadoffset[L]{2.25in}
 \fancyfootoffset[L]{2.25in}
 \lfoot{\today}
-
-%% Include all macros below
-\newcommand{\lorem}{{\bf LOREM}}
-\newcommand{\ipsum}{{\bf IPSUM}}
-
-%% END MACROS SECTION
-
 \begin{document}
-
 \vspace*{0.2in}
-
-% Title must be 250 characters or less
 \begin{flushleft}
 {\Large
-\textbf\newline{Recurrent Temporal Restricted Boltzmann Machines for Unsupervised Representation and Clustering of Biomechanical Movement Sequences}
+\textbf\newline{Recurrent Temporal Restricted Boltzmann Machines
+for Self-Supervised Representation Learning and
+Clustering of Biomechanical Movement Sequences}
 }
 \newline
 \\
@@ -96,197 +49,861 @@ Wafi Sharif\textsuperscript{1},
 Nicholas LaHaye\textsuperscript{2}
 \\
 \bigskip
-\textbf{1} Department of Computer Science, Columbia University, New York, NY, United States of America
+\textbf{1} Queens High School for the Sciences,
+New York, NY, United States of America
 \\
-\textbf{2} Jet Propulsion Laboratory, California Institute of Technology, Pasadena, CA, United States of America
+\textbf{2} Jet Propulsion Laboratory, California Institute of Technology,
+Pasadena, CA, United States of America
 \\
 \bigskip
-
-% TODO: Add corresponding author email
-* correspondingauthor@institute.edu
-
+* wafisharif0@gmail.com
 \end{flushleft}
-
-% Please keep the abstract below 300 words
+% ── Abstract
 \section*{Abstract}
-Understanding the temporal structure of human movement is a fundamental challenge in computational biomechanics, with applications ranging from motor rehabilitation to clinical gait analysis. While deep learning methods have shown promise in supervised movement classification, unsupervised approaches that capture the generative structure of movement sequences without requiring labels remain underexplored. We present the Recurrent Temporal Restricted Boltzmann Machine (RTRBM), an energy-based generative model that extends the standard Restricted Boltzmann Machine (RBM) with a learnable hidden-to-hidden recurrent weight matrix, enabling the model to capture temporal dependencies across biomechanical sequences. We further introduce the Recurrent Temporal Deep Belief Network (RTDBN), a stacked architecture that integrates the RTRBM with a downstream clustering head for unsupervised movement segmentation. To address the challenges of continuous-valued biomechanical data, we develop a Gaussian-Bernoulli RTRBM variant with per-feature learned variance (RTVarianceGaussianRBM), following the formulation of Cho, Ilin, and Raiko (2011), which we show produces significantly better reconstructions than fixed-variance Gaussian or binary Bernoulli visible units. We validate the full pipeline on simulated reaching trajectories from the MyoSuite musculoskeletal simulation framework (\texttt{myoArmReachFixed-v0}), demonstrating that the learned temporal embeddings from the RTDBN cluster into interpretable movement patterns corresponding to distinct phases of the reaching task. Our implementation extends the Learnergy energy-based learning library and the SIT-FUSE unsupervised segmentation pipeline, and is publicly available.
-
-% Please keep the Author Summary between 150 and 200 words
-% Use first person. PLOS ONE authors please skip this step.
+Characterizing the temporal structure of human movement without
+relying on labeled data is an open problem in computational
+biomechanics. Supervised approaches require annotation that is
+very costly and domain-specific; meanwhile, standard unsupervised methods often treat observations as exchangeable samples, discarding the sequential
+dependencies that give movement sequences their structure. We present a Recurrent Temporal Restricted Boltzmann Machine with
+learned per-feature variance, trained under a two-phase schedule with
+a numerical safeguard that keeps the variance parameters from
+drifting into instability as training scales up. Stacked into a
+Recurrent Temporal Deep Belief Network and pooled into fixed-length
+sequence embeddings, the model is validated on reaching trajectories
+from a physiologically detailed musculoskeletal arm simulation, at
+two data scales spanning a tenfold difference in episode count under
+a pinned, reproducible simulation environment. At both scales,
+$k$-means clustering of the learned embeddings produces separated,
+generalizable structure, with near-identical silhouette scores
+between training and held-out test episodes. We also find that an
+information-theoretic clustering objective, ordinarily assumed to
+require joint end-to-end training with its encoder, reaches full
+cluster utilization on our frozen embeddings once its entropy term is
+properly weighted. Separately, we show that cluster separation, as
+measured by silhouette score, decreases as the number of training
+episodes grows, and confirm with a control that bypasses the learned
+encoder entirely that this reflects denser sampling of a continuous
+movement distribution and not a degradation of the learned
+representation. All code is released as open-source extensions of
+the Learnergy library and the SIT-FUSE pipeline.
+% ── Author Summary
 \section*{Author Summary}
-Understanding how humans move — and capturing the structure of movement without hand-labeling data — is an important open problem in computational biomechanics. We built a new kind of neural network model, called a Recurrent Temporal Restricted Boltzmann Machine (RTRBM), that can learn from sequences of movement data in an unsupervised way: without any labels telling it what a ``good'' or ``bad'' reach looks like. The model works by learning to generate realistic movement sequences from scratch, capturing temporal patterns in the data through a learned memory connection. We show that the features the model learns are meaningful enough to automatically group similar reaching movements into clusters, even though no one told it what the clusters should be. This kind of unsupervised movement analysis could eventually be useful for studying motor impairment, monitoring rehabilitation progress, or understanding how physical therapy interventions change movement patterns — without requiring a human expert to label every movement trial. Our code is open-source and built on top of existing community tools to make it easy for other researchers to apply to their own movement datasets.
-
+Biomechanical datasets are abundant, unlike the expertise required to
+annotate them. Deciding which segment of a movement recording
+corresponds to which phase of a task, for example acceleration, approach,
+deceleration, stabilization, requires domain knowledge and a
+defined labeling scheme, neither of which transfers easily
+across populations, tasks, or measurement modalities. Here, we developed a
+generative model that learns the temporal structure of movement from
+unlabeled sequence data by using an energy-based architecture to
+operate recurrently across time. We show that the standard binary
+parameterization of the model is incompatible with continuous
+biomechanical signals, build and work through two Gaussian extensions that
+address this, and arrive at a formulation in which per-feature
+variance is learned from data and not fixed by
+preprocessing. Connecting this encoder to a clustering step produces
+a pipeline that recovers movement phases from simulated
+reaching trajectories without supervision. We test this pipeline at
+two data scales, a tenfold difference in the number of recorded
+episodes, using a fixed, version-pinned simulation environment so the
+comparison is not confounded by anything other than data quantity.
+Doing so surfaces a finding worth flagging for anyone applying
+cluster validity metrics to learned representations: cluster
+separation, as measured by silhouette score, gets harder to achieve
+as more episodes are added, not because the representation gets
+worse, but because a larger, more continuous sample of the same
+underlying movement distribution is inherently less clumpy than a
+small one. We confirm this directly on the raw data itself, with no
+model involved. The entire system is implemented as an open-source
+extension of two existing community tools.
 \linenumbers
-
+% ── Introduction
 \section*{Introduction}
-
-The analysis of human movement presents a rich and challenging problem for computational modeling. Biomechanical time series — capturing joint angles, velocities, and muscle activations across the duration of a movement — are high-dimensional, continuous-valued, and inherently sequential: each frame of a movement is meaningfully connected to what came before and after it. Traditional approaches to movement analysis have often relied on hand-crafted features or supervised classification, both of which require either domain expertise to define features or labeled data to train on \cite{TODO}. Unsupervised methods that can learn representations of movement from raw, unlabeled time series offer a compelling alternative, particularly for applications where labeled data is scarce or where the goal is to discover structure rather than classify into predefined categories.
-
-Restricted Boltzmann Machines (RBMs) are energy-based generative models that have demonstrated strong performance in unsupervised representation learning across a range of domains \cite{hinton2006fast}. However, the standard RBM treats each input as an independent sample, making it poorly suited for sequential data where temporal context is essential. The Recurrent Temporal Restricted Boltzmann Machine (RTRBM), introduced by Sutskever, Hinton, and Taylor \cite{sutskever2008recurrent}, addresses this limitation by adding a hidden-to-hidden recurrent weight matrix $\mathbf{W'}$ that allows the model's hidden representation at time $t$ to be conditioned on its representation at time $t-1$. This recurrent connection enables the RTRBM to capture temporal dynamics in an unsupervised, generative framework, making it a natural candidate for biomechanical sequence modeling.
-
-Despite this potential, the RTRBM has received limited attention in the biomechanics literature, and practical implementations for continuous-valued movement data face several non-trivial challenges. The standard Bernoulli-Bernoulli RTRBM assumes binary visible units, which is incompatible with continuous biomechanical signals. The Gaussian-Bernoulli extension addresses this through continuous visible units, but training stability requires careful handling of per-feature variance, weight initialization, and gradient clipping \cite{cho2011improved}. Furthermore, integrating the RTRBM into a downstream unsupervised segmentation pipeline — moving from learned representations to interpretable cluster assignments — requires architectural decisions not addressed in the original formulation.
-
-In this paper, we make the following contributions:
-
+Biomechanical time series present a challenge for
+unsupervised learning: they are high-dimensional, continuous-valued,
+and irreducibly sequential. Joint kinematics, muscle activations, and
+contact forces evolve together in ways that reflect
+underlying motor plans, and the informative structure of a movement
+is distributed across its temporal extent. Methods that treat each observation as an
+independent sample, which includes most standard clustering and
+dimensionality reduction approaches, lose this structure,
+reducing movement to a group of snapshots instead of a trajectory.
+The dominant response to this problem in biomechanics and motor
+control literature has been supervised: training classifiers or
+segmentation models to predict movement phases, pathology scores, or
+task labels from annotated recordings. This is effective when ground-truth labels are available, but the
+annotation bottleneck is significant. Manual segmentation of
+movement recordings requires clinical expertise and a predefined
+labeling taxonomy, and neither generalizes reliably between
+populations, tasks, and measurement devices. For this reason, unsupervised methods that are capable of identifying temporal structure in movement data without labels are of practical interest, especially for settings where ground truth is ambiguous or unavailable.
+Restricted Boltzmann Machines (RBMs) are undirected, energy-based
+generative models with a record in unsupervised representation learning \cite{hinton2006fast}. By learning a weight configuration that corresponds low energy to observed data, an RBM captures the statistical structure of its training distribution, and the resulting hidden representations have been shown to support downstream classification and clustering across a range of domains. Stacked into Deep Belief Networks (DBNs) and trained by
+greedy layer-wise pretraining, they extract progressively abstract features \cite{hinton2006fast}. The SIT-FUSE pipeline, which this work extends, uses DBNs as encoders for unsupervised segmentation of remote sensing data with competitive results. The limitation of all standard RBMs and DBNs is that they process each input independently; there is no mechanism for conditioning the representation at time $t$ on what the model has already seen. For movement data, where this temporal conditioning is significant to the structure of interest, this is a fundamental constraint.
+The Recurrent Temporal Restricted Boltzmann Machine (RTRBM)
+\cite{sutskever2008recurrent} addresses this by augmenting the
+standard RBM with a learned hidden-to-hidden weight matrix
+$\mathbf{W}'$, which propagates mean-field hidden probabilities
+forward and uses them to modulate the hidden bias at each step. The model thereby defines a generative distribution over full sequences, and not independent frames, and can in principle capture the temporal correlations that characterize structured movement. The RTRBM was originally validated on motion capture and synthetic bouncing-ball sequences, where it showed advantages over non-recurrent Boltzmann machine formulations \cite{sutskever2008recurrent}.
+Despite this, the RTRBM has seen very limited adoption for biomechanical
+time series, for reasons that are partly practical. The original
+formulation assumes binary visible units, which is incompatible with
+continuous signals such as joint angles and muscle activations.
+Extending to Gaussian visible units with learned per-feature variance
+requires a careful training schedule to avoid divergence
+\cite{cho2011improved}, and, as we show below, remains prone to a
+slower numerical drift that only becomes visible once training runs
+for enough gradient steps. Even with a well-trained encoder, connecting its temporal representations to a downstream clustering step in a principled way requires architectural choices that are not addressed in the original work.
+This paper addresses each of these issues. We implement the
+Bernoulli RTRBM following the original formulation, derive and
+implement two Gaussian-Bernoulli extensions with fixed and learned
+per-feature variance, and introduce the RTDBN as a temporal
+counterpart to the DBN for producing fixed-length sequence embeddings
+that are suitable for clustering. We validate the system with reaching
+trajectories from the MyoSuite musculoskeletal simulation framework
+\cite{myosuite2022}, under a version-pinned environment configuration, at
+two data scales spanning a tenfold difference in episode count, and
+characterize how reconstruction quality, cluster separation, and an
+information-theoretic clustering objective each behave as that scale
+changes.
+Our specific contributions are:
 \begin{enumerate}
-\item We present a complete implementation of the Bernoulli RTRBM, Gaussian RTRBM, and Variance Gaussian RTRBM (with learned per-feature variance), integrated into the Learnergy energy-based learning library \cite{TODO_learnergy}.
-
-\item We introduce the RTDBN (Recurrent Temporal Deep Belief Network), which stacks RTRBM layers and connects the resulting temporal embeddings to an unsupervised clustering head, enabling end-to-end movement segmentation without labels.
-
-\item We extend the SIT-FUSE unsupervised segmentation pipeline \cite{TODO_sitfuse} with a temporal dataset class (\texttt{SFTemporalDataset}) designed for biomechanical sequence data, including multi-trial handling with guaranteed trial boundary preservation.
-
-\item We validate the full pipeline on simulated musculoskeletal reaching trajectories from MyoSuite \cite{myosuite2022}, demonstrating that the learned RTDBN embeddings cluster into interpretable movement patterns.
+\item A full implementation of the Bernoulli RTRBM, Gaussian RTRBM,
+  and RTVarianceGaussianRBM within the Learnergy library, extending the original formulation to continuous-valued inputs and implementing the two-phase sigma warmup training strategy of Cho et al.\ \cite{cho2011improved}, together with a numerical safeguard that clamps the learned variance parameters to a bounded range and prevents the runaway instability that otherwise surfaces reliably once training scales past a few hundred thousand gradient steps.
+\item The RTDBN architecture, which stacks RTRBM layers and collapses
+  temporal hidden state sequences to fixed-length embeddings via mean
+  pooling, allowing for standard clustering algorithms to work on
+  learned sequence representations.
+\item An extension of the SIT-FUSE data pipeline with
+  \texttt{SFTemporalDataset}, which is a dataset class for multi-trial
+  biomechanical recordings that enforces trial-boundary preservation
+  during sliding-window subsequence extraction.
+\item Empirical validation on MyoSuite reaching trajectories at two
+  data scales, a tenfold difference in episode count under an
+  identical, version-pinned simulation environment, showing that the
+  RTDBN pipeline recovers separated, generalizable movement clusters
+  by $k$-means at both scales, and that an information-theoretic
+  clustering objective (IIC) reaches full cluster utilization on the
+  same frozen embeddings once its entropy term is properly weighted,
+  contrary to the common assumption that this class of objective
+  requires joint encoder-clustering training to avoid collapse.
+\item Identification, and confirmation through an encoder-independent
+  control, that cluster separation measured by silhouette score
+  decreases as episode count grows, reflecting denser sampling of a
+  continuous movement distribution rather than any weakening of the
+  learned representation, a property of the evaluation metric under
+  increasing data density rather than of the model.
 \end{enumerate}
-
+% ── Materials and Methods
 \section*{Materials and Methods}
-
 \subsection*{Restricted Boltzmann Machines}
-
-A Restricted Boltzmann Machine (RBM) defines an energy function over pairs of visible units $\mathbf{v} \in \mathbb{R}^{n_v}$ and hidden units $\mathbf{h} \in \{0,1\}^{n_h}$:
-
+An RBM defines a joint probability distribution over visible units
+$\mathbf{v} \in \mathbb{R}^{n_v}$ and binary hidden units
+$\mathbf{h} \in \{0,1\}^{n_h}$ via the energy function:
 \begin{equation}
-E(\mathbf{v}, \mathbf{h}) = -\mathbf{v}^\top \mathbf{a} - \mathbf{h}^\top \mathbf{b} - \mathbf{h}^\top \mathbf{W} \mathbf{v}
+E(\mathbf{v}, \mathbf{h}) =
+  -\mathbf{v}^{\top}\mathbf{a}
+  - \mathbf{h}^{\top}\mathbf{b}
+  - \mathbf{h}^{\top}\mathbf{W}\mathbf{v}
+\label{eq:rbm_energy}
 \end{equation}
-
-where $\mathbf{a}$ and $\mathbf{b}$ are visible and hidden bias vectors, and $\mathbf{W}$ is the weight matrix. The model is trained by maximizing the log-likelihood of the data using Contrastive Divergence (CD-$k$) \cite{hinton2002training}.
-
-\subsection*{Recurrent Temporal RBM}
-
-The RTRBM \cite{sutskever2008recurrent} extends the RBM for sequential data by conditioning the hidden bias at each timestep on the hidden state of the previous timestep. Given a sequence $\{\mathbf{v}_1, \ldots, \mathbf{v}_T\}$, the effective hidden bias at time $t$ becomes:
-
+where $\mathbf{a} \in \mathbb{R}^{n_v}$ and
+$\mathbf{b} \in \mathbb{R}^{n_h}$ are bias vectors and
+$\mathbf{W} \in \mathbb{R}^{n_h \times n_v}$ is the weight matrix.
+The bipartite graph structure ensures there is conditional independence between the visible and hidden units given the opposite layer, making block Gibbs sampling tractable. The parameters are estimated by Contrastive Divergence \cite{hinton2002training}, which approximates the model expectation by running a Gibbs chain initialized from a data point for $k$ steps.
+\subsection*{The Recurrent Temporal RBM}
+The RTRBM \cite{sutskever2008recurrent} introduces a recurrent weight
+matrix $\mathbf{W}' \in \mathbb{R}^{n_h \times n_h}$ and a learned
+initial hidden state $\mathbf{h}_0 \in \mathbb{R}^{n_h}$. For a
+sequence $\{\mathbf{v}_1, \ldots, \mathbf{v}_T\}$, the effective
+hidden bias at time $t$ is defined as:
 \begin{equation}
-\tilde{\mathbf{b}}_t = \mathbf{b} + \mathbf{W}' \hat{\mathbf{h}}_{t-1}
+\tilde{\mathbf{b}}_t = \mathbf{b} + \mathbf{W}'\hat{\mathbf{h}}_{t-1}
+\label{eq:rtrbm_bias}
 \end{equation}
-
-where $\mathbf{W}' \in \mathbb{R}^{n_h \times n_h}$ is the learnable recurrent weight matrix and $\hat{\mathbf{h}}_{t-1}$ denotes the mean-field hidden probabilities (not sampled states) from the previous timestep. Using mean-field probabilities rather than sampled binary states for the recurrent signal is a key stability consideration noted in the original paper; binary sampling introduces noise into the temporal signal and is known to destabilize training \cite{sutskever2008recurrent}.
-
-At the first timestep of each sequence ($t=1$), no previous hidden state exists, so we introduce a learnable initial hidden state $\mathbf{h}_0$ that serves as the starting point of the recurrent chain.
-
-The conditional distributions become:
-
+where $\hat{\mathbf{h}}_{t-1}$ denotes the mean-field hidden
+probabilities from the previous step. Using mean-field values for the recurrent signal is an intentional design choice in the original formulation: injecting sampled binary states introduces noise into the temporal dependency chain that destabilizes learning, particularly when the hidden representation is still being formed early in training
+\cite{sutskever2008recurrent}. The conditional distributions at each
+time step are:
 \begin{align}
-p(h_{t,j} = 1 \mid \mathbf{v}_t, \hat{\mathbf{h}}_{t-1}) &= \sigma\left(\tilde{b}_{t,j} + \sum_i W_{ji} v_{t,i}\right) \\
-p(v_{t,i} \mid \mathbf{h}_t) &= \sigma\left(a_i + \sum_j W_{ji} h_{t,j}\right) \quad \text{(Bernoulli)}
+p(h_{t,j} = 1 \mid \mathbf{v}_t, \hat{\mathbf{h}}_{t-1}) &=
+  \sigma\!\left(\tilde{b}_{t,j} + \sum_i W_{ji}\,v_{t,i}\right)
+  \label{eq:rtrbm_hidden} \\[4pt]
+p(v_{t,i} \mid \mathbf{h}_t) &=
+  \sigma\!\left(a_i + \sum_j W_{ij}\,h_{t,j}\right)
+  \quad \text{(Bernoulli)}
+  \label{eq:rtrbm_visible}
 \end{align}
-
-where $\sigma(\cdot)$ denotes the sigmoid function.
-
-\subsection*{Gaussian-Bernoulli RTRBM with Learned Variance}
-
-For continuous-valued biomechanical data, we replace the Bernoulli visible layer with Gaussian units following the formulation of Cho, Ilin, and Raiko \cite{cho2011improved}. The energy function becomes:
-
+where $\sigma(\cdot)$ denotes the logistic sigmoid.
+\subsection*{Gaussian Visible Units and Learned Variance}
+Eq.~\eqref{eq:rtrbm_visible} produces binary visible outputs, which
+is inappropriate for continuous biomechanical signals such as joint
+angles and muscle activation levels. Replacing the Bernoulli visible
+layer with Gaussian units modifies the energy function to:
 \begin{equation}
-E(\mathbf{v}, \mathbf{h}) = \sum_i \frac{(v_i - a_i)^2}{2\sigma_i^2} - \sum_j \log\left(1 + \exp\left(\tilde{b}_{t,j} + \sum_i \frac{W_{ji} v_i}{\sigma_i^2}\right)\right)
+E(\mathbf{v}, \mathbf{h}) =
+  \sum_i \frac{(v_i - a_i)^2}{2\sigma_i^2}
+  - \sum_j \tilde{b}_{t,j}\,h_j
+  - \sum_{i,j} \frac{W_{ij}\,v_i\,h_j}{\sigma_i^2}
+\label{eq:gaussian_energy}
 \end{equation}
-
-where $\boldsymbol{\sigma} \in \mathbb{R}^{n_v}$ is a vector of learnable per-feature standard deviations, initialized to 1. Visible sampling produces continuous outputs:
-
+where $\boldsymbol{\sigma} \in \mathbb{R}^{n_v}$ is a vector of
+per-feature standard deviations. The visible conditional becomes:
 \begin{equation}
-p(v_i \mid \mathbf{h}) = \mathcal{N}\left(a_i + \sum_j W_{ji} h_j, \; \sigma_i^2\right)
+p(v_i \mid \mathbf{h}) =
+  \mathcal{N}\!\left(a_i + \sum_j W_{ij}\,h_j,\;\sigma_i^2\right)
+\label{eq:gaussian_visible}
 \end{equation}
-
-Per-feature learned variance (RTVarianceGaussianRBM) is critical for biomechanical data, where different observation channels (e.g., joint angles vs. muscle activations) can have significantly different scales and signal magnitudes. We show empirically that fixed-variance Gaussian units fail to reconstruct low-variance features, while learned variance successfully captures all features.
-
-Training stability for Gaussian-Bernoulli RBMs requires particular care. Following \cite{cho2011improved}, we adopt a two-phase training strategy: in the warmup phase ($\approx$15 epochs), $\boldsymbol{\sigma}$ is frozen at its initialization, allowing $\mathbf{W}$, $\mathbf{W}'$, $\mathbf{a}$, and $\mathbf{b}$ to stabilize; in the full training phase ($\approx$15 additional epochs), $\boldsymbol{\sigma}$ is unfrozen and learned jointly. We also use gradient clipping (max norm = 1.0) and mean-field visible values during Gibbs sampling to prevent activation explosion.
-
+and the hidden conditional acquires a per-feature scaling by
+$\sigma_i^2$:
+\begin{equation}
+p(h_j = 1 \mid \mathbf{v}) =
+  \sigma\!\left(\tilde{b}_j +
+  \sum_i \frac{W_{ij}\,v_i}{\sigma_i^2}\right)
+\label{eq:gaussian_hidden}
+\end{equation}
+Setting $\sigma_i = 1$ for all $i$ (the standard Gaussian RBM) is
+common, but causes systematic reconstruction failure on
+our biomechanical data. Features with small natural variance, like
+joint position channels that slightly vary during the early
+phase of a reach, are mapped to near-zero values after per-batch
+normalization, and the model learns to predict the
+post-normalization mean instead of tracking the underlying signal.
+This produces flat-line reconstruction on low-variance channels
+regardless of training duration, which is a failure we empirically confirmed.
+Making $\boldsymbol{\sigma}$ a learnable parameter resolves this:
+the model adapts its per-channel output scale to the natural variance
+of each signal, removing the implicit assumption that global
+preprocessing can bring all channels to a common scale. This is the
+parameterization proposed by Cho, Ilin, and Raiko \cite{cho2011improved}, which we refer to as the RTVarianceGaussianRBM.
+\subsection*{Training Stability for the RTVarianceGaussianRBM}
+Optimizing $\boldsymbol{\sigma}$ with the remaining parameters from the first training step is prone to divergence. Cho et al.\ \cite{cho2011improved} show that the variance parameters and the weight matrix interact in a way that amplifies early-stage instabilities, and recommend a two-phase schedule: hold $\boldsymbol{\sigma}$ fixed during a warmup period (we use 15 epochs), allowing the weight matrix $\mathbf{W}$, recurrent weights $\mathbf{W}'$, biases $\mathbf{a}$ and $\mathbf{b}$, and the learned initial state $\mathbf{h}_0$ to stabilize before variance learning begins. In the second phase (15 more epochs),
+$\boldsymbol{\sigma}$ is released and optimized jointly. We also
+apply gradient clipping (max norm $= 1.0$) throughout training and
+use mean-field visible values during the Gibbs loop to prevent activation explosion in the negative phase.
+The two-phase schedule prevents divergence in early training, but
+$\boldsymbol{\sigma}$ remains an unbounded parameter once released,
+and dividing directly into the energy function (Eq.~\eqref{eq:gaussian_energy}) means a small downward drift is self-reinforcing: as
+$\sigma_i$ shrinks, the corresponding gradient magnitude grows, which
+pushes $\sigma_i$ further toward zero. In our experiments this did
+not appear within the first few hundred thousand gradient steps, but
+did appear reliably once training was scaled to a larger dataset
+with proportionally more steps per epoch at the same total epoch
+count, where it produced runaway divergence in the validation loss
+within one to two epochs of onset. We address this with a numerical
+safeguard, clamping $\sigma_i \in [0.1, 10.0]$ after every optimizer
+step, once $\boldsymbol{\sigma}$ is released. This bound is set
+relative to our MinMax-scaled input range and is a numerical
+safety net rather than a change to the model's generative definition: it leaves $\boldsymbol{\sigma}$ unaffected anywhere it was
+already within a reasonable range, and only intervenes on the
+specific runaway trajectory described above.
 \subsection*{Training Procedure}
-
-We train the RTRBM using a hybrid of backpropagation-through-time (BPTT) and per-timestep Contrastive Divergence (CD-$k$), following the formulation in \cite{sutskever2008recurrent}. For each subseries batch of shape (batch, $T$, $n_v$):
-
+For each batch of sequences with shape $(\text{batch}, T, n_v)$,
+training proceeds as follows:
 \begin{enumerate}
-\item Initialize $\hat{\mathbf{h}}_0$ from the learned $\mathbf{h}_0$ parameter.
-\item For each timestep $t = 1, \ldots, T$: run one step of CD-$k$ using $\mathbf{v}_t$ and $\hat{\mathbf{h}}_{t-1}$, accumulating cost without clearing the computation graph.
-\item After processing all $T$ timesteps, perform a single backward pass over the accumulated total cost.
-\item Update all parameters ($\mathbf{W}$, $\mathbf{W}'$, $\mathbf{a}$, $\mathbf{b}$, $\mathbf{h}_0$, and optionally $\boldsymbol{\sigma}$) with one optimizer step.
+\item Expand the learned initial state $\mathbf{h}_0$ to the batch
+  dimension to initialize $\hat{\mathbf{h}}_0$.
+\item For $t = 1, \ldots, T$: perform one step of CD-1 using
+  $\mathbf{v}_t$ and $\hat{\mathbf{h}}_{t-1}$, accumulating the
+  energy-based cost without clearing the computation graph.
+\item After processing all $T$ steps, execute a backward pass
+  over the accumulated total cost, propagating gradients through the
+  $\hat{\mathbf{h}}_{t-1}$ chain via backpropagation through time
+  (BPTT).
+\item Update all trainable parameters with one optimizer step.
 \end{enumerate}
-
-This approach allows gradients to flow back through the $\hat{\mathbf{h}}_{t-1}$ chain (BPTT) while keeping the per-timestep Gibbs sampling consistent with standard CD-$k$ training. Rather than training on full episode sequences (which can be 151 timesteps for our reach task), we train on shorter subseries of length $T=20$, following the practice recommended in \cite{TODO_nick} for animal movement time series analysis.
-
-\subsection*{Recurrent Temporal Deep Belief Network (RTDBN)}
-
-The RTDBN stacks one or more RTRBM layers, extending the Deep Belief Network (DBN) architecture \cite{hinton2006fast} to temporal sequence data. Each layer receives the temporal hidden probability sequence from the previous layer as its visible input. The output of the final RTRBM layer — a tensor of shape (batch, $T$, $n_h$) — is collapsed to a fixed-size temporal embedding by mean-pooling over the time axis:
-
+Instead of operating on full episode sequences (151 timesteps in our
+data), we train on overlapping subsequences of length $T = 20$ extracted
+by a sliding window with stride 1. This increases the effective training set size and keeps the BPTT computation tractable.
+\subsection*{Recurrent Temporal Deep Belief Network}
+The RTDBN stacks one or more RTRBM layers using the greedy
+layer-wise pretraining strategy of the DBN \cite{hinton2006fast}.
+The first layer takes raw sequences as input; each subsequent layer
+receives the sequence of mean-field hidden probabilities from the
+layer below. After the final layer, the temporal dimension is
+collapsed by mean pooling:
 \begin{equation}
-\mathbf{e} = \frac{1}{T} \sum_{t=1}^{T} \hat{\mathbf{h}}_t
+\mathbf{e} = \frac{1}{T}\sum_{t=1}^T \hat{\mathbf{h}}_t
+\label{eq:mean_pool}
 \end{equation}
-
-These temporal embeddings capture the average hidden representation across the sequence, providing a fixed-dimensional descriptor of each movement subsequence suitable for downstream clustering.
-
-\subsection*{Musculoskeletal Simulation Data}
-
-We generate biomechanical time series data using MyoSuite \cite{myosuite2022}, a musculoskeletal simulation framework built on MuJoCo \cite{todorov2012mujoco}. Specifically, we use the \texttt{myoArmReachFixed-v0} environment, which simulates a physiologically detailed arm model performing reaching tasks. Each episode consists of 151 timesteps with a 78-dimensional observation vector comprising joint positions, joint velocities, and muscle activations.
-
-We generate 20 episodes using a random action policy, ensuring diversity in the trajectory samples. Episodes are split by trajectory (14 train / 3 validation / 3 test) to prevent data leakage across the split, as recommended for sequence data analysis \cite{TODO}. Observation channels are scaled to $[0,1]$ using MinMax normalization fitted on training episodes only and applied to validation and test episodes.
-
-\subsection*{Temporal Dataset Handling}
-
-We extend SIT-FUSE's dataset infrastructure with \texttt{SFTemporalDataset}, a \texttt{torch.utils.data.Dataset} class that converts episode arrays to overlapping subsequences via a causal sliding window of length $T$:
-
-\begin{equation}
-\text{sequence}_i = [\mathbf{v}_i, \mathbf{v}_{i+1}, \ldots, \mathbf{v}_{i+T-1}]
-\end{equation}
-
-A critical design constraint is that subsequences must never span episode boundaries. Our implementation enforces this by windowing each episode independently before concatenating the resulting sequence pools, ensuring clean train/validation/test splits by trajectory.
-
+This produces a single embedding vector
+$\mathbf{e} \in \mathbb{R}^{n_h}$ per input subsequence,
+representing the average hidden activation across the window.
+Because each $\hat{\mathbf{h}}_t$ is conditioned on all the previous
+steps through the recurrent chain, mean pooling integrates
+information over the whole temporal extent of the clip.
+All experiments reported here use a single-layer RTDBN with
+$n_h = 64$. Multi-layer stacking is implemented but deferred to
+future work, staying consistent with the need to validate the
+single-layer case before adding more architectural complexity.
 \subsection*{Clustering}
-
-Temporal embeddings produced by the RTDBN are clustered using $k$-means ($k=10$, 20 random restarts) applied directly to the embedding vectors. $k$-means serves as the initial clustering approach, consistent with prior unsupervised segmentation work \cite{TODO_sitfuse}, before transitioning to information-theoretic objectives such as the Invariant Information Clustering (IIC) loss \cite{ji2019invariant} in future work.
-
+Temporal embeddings $\{\mathbf{e}_i\}$ produced by the RTDBN are
+clustered using $k$-means with $k = 10$ clusters and 20 random
+restarts, selecting the solution with the lowest inertia. We report
+$k$-means as the primary clustering result throughout this paper,
+consistent with SIT-FUSE's clustering approach prior to its use of
+the Invariant Information Clustering (IIC) loss \cite{ji2019invariant}. We separately evaluate an IIC head trained directly on top of the
+frozen RTDBN encoder. The common expectation for this class of
+objective is that it requires joint end-to-end optimization of the
+encoder and clustering head, on the reasoning that a frozen,
+CD-trained encoder does not provide embeddings discriminative enough
+for the IIC head to receive a useful gradient signal, and collapses
+to a small number of active clusters as a result. We observe this
+collapse under IIC's default balance between its mutual-information
+and marginal-entropy terms, and it is worse at our smaller data
+scale than our larger one. Raising the weight on the marginal-entropy
+term, which directly penalizes uneven cluster usage, resolves it at
+both scales without touching the frozen encoder at all: full,
+balanced use of all $k$ clusters, and no change to the $k$-means
+numbers reported below, since the encoder embeddings themselves are
+untouched by this change. We report this in the Results section as
+evidence that the collapse is a property of how strongly the
+clustering objective is regularized against imbalance, not a
+fundamental incompatibility between IIC and a frozen, separately
+pretrained encoder.
+Cluster quality is evaluated using the silhouette score
+\cite{rousseeuw1987silhouettes}, which measures for each point the
+contrast between its distance to its own cluster centroid and the
+nearest other cluster centroid, averaged over all points (range
+$[-1, 1]$, higher is better). We also report normalized cluster entropy:
+\begin{equation}
+H_{\text{norm}} = -\frac{1}{\log k}\sum_{c=1}^k
+  \frac{n_c}{N}\log\frac{n_c}{N}
+\label{eq:entropy}
+\end{equation}
+where $n_c$ is the count of sequences assigned to cluster $c$ and
+$N$ is the total. $H_{\text{norm}} = 1$ indicates uniform cluster
+sizes; $H_{\text{norm}} = 0$ indicates complete collapse.
+\subsection*{Data}
+We generate movement data using the \texttt{myoArmReachFixed-v0}
+environment from MyoSuite \cite{myosuite2022}, a musculoskeletal
+simulation framework built on MuJoCo \cite{todorov2012mujoco}. The
+environment simulates a physiologically detailed upper-limb model,
+performing a reaching task on a fixed target. We pin the simulation
+stack to \texttt{myosuite==2.12.2} and \texttt{gymnasium==1.2.3} and
+verify byte-identical output across repeated runs at a fixed seed, so
+that every dataset used in this paper is generated by an identical,
+reproducible environment. Under this pinned configuration, each
+episode runs for 151 timesteps with an 80-dimensional observation
+vector, in this channel order: joint positions (20), joint
+velocities (20), reach-site position (3), reach error, the
+displacement between the reach site and the target (3), and muscle
+activations (34).
+Actions are drawn from a momentum-biased random policy rather than
+uniform random sampling. At each timestep, an action is drawn from a
+Gaussian centered on a slowly-adapting drift vector; if the
+previous step reduced the distance to the target, the drift vector is
+nudged toward the action that produced that improvement, and if not,
+it decays back toward zero. This is not a trained controller and
+makes no claim to reach the target efficiently: it remains
+predominantly randomized exploration with a small, persistent pull
+toward the goal. We adopt it after finding that a purely uniform
+random policy leaves the reach-related observation channels, arm
+position relative to target and reach error, uncorrelated with
+anything else in the episode, since the arm under pure random
+actions never systematically approaches the target. At our smaller
+data scale this did not visibly affect downstream clustering, but at
+our larger scale it drove the learned per-feature variance for those
+channels toward the numerical floor described above and collapsed
+the resulting clusters to near-uniform, low-silhouette assignments.
+The momentum-biased policy gives those channels real signal without
+introducing a trained controller's confound of task-directed,
+non-exploratory behavior into the data.
+We collect two datasets under this pinned environment and policy:
+100 episodes and 1000 episodes, a tenfold difference in scale used
+throughout the Results section to separate what changes with data
+quantity from what does not. For each dataset, episodes are
+partitioned into training (70\%), validation (15\%), and test (15\%)
+sets by episode, so all subsequences from any episode belong to a
+single partition. This prevents leakage that would otherwise arise
+when overlapping windows from the same episode span the
+train-validation boundary. A MinMax scaler is fit on training
+episodes only, independently for each dataset, and applied to
+validation and test data at inference time.
+\subsection*{Temporal Dataset Handling}
+We extend SIT-FUSE with \texttt{SFTemporalDataset}, a
+\texttt{torch.utils.data.Dataset} implementation that extracts
+overlapping subsequences from multi-trial recordings using a causal
+sliding window of length $T$. One important constraint is that no
+subsequence may span episode boundaries: windowing is applied within
+each episode separately before subsequences are pooled, so the model
+does not encounter transitions that concatenate the end of one trial
+with the start of another. The class accepts a pre-fitted sklearn-compatible scaler for normalization, consistent with SIT-FUSE's existing data pipeline conventions, and drops any subsequence containing fill values (using the $-999999$ sentinel value established in the pipeline).
+% ── Results
 \section*{Results}
-
-% ── Placeholder section headers for future content ─────────────────────────
-% Each subsection below will contain results as experiments are completed.
-
-\subsection*{Model Comparison: Bernoulli vs. Gaussian vs. Variance Gaussian RTRBM}
-
-% TODO: Table comparing reconstruction MSE across three model variants
-% TODO: Figure showing training curves for each model
-% TODO: Figure showing real vs reconstructed sequences for each model
-
-We compare three RTRBM variants on the MyoSuite reach task: (1) Bernoulli RTRBM, (2) Gaussian RTRBM with per-batch normalization, and (3) RTVarianceGaussianRBM with learned per-feature variance. All three models share the same architecture ($n_v = 78$, $n_h = 64$, CD-1, $T=20$) and training protocol (30 epochs total), differing only in the visible unit formulation.
-
-The Bernoulli RTRBM achieves a final training MSE of approximately 399, but produces binary reconstructions incompatible with the continuous nature of biomechanical signals. The Gaussian RTRBM eliminates binary sampling but suffers from a reconstruction collapse on low-variance features (features with small natural signal range) due to the assumption of uniform variance after per-batch normalization. The RTVarianceGaussianRBM resolves this through learned per-feature $\sigma$, achieving meaningful reconstructions across all 78 observation channels. Training MSE decreases from $\approx 415$ to $\approx 90$ over 30 epochs with the two-phase sigma training strategy.
-
+\subsection*{Model Comparison: Bernoulli vs.\ Gaussian vs.\ Variance Gaussian RTRBM}
+During development of the RTVarianceGaussianRBM we compared all three
+RTRBM variants under a matched training regime ($n_h = 64$, CD-1,
+$T = 20$), which is what motivates the variance-gaussian
+parameterization used for every result reported below. The Bernoulli
+RTRBM trains stably but produces binary-valued reconstructions whose
+rapid 0-1 switching is qualitatively incompatible with smooth
+continuous kinematic signals, which is expected behavior for a model
+designed for discrete inputs. The fixed-variance Gaussian RTRBM
+produces continuous outputs but exhibits the systematic reconstruction
+failure on low-variance channels described in Materials and Methods:
+features with a narrow natural signal range are reconstructed as flat
+lines near zero, while high-variance channels are reconstructed
+substantially better, confirming that the failure is specific to the
+fixed-variance assumption and not to Gaussian visible units in
+general.
+The RTVarianceGaussianRBM resolves this on both of our pinned
+datasets. Reconstruction MSE, summed over the 20-step window and
+averaged per batch, converges to $50.5$ (training) and $52.6$
+(validation) on the 100-episode dataset, and to $47.2$ (training) and
+$46.1$ (validation) on the 1000-episode dataset, comparable at both
+scales, which indicates that the training procedure itself, and the
+numerical safeguard on $\boldsymbol{\sigma}$ described above, hold up
+regardless of how many gradient steps a given epoch count produces.
+The learned $\boldsymbol{\sigma}$ values converge to per-feature
+scales that reflect the actual signal variance in the data at both
+scales, removing the need for any normalization assumption.
+\begin{table}[h]
+\centering
+\caption{Final reconstruction MSE by RTRBM variant, 100-episode
+dataset ($n_h = 64$, $T = 20$, CD-1). Fixed-variance and
+variance-gaussian figures are batch-accumulated MSE summed over the
+20-step window; the fixed-variance run is representative of the
+systematic low-variance-channel failure described in the text rather
+than a fully converged result, since further training does not
+correct it.}
+\label{tab:model_comparison}
+\begin{tabular}{lll}
+\toprule
+Variant & Visible units & Behavior at convergence \\
+\midrule
+Bernoulli RTRBM & Binary & Stable training; binary-valued reconstructions unsuitable for continuous signals \\
+Fixed-variance Gaussian RTRBM & Continuous, $\sigma_i = 1$ & Low-variance channels reconstructed as flat lines regardless of training duration \\
+RTVarianceGaussianRBM & Continuous, learned $\sigma_i$ & MSE 50.5 (100 ep.) / 47.2 (1000 ep.), stable across both scales \\
+\bottomrule
+\end{tabular}
+\end{table}
 \subsection*{RTDBN Temporal Embeddings and Movement Clustering}
-
-% TODO: PCA figure of temporal embeddings colored by cluster
-% TODO: Cluster distribution bar chart
-% TODO: Cluster examples figure (sequences per cluster)
-% TODO: Quantitative clustering metrics (silhouette score, inertia)
-
-The RTDBN (one RTVarianceGaussianRBM layer, $n_h=64$, $k=10$ clusters) produces temporal embeddings that cluster into 10 distinct groups across 2,548 subsequences. The cluster distribution is approximately uniform ($130$--$408$ sequences per cluster), indicating that the model has learned to distinguish between multiple movement regimes rather than collapsing to a single dominant cluster. Principal Component Analysis of the 64-dimensional embeddings (75\% variance explained in 2D) reveals spatial structure in the embedding space.
-
-Qualitative analysis of representative sequences from each cluster reveals distinct temporal patterns. For example, one cluster captures subsequences where features 0 and 2 (joint positions) decrease monotonically while features 1 and 3 (velocities/activations) increase — consistent with the acceleration phase of the reach. Another cluster captures a late-phase pattern with a sharp reversal near the end of the subsequence, consistent with the deceleration and hold phase. These results suggest that the RTDBN embeddings capture kinematically meaningful structure in the reaching movements despite receiving no label supervision.
-
-\subsection*{Ablation Study}
-
-% TODO: Table/figure varying seq_len (10, 20, 30, 40)
-% TODO: Table/figure varying n_hidden (32, 64, 128)
-% TODO: Table/figure varying number of training episodes (5, 10, 20, 50)
-
-% Placeholder: ablation results to be filled in as experiments are run
-
+Applying the single-layer RTDBN ($n_h = 64$, $k = 10$) to the
+training and validation episodes produces 11,220 subsequences from
+the 100-episode dataset and 112,200 from the 1000-episode dataset.
+At the smaller scale, all 10 clusters are populated with sizes
+ranging from 386 to 2,962 sequences, normalized entropy
+$H_{\text{norm}} = 0.874$, and silhouette score $0.516$. At the
+larger scale, all 10 clusters remain populated, with sizes ranging
+from 5,304 to 36,803 sequences, normalized entropy
+$H_{\text{norm}} = 0.900$, and silhouette score $0.399$. Both
+datasets produce embeddings dominated by a single principal
+component: 99.5\% of variance on PC1 for the 100-episode embeddings,
+96.0\% for the 1000-episode embeddings. In both cases this is
+consistent with the sequential nature of the data, nearby windows in
+time producing nearby embeddings, and with a single reaching
+trajectory as the dominant source of variation in the underlying
+task. We discuss the gap between the two silhouette scores, and what
+it does and does not indicate about representation quality, in a
+dedicated subsection below.
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{fig2_pca.png}
+\caption{First two principal components of the RTDBN embeddings at
+both data scales, colored by $k$-means cluster assignment ($k=10$).
+The 100-episode embeddings trace a narrow, curved band; the
+1000-episode embeddings fill a wider, denser region of the same
+general shape. This is the same pattern discussed in Cluster
+Separation Across Data Scale below: denser episode sampling fills in
+the space between the sparser sample's apparent clumps rather than
+producing a qualitatively different structure.}
+\label{fig:pca}
+\end{figure}
+Figure~\ref{fig:cluster_examples} shows what the clusters correspond
+to in terms of the reach task itself, plotting reach-error magnitude
+(the norm of the reach-error observation channel) over each
+subsequence window for 15 example sequences per cluster on the
+100-episode dataset, chosen for legibility over the 1000-episode
+scale. Clusters separate along two axes: the overall level of reach
+error present in the window (e.g.\ cluster 1 and cluster 7 sit close
+to the target throughout, cluster 2 and cluster 6 remain further
+away) and whether error is declining, flat, or noisy within the
+window (e.g.\ clusters 3, 4, and 9 show a clear downward trend,
+cluster 6 stays roughly flat). We report this as a description of
+what separates the clusters along an interpretable, directly
+measured quantity, rather than assigning named movement phases to
+each cluster, which would require a labeling scheme we have not
+validated.
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{fig3_cluster_examples.png}
+\caption{Reach-error magnitude over each 20-step window, grouped by
+$k$-means cluster, 100-episode dataset. Thin lines are 15 randomly
+sampled example windows per cluster; the bold line is the per-cluster
+mean. Cluster sizes ($n$) are the number of windows assigned to that
+cluster out of 11,220 total train+validation windows.}
+\label{fig:cluster_examples}
+\end{figure}
+Table~\ref{tab:cluster_kinematics} extends this comparison beyond
+reach error to three further directly measured quantities, computed
+over every window in each cluster (not just the 15 examples plotted
+in Figure~\ref{fig:cluster_examples}): the within-window trend in
+reach error (final minus initial magnitude, negative means the arm
+ended closer to the target than it started), the mean joint velocity
+magnitude, the mean muscle activation magnitude, and the net
+displacement of the reach site from the first to the last timestep
+of the window.
+\begin{table}[h]
+\centering
+\caption{Per-cluster kinematic summary, 100-episode dataset, computed
+over the full population of each cluster (11,220 windows total).
+Reach error and displacement are in the units of the underlying
+MyoSuite reach-site coordinates (scaler-inverted back to physical
+units); joint velocity and muscle activation are the mean per-timestep
+norm of the qvel and act observation channels.}
+\label{tab:cluster_kinematics}
+\small
+\begin{tabular}{lllllll}
+\toprule
+Cl. & $n$ & Reach err. & Err. trend & Joint vel. & Muscle act. & Tip displ. \\
+\midrule
+0 & 748  & 0.569 & $-$0.090 & 0.077 & 1.510 & 0.198 \\
+1 & 1492 & 0.139 & $-$0.037 & 0.071 & 1.503 & 0.181 \\
+2 & 2962 & 0.586 & $-$0.041 & 0.069 & 1.574 & 0.158 \\
+3 & 386  & 0.399 & $-$0.223 & 0.086 & 1.543 & 0.365 \\
+4 & 393  & 0.338 & $-$0.225 & 0.088 & 1.573 & 0.366 \\
+5 & 493  & 0.516 & $-$0.141 & 0.078 & 1.544 & 0.256 \\
+6 & 993  & 0.572 & $-$0.060 & 0.073 & 1.516 & 0.164 \\
+7 & 2719 & 0.138 & $-$0.012 & 0.066 & 1.493 & 0.117 \\
+8 & 608  & 0.207 & $-$0.134 & 0.080 & 1.548 & 0.305 \\
+9 & 426  & 0.467 & $-$0.193 & 0.083 & 1.517 & 0.314 \\
+\midrule
+All & 11220 & 0.372 & $-$0.066 & 0.072 & 1.529 & 0.187 \\
+\bottomrule
+\end{tabular}
+\end{table}
+Two of these four quantities organize the clusters into a coherent
+structure; the other two do not, and we report that null result
+rather than omit it. Reach-error level and within-window trend (which
+tracks tightly with net tip displacement, as expected: more net
+movement toward the target produces a larger drop in reach error)
+together separate the ten clusters into roughly four groups. Clusters
+1 and 7 sit close to the target throughout with almost no further net
+movement, the most stationary, lowest-error clusters in the set.
+Clusters 0, 2, and 6 sit far from the target with similarly little
+net movement, high error that stays roughly flat across the window.
+Clusters 3, 4, 5, and 9 combine mid-to-far starting error with the
+largest net displacement and the sharpest error reduction in the set,
+windows where the arm is actively closing the distance. Cluster 8
+sits closer to the target than that group but still shows substantial
+further movement, consistent with the final part of an approach.
+Joint velocity magnitude and muscle activation magnitude, by contrast,
+barely vary across clusters (joint velocity ranges 0.066 to 0.088
+across all ten clusters against a population mean of 0.072; muscle
+activation ranges 1.493 to 1.574 against a population mean of 1.529,
+under 6\% relative spread) -- overall movement speed and effort level
+do not distinguish what the clusters have learned to separate. This
+is consistent with the momentum-biased policy's own design: it is an
+exploratory random walk with a small directional pull, not a
+controller that varies its effort by task phase, so there is no
+reason to expect speed or effort to carry cluster-relevant signal
+here. We report this as a description of the two axes, target
+distance and net approach, that these particular clusters separate
+along, rather than as named movement phases, since we have no
+independent ground truth to validate a phase taxonomy against, and
+would need one before making a stronger claim than what the numbers
+in Table~\ref{tab:cluster_kinematics} directly support.
+\subsection*{Test Split Generalization}
+We apply the trained encoder and the $k$-means centroids fitted on
+train and validation embeddings to the held-out test episodes at
+each scale, never used during training, validation, or the analyses
+above. On the 100-episode dataset, the test split produces 1,980
+subsequences; all 10 clusters are populated (58 to 585 sequences),
+normalized entropy $H_{\text{norm}} = 0.863$, and silhouette score
+$0.526$, a difference of $0.011$ from the train-validation figure.
+On the 1000-episode dataset, the test split produces 19,800
+subsequences; all 10 clusters are populated (830 to 6,916 sequences),
+normalized entropy $H_{\text{norm}} = 0.884$, and silhouette score
+$0.415$, a difference of $0.016$ from the train-validation figure.
+At both scales, the near-identical silhouette scores between
+train-validation and test indicate that the cluster structure
+discovered during training transfers to unseen episodes without
+meaningful degradation.
+\subsection*{Information-Theoretic Clustering with a Frozen Encoder}
+We train an IIC head directly on the frozen RTDBN embeddings at both
+scales, using the standard mutual-information objective of Ji et
+al.\ \cite{ji2019invariant} with an added Gaussian-noise augmentation
+pair. Under the objective's default balance between its
+mutual-information and marginal-entropy terms ($\lambda = 1$), the
+head under-uses its cluster budget at both scales and more severely
+at the smaller one: 3 of 10 clusters active on the 100-episode
+dataset, 6 of 10 on the 1000-episode dataset. This matches the
+collapse behavior generally reported for IIC on a frozen encoder.
+Raising $\lambda$ to 3, which increases the weight on the term that
+penalizes uneven marginal cluster usage without altering the
+mutual-information term itself, restores full 10-of-10 cluster
+utilization at both scales. On the 1000-episode dataset the resulting
+cluster sizes range from 0.9\% to 19.6\% of sequences, a balanced
+distribution with no cluster left near-empty. This change is confined
+to the IIC head; the frozen encoder and the $k$-means figures reported
+above are identical before and after. The collapse we observe at
+$\lambda = 1$ is therefore a property of how strongly this
+particular objective is regularized against cluster imbalance in our
+setting, not evidence that a frozen, separately pretrained encoder
+lacks the discriminability IIC needs.
+\subsection*{Cluster Separation Across Data Scale}
+The 100-episode dataset produces a higher silhouette score than the
+1000-episode dataset at every value of $k$ we tested, from $k = 2$ to
+$k = 20$ (Table~\ref{tab:k_sweep}), with no crossover. Because a
+higher silhouette score at the smaller scale could in principle
+reflect several different things, a genuinely better representation,
+an artifact of evaluating $k$-means on fewer points, or a difference
+in what the encoder has learned to respond to at inference time, we
+ran three controls to distinguish between them.
+First, we drew five random 11,220-point subsamples from the
+1000-episode dataset's own embeddings, matching the smaller dataset's
+population exactly, and recomputed silhouette on each. The mean was
+$0.396$ (SD $0.004$), matching the full 1000-episode population's
+$0.399$ and nowhere near the 100-episode dataset's $0.516$. This
+rules out sample size or the mechanics of the silhouette computation
+itself as the explanation.
+Second, we applied the 1000-episode-trained encoder to the
+100-episode dataset's own recordings, isolating whether the gap
+depends on what the encoder is shown at inference time rather than
+what it learned during training. The result was $0.380$, close to
+the encoder's native 1000-episode figure and far from the
+100-episode-trained encoder's $0.516$. This rules out input diversity
+at inference time as the explanation.
+Third, and most directly, we computed silhouette on the raw,
+scaled, mean-pooled sequences themselves, with no learned encoder
+involved at all: $0.125$ for the 100-episode dataset and $0.092$ for
+the 1000-episode dataset at $k=10$, the same ordering, and the same
+pattern across the full $k$-sweep (Table~\ref{tab:k_sweep}). Since no
+model of any kind is involved in this comparison, the gap cannot be a
+property of what the RTDBN learned.
+\begin{table}[h]
+\centering
+\caption{Silhouette score by number of clusters $k$, on trained RTDBN
+embeddings and on raw mean-pooled sequences with no encoder involved.
+The 100-episode dataset scores higher than the 1000-episode dataset
+at every $k$ tested, in both the trained-embedding and raw-data
+comparisons.}
+\label{tab:k_sweep}
+\begin{tabular}{lllll}
+\toprule
+& \multicolumn{2}{c}{RTDBN embeddings} & \multicolumn{2}{c}{Raw data (no encoder)} \\
+$k$ & 100 episodes & 1000 episodes & 100 episodes & 1000 episodes \\
+\midrule
+2  & 0.803 & 0.648 & 0.232 & 0.217 \\
+5  & 0.680 & 0.472 & 0.193 & 0.166 \\
+10 & 0.516 & 0.399 & 0.125 & 0.092 \\
+15 & 0.427 & 0.348 & 0.104 & 0.071 \\
+20 & 0.374 & 0.333 & 0.096 & 0.062 \\
+\bottomrule
+\end{tabular}
+\end{table}
+Taken together, these three controls point to a single explanation:
+denser sampling from the same movement-generating policy smooths out
+apparent structure that a smaller sample shows in part by chance. A
+hundred episodes, drawn from a stochastic policy, will by chance
+produce some clumping in embedding space; a thousand episodes from
+the identical policy fill in the space between those clumps with
+more of the same underlying continuous distribution, which is
+inherently harder for a fixed $k$ to partition cleanly, without
+representing any loss of information relative to the smaller sample.
+This is consistent with $k$-means inertia at both scales
+(Table~\ref{tab:inertia}), which declines smoothly with $k$ rather
+than showing a single sharp inflection, and supports treating the
+silhouette gap between our two data scales as an expected consequence
+of evaluating cluster separation under increasing sampling density,
+not as a sign that the larger dataset's representation is worse.
+\subsection*{Number of Clusters Analysis}
+We evaluate cluster quality across $k \in \{2, \ldots, 20\}$ at both
+data scales to assess whether $k = 10$ is well-supported and to
+confirm that quality does not improve without bound as $k$ increases.
+Silhouette score decreases monotonically with $k$ at both scales
+(Table~\ref{tab:k_sweep}), consistent with data concentrated on a
+low-dimensional manifold: the metric favors solutions that partition
+a small number of large, well-separated regions, which is
+geometrically the easiest clustering but not necessarily the most
+informative one.
+\begin{table}[h]
+\centering
+\caption{$k$-means inertia (within-cluster sum of squares) on RTDBN
+embeddings by number of clusters $k$, both data scales. Marginal
+reduction per step declines smoothly from $k=2$ onward at both
+scales, without a single sharp inflection.}
+\label{tab:inertia}
+\begin{tabular}{lll}
+\toprule
+$k$ & 100 episodes & 1000 episodes \\
+\midrule
+2  & 1997.2 & 6266.9 \\
+5  & 298.3  & 1641.8 \\
+7  & 163.6  & 1248.4 \\
+9  & 110.7  & 1018.3 \\
+10 & 94.6   & 928.6 \\
+12 & 72.2   & 786.2 \\
+15 & 54.8   & 633.3 \\
+20 & 38.9   & 494.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+Unlike the sharp inflection we originally reported at $k=9$–$10$ on
+an earlier, smaller pilot run, the inertia curves at both of our
+current data scales decline gradually rather than showing one
+dramatic elbow: the marginal reduction per additional cluster falls
+below 20\% somewhere in the $k=6$–$9$ range and continues declining
+smoothly afterward, at both scales. $k=10$ remains a reasonable,
+interpretable point along that gradual curve of diminishing returns,
+but we no longer describe it as sitting at a single well-defined
+inflection point, since the data does not support that description
+as clearly as we previously stated. All 10 clusters remain populated
+at both scales across every evaluation reported here, confirming
+that the $k=10$ solution is not degenerate at either data scale.
+\subsection*{Sequence Length and Hidden Dimensionality}
+We revisit the sequence-length and hidden-dimensionality choices
+used throughout this paper, $T=20$ and $n_h=64$, on the current
+pinned, biased-policy 100-episode dataset, sweeping $T \in
+\{10, 20, 30, 40\}$ with $n_h$ fixed at 64 and $n_h \in \{32, 64,
+128\}$ with $T$ fixed at 20 (Table~\ref{tab:ablation}). Reconstruction
+MSE is accumulated over the full window and so grows with $T$ by
+construction; normalizing by window length gives a per-timestep MSE
+of 2.62, 2.60, 2.59, and 2.57 for $T=10$ through $T=40$
+respectively, essentially flat, indicating that per-step
+reconstruction accuracy does not depend meaningfully on how long a
+window the model is trained on.
+\begin{table}[h]
+\centering
+\caption{Sequence length and hidden dimensionality ablation on the
+100-episode dataset. MSE is summed over the window and is not
+comparable across different $T$ directly; per-timestep MSE (MSE$/T$)
+is the comparable quantity for the $T$ sweep. Single run per
+configuration, no repeated seeds.}
+\label{tab:ablation}
+\begin{tabular}{lllll}
+\toprule
+Config & Final MSE & MSE / $T$ & Silhouette & Entropy \\
+\midrule
+$T=10$, $n_h=64$  & 26.15  & 2.62 & 0.494 & 0.877 \\
+$T=20$, $n_h=64$  & 51.90  & 2.60 & 0.510 & 0.873 \\
+$T=30$, $n_h=64$  & 77.58  & 2.59 & 0.484 & 0.906 \\
+$T=40$, $n_h=64$  & 102.95 & 2.57 & 0.501 & 0.907 \\
+\midrule
+$T=20$, $n_h=32$  & 52.41  & 2.62 & 0.523 & 0.843 \\
+$T=20$, $n_h=64$  & 51.90  & 2.60 & 0.510 & 0.873 \\
+$T=20$, $n_h=128$ & 52.32  & 2.62 & 0.478 & 0.878 \\
+\bottomrule
+\end{tabular}
+\end{table}
+Silhouette score stays within a narrow band across the entire sweep,
+0.478 to 0.523, with no monotonic trend in either direction as $T$
+or $n_h$ changes, and all 10 clusters remain populated at every
+configuration tested. The $n_h$ sweep shows a mild pattern worth
+noting rather than a clear winner: the smallest hidden layer
+($n_h=32$) gives the highest silhouette but the lowest cluster-balance
+entropy, and the largest ($n_h=128$) gives the reverse, suggesting a
+modest separation-versus-balance trade-off as capacity increases,
+though the differences involved are small relative to what a single
+run per configuration can establish. We ran one seed per
+configuration here rather than repeated trials, so we treat this
+sweep as showing that results are stable across a broad, reasonable
+range of both hyperparameters rather than as pinpointing a single
+optimum; $T=20$ and $n_h=64$, the values used throughout the rest of
+this paper, sit inside that stable range rather than at either edge
+of it.
+% ── Discussion
 \section*{Discussion}
-
-% TODO: Expand once ablation and quantitative results are finalized
-
-We have presented the RTRBM and RTDBN as tools for unsupervised representation learning and clustering of biomechanical movement sequences. The progression from Bernoulli to Gaussian to Variance Gaussian visible units reflects a principled adaptation of energy-based modeling to the specific challenges of continuous biomechanical signals, grounded in both the original RTRBM formulation \cite{sutskever2008recurrent} and subsequent work on Gaussian-Bernoulli RBM training \cite{cho2011improved}.
-
-Several limitations should be noted. First, our experiments use only 20 simulated episodes with a random action policy, limiting the diversity of movement patterns the model encounters. Larger datasets with diverse behaviors — including task-directed policies, multi-target reaching, or real sensor data — are expected to produce richer and more stable clusters. Second, our clustering approach (k-means on RTDBN embeddings) provides a useful starting point but does not jointly optimize the encoder and cluster assignments; approaches such as IIC \cite{ji2019invariant} that train encoder and clustering head end-to-end may yield stronger results. Third, the reach task we use is a fixed-target environment, meaning all episodes share the same goal configuration; variable-target reaching or more complex movement tasks would better evaluate the model's generalization.
-
-Future directions include: (1) evaluation on real biomechanical datasets (EMG, motion capture, wearable IMU) rather than simulation; (2) joint IIC training of the RTDBN encoder and clustering head; (3) integration with SIT-FUSE's full segmentation pipeline for spatiotemporal movement analysis; and (4) application to movement disorders or rehabilitation assessment, where unsupervised movement characterization could complement clinical observation.
-
+The results demonstrate that energy-based temporal models can extract
+interpretable representations from biomechanical sequences without
+supervision, and that this holds up under a tenfold change in the
+amount of training data collected from an identical, version-pinned
+simulation environment. The progression from Bernoulli to
+fixed-variance to learned-variance visible units illustrates a series
+of principled adaptations to the statistical properties of the data,
+where each is motivated by a concrete empirical failure, and the
+numerical safeguard on $\boldsymbol{\sigma}$ closes a failure mode
+that a smaller pilot dataset did not surface at all: the two-phase
+warmup schedule alone was sufficient at our smaller scale, but not at
+our larger one, and we would not have found this without testing
+both.
+The most significant evidence that the pipeline learns genuine
+structure at both scales is the near-identical silhouette score
+between the train-validation and test splits, a difference of $0.011$
+at 100 episodes and $0.016$ at 1000 episodes. Cluster centroids
+learned from training episodes partition held-out episodes into the
+same kinematic groups with no meaningful degradation at either data
+scale, which indicates that the clusters reflect properties of the
+reaching movement that generalize across episodes and are not an
+artifact of a particular training split.
+The silhouette gap between our two data scales is worth discussing
+directly, since on its own a lower score at the larger scale could
+easily be misread as a weakness of the representation. We do not
+believe it is one. Three separate controls, an embedding subsampling
+test, a cross-application of the larger encoder to the smaller
+dataset, and a raw-data comparison with no encoder involved at all,
+each point to the same explanation: cluster separation as measured by
+silhouette score declines as a continuous behavioral distribution is
+sampled more densely, independent of what representation, if any, is
+built on top of that data. This is a property worth keeping in mind
+for anyone comparing cluster validity metrics across dataset sizes,
+and a reason to prefer, as we do here, direct evidence such as
+train-test generalization and encoder-independent controls over a
+single validity score taken at face value.
+The finding that IIC reaches full cluster utilization on our frozen
+encoder once its entropy term is properly weighted revises an
+assumption we made in earlier development of this pipeline, that IIC
+requires joint encoder-clustering training to avoid collapse. Our
+result does not contradict the broader literature's emphasis on joint
+training for image-domain IIC, where the augmentation pairs driving
+the mutual-information objective come from meaningfully different
+views of the same image; it does show that for our setting, a frozen,
+separately pretrained temporal encoder with Gaussian-noise
+augmentation pairs is not intrinsically incompatible with IIC, and
+that the collapse we originally observed was a regularization
+strength problem rather than a structural one. We report $k$-means as
+the primary result throughout this paper because it is the metric we
+have validated most thoroughly across both data scales and both
+splits, but the IIC result is a useful secondary signal that the
+frozen embeddings carry more discriminable structure than our
+earlier framing gave them credit for.
+Several limitations remain. All data here comes from a single,
+fixed-target reaching environment; the momentum-biased action policy
+gives the reach-related observation channels real signal without
+introducing a trained controller, but it is still an exploratory
+policy rather than a task-directed one, and all episodes share the
+same goal configuration. Evaluating on variable-target environments,
+task-directed policies, or real sensor recordings would be a more
+demanding test of the pipeline's generalization. We have now
+re-verified the sequence-length and hidden-dimensionality ablation
+under the current, pinned data (Table~\ref{tab:ablation}); results
+are stable across the range tested, but that sweep used a single
+seed per configuration rather than repeated trials, so it establishes
+a broad range of comparable settings rather than a precisely
+identified optimum for $T$ or $n_h$.
+Finally, all experiments use a single-layer RTDBN. Additional layers
+are implemented and may become beneficial on larger or more diverse
+datasets, but adding depth at either of the data scales tested here
+did not appear warranted given the low-dimensional manifold structure
+of the embeddings at both scales.
+% ── Conclusion
 \section*{Conclusion}
-
-We have developed and validated a complete pipeline for unsupervised biomechanical movement representation and clustering based on the Recurrent Temporal Restricted Boltzmann Machine. The RTVarianceGaussianRBM addresses the challenges of continuous-valued movement data through learned per-feature variance, the RTDBN connects learned temporal representations to a clustering head, and the SFTemporalDataset class provides robust handling of multi-episode biomechanical data with proper trial boundary preservation. Applied to MyoSuite reaching trajectories, the full pipeline produces interpretable movement clusters without any label supervision, demonstrating the feasibility of energy-based unsupervised learning for biomechanical sequence analysis.
-
+In conclusion, we have introduced and validated a pipeline for
+self-supervised representation learning and clustering of
+biomechanical movement sequences based on the Recurrent Temporal
+Restricted Boltzmann Machine. The RTVarianceGaussianRBM, with
+per-feature learned variance, a two-phase sigma training schedule,
+and a numerical safeguard against variance instability at scale,
+produces stable training and coherent reconstructions across all 80
+observation channels of the MyoSuite reaching environment, at both a
+100-episode and a 1000-episode scale under an identical, version-pinned
+simulation setup. The RTDBN collapses the resulting temporal hidden
+state sequences into fixed-length embeddings that cluster into 10
+generalizable movement groups by $k$-means at both scales, with
+train-test silhouette differences of $0.011$ and $0.016$ respectively,
+and that support full, balanced cluster utilization under an
+information-theoretic clustering objective once that objective's
+entropy term is properly weighted. Comparing the two scales directly
+also surfaces a more general finding: cluster separation by
+silhouette score decreases as a continuous movement distribution is
+sampled more densely, a property we confirm holds independent of the
+learned encoder, and one worth accounting for whenever cluster
+validity metrics are compared across differently sized datasets. All
+code is released as open-source extensions of the Learnergy library
+and the SIT-FUSE pipeline.
+% ── Supporting Information
 \section*{Supporting Information}
-
-% TODO: Add supporting information as needed
-
+% [TO BE WRITTEN IF NEEDED]
 \nolinenumbers
-
-% PLOS requires references in a specific format. Use bibtex with plos2015 style.
 \bibliography{references}
-
 \end{document}
