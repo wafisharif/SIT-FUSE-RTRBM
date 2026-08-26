@@ -305,6 +305,11 @@ class RTVarianceGaussianRBM(RTRBM):
 
         self.optimizer.step()
 
+        # Clamp sigma: it divides into the energy/activations, so an
+        # unclamped gradient step toward 0 self-reinforces into collapse.
+        with torch.no_grad():
+            self.sigma.data.clamp_(min=0.1, max=10.0)
+
         return total_mse
 
     def reconstruct(
