@@ -1,15 +1,4 @@
-"""
-Number-of-clusters analysis for RTDBN on myoArmReachFixed-v0.
-
-Strategy:
-  1. Train the RTVarianceGaussianRBM encoder once (same config as main run)
-  2. Extract temporal embeddings for all train+val sequences
-  3. Run k-means with k from 2 to 20
-  4. For each k, compute:
-       - Silhouette score (cluster separation quality)
-       - Inertia / WCSS (within-cluster sum of squares, for elbow method)
-  5. Plot both curves and identify the plateau / elbow
-"""
+"""Number-of-clusters analysis for RTDBN on myoArmReachFixed-v0: k-means sweep, k=2 to 20."""
 import csv
 from sit_fuse_rtrbm.temporal.rtdbn import RTDBN
 from sit_fuse_rtrbm.datasets.sf_temporal_dataset import SFTemporalDataset

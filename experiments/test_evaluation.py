@@ -1,23 +1,4 @@
-"""
-Test split evaluation for the final RTDBN model.
-
-Evaluates the trained encoder on the 15 held-out test episodes
-that have never been touched during training, validation, or
-ablation. This is the final held-out evaluation required before
-any paper submission.
-
-Metrics reported:
-  - Reconstruction MSE on test sequences
-  - Silhouette score on test embeddings
-  - Cluster distribution on test sequences (using k-means
-    fitted on train+val embeddings, applied to test)
-  - Qualitative: example sequences from each cluster
-
-IMPORTANT: We fit k-means on train+val embeddings (same as the
-main run), then PREDICT cluster assignments for test embeddings.
-We do NOT refit k-means on test data -- that would be data leakage.
-The cluster assignments use the centroids learned from train+val.
-"""
+"""Held-out test split evaluation for the final RTDBN model."""
 from scipy.stats import entropy as scipy_entropy
 from sit_fuse_rtrbm.temporal.rtdbn import RTDBN
 from sit_fuse_rtrbm.datasets.sf_temporal_dataset import SFTemporalDataset

@@ -1,15 +1,4 @@
-"""
-Ablation study for RTDBN on myoArmReachFixed-v0.
-
-Varies two key hyperparameters:
-  1. seq_len: length of subsequences fed to the model (10, 20, 30, 40)
-  2. n_hidden: number of hidden units in the RTVarianceGaussianRBM (32, 64, 128)
-
-For each configuration, measures:
-  - Encoder training MSE (final epoch)
-  - Silhouette score on RTDBN temporal embeddings (clustering quality)
-  - Cluster distribution entropy (how balanced the clusters are)
-"""
+"""Ablation study for RTDBN on myoArmReachFixed-v0: varies seq_len and n_hidden."""
 import csv
 from sit_fuse_rtrbm.temporal.rtdbn import RTDBN
 from sit_fuse_rtrbm.datasets.sf_temporal_dataset import SFTemporalDataset
@@ -30,9 +19,17 @@ matplotlib.use("Agg")
 
 
 # ── Fixed config ──────────────────────────────────────────────────────────────
-DATA_DIR = "data/reach_fixed"
-OUT_DIR = "experiments/ablation"
-N_VISIBLE = 78
+# Rerun on the pinned, momentum-biased-policy dataset (myosuite==2.12.2,
+# gymnasium==1.2.3, 80-dim observation) -- the old reach_fixed data this
+# script originally pointed at is the pre-pin, 78-dim, pure-random-policy
+# dataset and is stale relative to every other PLOS-track result. Using the
+# 100-episode scale here (not 1000) because the train/val/test split below
+# is hardcoded to indices[:70]/[70:85]/[85:] -- i.e. it assumes exactly 100
+# episodes on disk. reach_fixed_biased_100 has exactly 100 episodes at
+# (151, 80), confirmed before wiring this in.
+DATA_DIR = "data/reach_fixed_biased_100"
+OUT_DIR = "experiments/ablation_biased_100"  # new dir -- does not overwrite the old (stale-data) ablation_*.csv/png artifacts already in experiments/ablation/
+N_VISIBLE = 80
 N_CLUSTERS = 10
 BATCH_SIZE = 32
 WARMUP_EPOCHS = 15
@@ -62,22 +59,45 @@ for fpath in train_files:
 print("Scaler fitted on training data only.")
 
 # ── Helper: build dataset for a given seq_len ─────────────────────────────────
+# Windows each episode separately before concatenating, so no window spans
+# two episodes (unlike init_from_array on a concatenated array).
+
+
+def _window_single_trial(data, targets, seq_len):
+    n_timesteps, n_features = data.shape
+    n_sequences = n_timesteps - seq_len + 1
+    sequences = np.zeros((n_sequences, seq_len, n_features), dtype=np.float32)
+    seq_targets = []
+    for i in range(n_sequences):
+        sequences[i] = data[i:i + seq_len]
+        seq_targets.append(targets[i + seq_len - 1])
+    return sequences, np.array(seq_targets)
 
 
 def build_dataset(files, scaler, seq_len, do_shuffle):
-    all_data, all_targets = [], []
+    all_sequences, all_seq_targets = [], []
     for i, fpath in enumerate(files):
         ep = scaler.transform(np.load(fpath).astype(np.float32))
         targets = np.array([(i, t) for t in range(len(ep))])
-        all_data.append(ep)
-        all_targets.append(targets)
+        seqs, seq_targets = _window_single_trial(ep, targets, seq_len)
+        all_sequences.append(seqs)
+        all_seq_targets.append(seq_targets)
+
+    sequences = np.concatenate(all_sequences, axis=0)
+    seq_targets = np.concatenate(all_seq_targets, axis=0)
+
+    if do_shuffle:
+        order = np.random.permutation(len(sequences))
+        sequences = sequences[order]
+        seq_targets = seq_targets[order]
+
     ds = SFTemporalDataset()
-    ds.init_from_array(
-        np.concatenate(all_data),
-        np.concatenate(all_targets),
-        seq_len=seq_len,
-        do_shuffle=do_shuffle
-    )
+    ds.data_full = sequences
+    ds.targets_full = seq_targets
+    ds.seq_len = seq_len
+    # __getitem__ reads self.transform unconditionally; not set by the
+    # manual construction above, so it must be set explicitly here.
+    ds.transform = None
     return ds
 
 # ── Helper: run one ablation configuration ────────────────────────────────────
