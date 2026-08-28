@@ -82,7 +82,24 @@ class RTGaussianRBM(RTRBM):
     def gibbs_sampling(
         self, v: torch.Tensor, h_prev: torch.Tensor
     ):
-        """Gibbs sampling using mean-field visible values (Hinton & Salakhutdinov, 2006)."""
+        """Gibbs sampling using mean-field visible values (Hinton & Salakhutdinov, 2006).
+
+        Uses visible_states (the raw linear activation -- the actual Gaussian
+        mean-field reconstruction) as the CD negative particle, not
+        visible_probs (sigmoid(activation)). sigmoid has no meaning for a
+        continuous Gaussian visible unit; it's a Bernoulli-visible-unit
+        artifact that was feeding the wrong quantity into both energy() (so
+        gradients were computed against a squashed pseudo-reconstruction)
+        and this method's own returned MSE. Confirmed via monkeypatch test on
+        walk_1000: pre-fix, train-diagnostic MSE (~135) and reconstruct()
+        MSE on held-out data (~59500) diverged 440x even when reconstruct()
+        was run on training data itself -- proving it was a metric/gradient
+        mismatch, not overfitting. Post-fix, both agree (~320-325), matching
+        the already-correct pattern in the sibling RTVarianceGaussianRBM
+        class (whose gibbs_sampling returns visible_activations, the
+        analogous raw mean, not a squashed value). See
+        notes/GAUSSIAN_RECONSTRUCT_METRIC.md for the full writeup.
+        """
         pos_hidden_probs, pos_hidden_states = self.hidden_sampling(v, h_prev)
         neg_hidden_states = pos_hidden_states
 
@@ -92,7 +109,7 @@ class RTGaussianRBM(RTRBM):
             )
 
             neg_hidden_probs, neg_hidden_states = self.hidden_sampling(
-                visible_probs, h_prev, True
+                visible_states, h_prev, True
             )
 
         return (
@@ -100,7 +117,7 @@ class RTGaussianRBM(RTRBM):
             pos_hidden_states,
             neg_hidden_probs,
             neg_hidden_states,
-            visible_probs,
+            visible_states,
         )
 
     def hidden_sampling(
@@ -208,18 +225,32 @@ class RTGaussianRBM(RTRBM):
     def reconstruct(
         self, dataset: torch.utils.data.Dataset
     ) -> Tuple[float, torch.Tensor]:
-        """Reconstructs batches, normalizing to match training-time scaling."""
+        """Reconstructs batches, normalizing to match training-time scaling.
+
+        Returns recon_states_seq (raw linear activation, the actual
+        Gaussian mean-field reconstruction), not the sigmoid-squashed
+        visible_prob -- same bug class already found and fixed in
+        gibbs_sampling(): sigmoid has no meaning for a continuous visible
+        unit. Found via the full-scale IMU sim-to-real run: MSE (computed
+        internally against the correct recon_states_seq) looked fine and
+        converged, but R^2 computed against the previously-*returned*
+        recon_probs_seq was catastrophically negative (median -2.65) even
+        though the model had converged -- because a sigmoid-bounded value
+        is being compared against real, unbounded-scale targets. This
+        method's return value was the only thing wrong; MSE itself, and
+        training via gibbs_sampling, were unaffected.
+        """
         from torch.utils.data import DataLoader
         from tqdm import tqdm
 
         logger.info("Reconstructing new samples ...")
 
-        mse = torch.tensor(0.0)
+        mse = torch.tensor(0.0, device=self.device)
         batch_size = len(dataset)
         batches = DataLoader(
             dataset, batch_size=batch_size, shuffle=False, num_workers=0
         )
-        visible_probs_all = []
+        visible_states_all = []
 
         for samples, _ in tqdm(batches):
             if self.device == "cuda":
@@ -260,8 +291,53 @@ class RTGaussianRBM(RTRBM):
                 batch_size_actual
             ).detach()
             mse += batch_mse
-            visible_probs_all.append(recon_probs_seq)
+            visible_states_all.append(recon_states_seq)
 
         mse /= len(batches)
         logger.info("MSE: %f", mse)
-        return mse, torch.cat(visible_probs_all, dim=0)
+        return mse, torch.cat(visible_states_all, dim=0)
+
+    def sample(
+        self, n_samples: int = 1, n_steps: int = 10, gibbs_steps: int = 100
+    ) -> torch.Tensor:
+        """Generates new sequences (see RTRBM.sample() for the full algorithm).
+
+        Overridden because this class's visible_sampling() deliberately
+        returns the deterministic mean-field activation (no noise), not a
+        stochastic draw -- correct for gibbs_sampling()'s use during CD
+        training (mean-field CD reduces gradient variance, a standard,
+        documented simplification for Gaussian-visible RBMs; see
+        gibbs_sampling's docstring), but wrong for *generation*: using the
+        bare mean at every step of the burn-in chain would systematically
+        under-represent visible-unit variance and collapse the chain
+        toward smoothed, unrealistic trajectories. This class assumes
+        fixed unit variance for its visible units (P(v|h) = N(a+Wh, I),
+        Sutskever/Hinton/Taylor 2008 eq. 2), so a proper sample adds
+        standard-normal noise to the mean at every Gibbs iteration.
+
+        Output is in the model's normalized training space (per-batch
+        mean-0/std-1), matching what reconstruct()/forward() already
+        return for this class.
+        """
+        with torch.no_grad():
+            h_prev = self.h0.unsqueeze(0).expand(n_samples, -1)
+
+            all_visible = []
+
+            for t in range(n_steps):
+                h = torch.bernoulli(
+                    torch.full(
+                        (n_samples, self.n_hidden), 0.5, device=h_prev.device
+                    )
+                )
+                for _ in range(gibbs_steps):
+                    _, mean = self.visible_sampling(h)
+                    v = mean + torch.randn_like(mean)
+                    _, h = self.hidden_sampling(v, h_prev)
+                v_t = v
+
+                all_visible.append(v_t.unsqueeze(1))
+
+                h_prev, _ = self.hidden_sampling(v_t, h_prev)
+
+            return torch.cat(all_visible, dim=1)

@@ -187,13 +187,13 @@ class RTRBM(RBM):
             dataset, batch_size=batch_size, shuffle=True, num_workers=0
         )
 
-        mse = torch.tensor(0.0)
+        mse = torch.tensor(0.0, device=self.device)
 
         for epoch in range(epochs):
             logger.info("Epoch %d/%d", epoch + 1, epochs)
 
             start = time.time()
-            mse = torch.tensor(0.0)
+            mse = torch.tensor(0.0, device=self.device)
 
             for samples, _ in tqdm(batches):
                 if self.device == "cuda":
@@ -235,7 +235,7 @@ class RTRBM(RBM):
         from tqdm import tqdm
         logger.info("Reconstructing new samples ...")
 
-        mse = torch.tensor(0.0)
+        mse = torch.tensor(0.0, device=self.device)
         batch_size = len(dataset)
 
         batches = DataLoader(
@@ -286,20 +286,74 @@ class RTRBM(RBM):
 
         return mse, torch.cat(visible_probs_all, dim=0)
 
-    def sample(self, n_samples: int = 1, n_steps: int = 10) -> torch.Tensor:
-        """Generates new sequences (Sutskever, Hinton & Taylor, NeurIPS 2008)."""
-        h_prev = self.h0.unsqueeze(0).expand(n_samples, -1).detach()
+    def sample(
+        self, n_samples: int = 1, n_steps: int = 10, gibbs_steps: int = 100
+    ) -> torch.Tensor:
+        """Generates new sequences via ancestral sampling through time.
 
-        all_visible = []
+        Implements Algorithm 3 of Sutskever, Hinton & Taylor (NeurIPS 2008,
+        "The Recurrent Temporal Restricted Boltzmann Machine"):
 
+            for 1 <= t <= T:
+                1. sample v_t ~ P(V_t | h_{t-1})
+                2. set h_t <- P(H_t | v_t, h_{t-1})   (mean-field, not sampled)
+
+        Step 1 requires sampling from the RBM's *marginal* distribution
+        over the visible units given the recurrent bias h_{t-1} -- since
+        H_t is marginalized out, this has no closed form and is
+        approximated the standard way (Hinton, "A Practical Guide to
+        Training RBMs"): burn in an alternating Gibbs chain (h -> v -> h ->
+        v -> ...) with h_{t-1} held fixed as the recurrent bias throughout,
+        starting from a random hidden state since there is no real v to
+        seed the chain with during unconditional generation. `gibbs_steps`
+        controls the length of this per-timestep burn-in; more steps give
+        higher-fidelity draws from the true marginal at the cost of
+        compute (the paper's own training procedure used CD10-25; 100 is a
+        conservative default for standalone generation, tunable by the
+        caller).
+
+        An earlier version of this method instead did a single downward
+        pass through h_{t-1} itself (treating the continuous, real-valued
+        recurrent state as if it were a literal binary hidden-unit sample
+        and projecting it through W once). That is a different, incorrect
+        operation: it samples from P(V | H = h_{t-1}), not the marginal
+        P(V_t | h_{t-1}) the paper's Algorithm 3 actually calls for, and it
+        additionally feeds W a continuous [0,1] vector when W was always
+        trained against binary {0,1} hidden states elsewhere in this
+        class (fit_subseries/gibbs_sampling always pass sampled, binary
+        hidden states into visible_sampling, never raw probabilities).
+
+        Step 2's mean-field (non-stochastic) update matches the h_prev =
+        hidden_probs convention already used by fit_subseries, reconstruct,
+        and forward elsewhere in this class.
+
+        Args:
+            n_samples: Number of independent sequences to generate.
+            n_steps: Number of timesteps per generated sequence.
+            gibbs_steps: Number of alternating Gibbs iterations used to
+                burn in the visible sample at each timestep.
+
+        Returns:
+            A (n_samples, n_steps, n_visible) tensor of generated sequences.
+        """
         with torch.no_grad():
+            h_prev = self.h0.unsqueeze(0).expand(n_samples, -1)
+
+            all_visible = []
+
             for t in range(n_steps):
-                visible_probs, visible_states = self.visible_sampling(h_prev)
-                all_visible.append(visible_states.unsqueeze(1))
-
-                hidden_probs, hidden_states = self.hidden_sampling(
-                    visible_states, h_prev
+                h = torch.bernoulli(
+                    torch.full(
+                        (n_samples, self.n_hidden), 0.5, device=h_prev.device
+                    )
                 )
-                h_prev = hidden_probs
+                for _ in range(gibbs_steps):
+                    _, v = self.visible_sampling(h)
+                    _, h = self.hidden_sampling(v, h_prev)
+                v_t = v
 
-        return torch.cat(all_visible, dim=1)
+                all_visible.append(v_t.unsqueeze(1))
+
+                h_prev, _ = self.hidden_sampling(v_t, h_prev)
+
+            return torch.cat(all_visible, dim=1)

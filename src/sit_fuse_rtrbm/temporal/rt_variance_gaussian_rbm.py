@@ -189,7 +189,7 @@ class RTVarianceGaussianRBM(RTRBM):
 
         logger.info("Reconstructing new samples ...")
 
-        mse = torch.tensor(0.0)
+        mse = torch.tensor(0.0, device=self.device)
         batch_size = len(dataset)
         batches = DataLoader(
             dataset, batch_size=batch_size, shuffle=False, num_workers=0
@@ -243,3 +243,50 @@ class RTVarianceGaussianRBM(RTRBM):
             h_prev = probs
 
         return torch.cat(all_probs, dim=1)
+
+    def sample(
+        self, n_samples: int = 1, n_steps: int = 10, gibbs_steps: int = 100
+    ) -> torch.Tensor:
+        """Generates new sequences (see RTRBM.sample() for the full algorithm).
+
+        Overridden for two reasons specific to this class:
+
+        1. visible_sampling() here returns (states, activations) -- states
+           first, the noisy N(mean, sigma^2) draw, with activations (the
+           mean) second. This is the OPPOSITE tuple order from
+           RTRBM/RTGaussianRBM's (probs_or_mean, sample) convention, so
+           the generic base-class loop (which unpacks the second element
+           as "the sample") cannot be reused as-is here without silently
+           picking up the deterministic mean instead of the actual draw.
+        2. Even accounting for the ordering, gibbs_sampling() (used for CD
+           training) deliberately feeds the mean-field `visible_activations`
+           back into hidden_sampling rather than the noisy state, for the
+           same gradient-variance reason documented in RTGaussianRBM's
+           gibbs_sampling. For *generation* that convention is wrong for
+           the same reason given there: it would collapse the burn-in
+           chain toward the mean and never actually exercise the learned
+           per-feature sigma this class exists to model. So this loop uses
+           the real stochastic draw (the first element of visible_sampling's
+           return) at every iteration, not the mean.
+        """
+        with torch.no_grad():
+            h_prev = self.h0.unsqueeze(0).expand(n_samples, -1)
+
+            all_visible = []
+
+            for t in range(n_steps):
+                h = torch.bernoulli(
+                    torch.full(
+                        (n_samples, self.n_hidden), 0.5, device=h_prev.device
+                    )
+                )
+                for _ in range(gibbs_steps):
+                    v, _ = self.visible_sampling(h)
+                    _, h = self.hidden_sampling(v, h_prev)
+                v_t = v
+
+                all_visible.append(v_t.unsqueeze(1))
+
+                h_prev, _ = self.hidden_sampling(v_t, h_prev)
+
+            return torch.cat(all_visible, dim=1)
