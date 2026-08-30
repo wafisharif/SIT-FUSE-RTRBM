@@ -12,3 +12,16 @@ data/processed/
 .DS_Store
 *.egg-info/
 venv/
+*.log
+data/
+experiments/*_training/
+experiments/*_training_*/
+experiments/ablation_biased_100/
+experiments/myoleg_reflex/
+experiments/paper_figures/
+docs/paper/*.aux
+docs/paper/*.bbl
+docs/paper/*.blg
+docs/paper/*.log
+docs/paper/*.out
+docs/paper/*.pdf
