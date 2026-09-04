@@ -136,6 +136,90 @@ numbers (Table 5 equivalent) are still the pre-fix ones on disk. Flagging
 this as the one piece of the audit that still needs a full rerun before
 those specific numbers are trusted.
 
+## Second instance found: SIT_FUSE's RTDBN pipeline (2026-09-04)
+
+A rigorous audit of the connected `learnergy` and `SIT_FUSE` repos (not just
+this one) turned up the *same* bug independently in
+`SIT_FUSE/src/sit_fuse/datasets/rtdbn_data_utils.py`'s `fit_and_save_scaler`,
+on the `add-rtdbn` branch. This is the single scaler-fitting entry point for
+SIT_FUSE's entire RTDBN pipeline (`pretrain_rtdbn.py`, `pretrain_rtdbn_dc.py`,
+`generate_output.py`, `xai.py`), and **all 11** `myosuite_reach_rtdbn*.yaml`
+configs in that pipeline train `model_type: ["variance_gaussian"]`
+exclusively -- including the original TMLR config (`myosuite_reach_rtdbn.yaml`)
+and the PLOS-track 1000-episode configs. `learnergy`'s
+`rt_variance_gaussian_rbm.py` itself was checked and is clean (sigma clamp
+present, no scaler logic -- scaling is correctly left to the caller).
+
+**Fix:** `fit_and_save_scaler` now takes a `model_type` argument and chooses
+`StandardScaler` vs `MinMaxScaler` accordingly (same convention as above);
+`build_rtdbn_splits` extracts `model_type` from the yaml config and passes it
+through. `generate_output.py`, `xai.py`, and `pretrain_rtdbn_dc.py` all reuse
+the persisted scaler (`scaler_in_path=`) rather than refitting, so they
+inherit the fix automatically -- no changes needed there.
+
+**A second, independent bug surfaced while retraining under this fix:**
+`RTDBN_PL` (the Lightning wrapper) tracked its sigma-unfreeze warmup countdown
+in a plain Python attribute (`self._epoch_count`), not part of any
+Lightning-managed state, and `configure_optimizers` unconditionally
+re-freezes sigma every time it runs. Both of these are silently wrong under
+`trainer.fit(..., ckpt_path=...)` resume: the warmup countdown would restart
+from 0, and sigma would get re-frozen even after the real warmup had already
+completed -- a resumed/restarted training run could permanently keep sigma
+frozen and never learn per-channel variance, with no error or warning.
+Fixed by moving the freeze/unfreeze decision to `on_train_epoch_start`,
+checked every epoch against Lightning's own `self.current_epoch` (correctly
+restored by `ckpt_path=` resume) instead of the hand-rolled counter -- this
+is self-healing across any number of resumes and behaviorally identical to
+the original logic for an uninterrupted single-process run. Verified with a
+synthetic multi-resume test (warmup=3, resumed 4 times at various points
+before/at/after the warmup boundary) before trusting it on real data.
+
+**Retrained at real 30-epoch (15 warmup + 15 full) fidelity, all clean, no
+NaNs:**
+- `myosuite_reach_rtdbn.yaml` (original TMLR config, `reach_fixed`, 100ep):
+  encoder trained clean; sigma converged to mean=0.605, std=0.206 (varied,
+  not clamp-collapsed). IIC head only used 6/10 clusters (documented
+  collapse mode, not a bug); k-means baseline: train+val silhouette 0.3249,
+  test 0.3151, entropy ~0.98, train/val-vs-test gap 0.0098.
+- `myosuite_reach_rtdbn_100pinned.yaml` (`reach_fixed_100_pinned`, 100ep):
+  sigma mean=0.622, std similar range. IIC head used 5/10 clusters; k-means
+  train+val silhouette 0.3165, test 0.3547, gap 0.0382.
+- `myosuite_reach_rtdbn_plos_biased_100pinned.yaml` (`reach_fixed_biased_100`,
+  100ep, PLOS-track): sigma mean=0.627, std=0.096. IIC head used 10/10
+  clusters here; k-means train+val silhouette 0.2951, test 0.2964, entropy
+  0.97-0.98, gap 0.0013.
+
+All old MinMax-trained checkpoints for these and the other 4 (not yet
+retrained) configs were renamed with an `.OLD_MINMAX_BACKUP` suffix under
+`SIT_FUSE/experiments/`, not deleted.
+
+**Not yet retrained -- decided with Wafi to run locally, not in-sandbox:**
+the 1000-episode PLOS configs (`myosuite_reach_rtdbn_plos.yaml`,
+`myosuite_reach_rtdbn_plos_biased.yaml`) and their `_cd3`/`_wd` ablation
+variants, still on their old MinMax-trained checkpoints. Measured real
+throughput on `myosuite_reach_rtdbn_plos_biased.yaml` in the sandbox (no
+GPU, 2 CPU cores): ~231s/epoch at 2888 batches/epoch, vs. ~24s/epoch for the
+100-episode configs above -- a full 30-epoch retrain of one 1000-episode
+config is on the order of hours of wall-clock compute. With 4 configs
+needing this, that's an unreasonable number of sandbox-timeout-chunked
+tool calls, so Wafi is running these locally instead, on a machine with more
+cores/possibly a GPU, using the same fixed code (`fit_and_save_scaler` in
+`rtdbn_data_utils.py`). The old checkpoints for `sit_fuse_rtdbn_plos`,
+`sit_fuse_rtdbn_plos_biased`, `sit_fuse_rtdbn_plos_biased_cd3`, and
+`sit_fuse_rtdbn_plos_biased_wd` are backed up under `SIT_FUSE/experiments/`
+with `.OLD_MINMAX_BACKUP` suffixes, ready to be overwritten once the local
+retrains finish. The `RTDBN_PL` resume-bug fix (below) is a permanent,
+no-downside fix regardless of where training runs, so it's already in the
+code either way -- it isn't scaffolding tied to the sandbox.
+
+**Also found and fixed while auditing:** `SIT_FUSE/.gitignore`'s experiment-
+output patterns (`experiments/*/encoder/`, `experiments/*/*.ckpt`, etc.)
+only reached one directory level deep, so `RTDBN_DC`'s
+`experiments/<config>/full_model/*.ckpt` output (and its `lightning_logs/`)
+was untracked but *not* ignored -- a plain `git add -A` would have staged
+large checkpoint blobs. Added `experiments/*/full_model/` and
+`experiments/*.OLD_MINMAX_BACKUP/` to `.gitignore`.
+
 ## What this means going forward
 
 RTVarianceGaussianRBM with StandardScaler is a real, substantive improvement
