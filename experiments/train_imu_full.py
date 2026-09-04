@@ -5,7 +5,7 @@ import sys
 
 import numpy as np
 import torch
-from sklearn.preprocessing import MinMaxScaler
+from sklearn.preprocessing import MinMaxScaler, StandardScaler
 import logging
 logging.disable(logging.CRITICAL)
 
@@ -31,14 +31,23 @@ print(f"Subjects: {split['n_total_subjects']} total -> "
 print(f"Sessions: {len(split['train_files'])} train / {len(split['val_files'])} val / "
       f"{len(split['test_files'])} test")
 
-scaler = MinMaxScaler()
+# "variance" (RTVarianceGaussianRBM) needs StandardScaler, not MinMax -- see
+# notes/MSE_VS_R2_MODEL_COMPARISON.md, task #70. Bernoulli/fixed Gaussian keep
+# MinMax, so we build both and route each model to its matching dataset.
+minmax_scaler = MinMaxScaler()
+std_scaler = StandardScaler()
 for fpath in split["train_files"]:
-    scaler.partial_fit(np.load(fpath).astype(np.float32))
+    arr = np.load(fpath).astype(np.float32)
+    minmax_scaler.partial_fit(arr)
+    std_scaler.partial_fit(arr)
 
-train_ds = load_and_scale_boundary_safe(split["train_files"], scaler, SEQ_LEN, STRIDE, do_shuffle=True)
-val_ds = load_and_scale_boundary_safe(split["val_files"], scaler, SEQ_LEN, STRIDE, do_shuffle=False)
-test_ds = load_and_scale_boundary_safe(split["test_files"], scaler, SEQ_LEN, STRIDE, do_shuffle=False)
-print(f"Windows (stride={STRIDE}): train={len(train_ds)}, val={len(val_ds)}, test={len(test_ds)}")
+train_ds_minmax = load_and_scale_boundary_safe(split["train_files"], minmax_scaler, SEQ_LEN, STRIDE, do_shuffle=True)
+val_ds_minmax = load_and_scale_boundary_safe(split["val_files"], minmax_scaler, SEQ_LEN, STRIDE, do_shuffle=False)
+test_ds_minmax = load_and_scale_boundary_safe(split["test_files"], minmax_scaler, SEQ_LEN, STRIDE, do_shuffle=False)
+train_ds_std = load_and_scale_boundary_safe(split["train_files"], std_scaler, SEQ_LEN, STRIDE, do_shuffle=True)
+val_ds_std = load_and_scale_boundary_safe(split["val_files"], std_scaler, SEQ_LEN, STRIDE, do_shuffle=False)
+test_ds_std = load_and_scale_boundary_safe(split["test_files"], std_scaler, SEQ_LEN, STRIDE, do_shuffle=False)
+print(f"Windows (stride={STRIDE}): train={len(train_ds_minmax)}, val={len(val_ds_minmax)}, test={len(test_ds_minmax)}")
 
 
 def get_model(model_type):
@@ -83,6 +92,7 @@ def r2_per_feature(real, pred):
 def train_one_model(model_type):
     ckpt_path = os.path.join(OUT_DIR, f"{model_type}_checkpoint.pt")
     model = get_model(model_type)
+    train_ds = train_ds_std if model_type == "variance" else train_ds_minmax
 
     history = []
     epochs_done = 0
@@ -158,6 +168,8 @@ def main():
             all_done = False
             continue
 
+        val_ds = val_ds_std if model_type == "variance" else val_ds_minmax
+        test_ds = test_ds_std if model_type == "variance" else test_ds_minmax
         val_mse, val_probs = model.reconstruct(val_ds)
         test_mse, test_probs = model.reconstruct(test_ds)
         val_mse = val_mse.detach() if torch.is_tensor(val_mse) else val_mse
@@ -184,7 +196,7 @@ def main():
         with open(os.path.join(OUT_DIR, "results_summary.json"), "w") as f:
             json.dump({
                 "split": {k: v for k, v in split.items() if k != "train_files" and k != "val_files" and k != "test_files"},
-                "n_train_windows": len(train_ds), "n_val_windows": len(val_ds), "n_test_windows": len(test_ds),
+                "n_train_windows": len(train_ds_minmax), "n_val_windows": len(val_ds_minmax), "n_test_windows": len(test_ds_minmax),
                 "seq_len": SEQ_LEN, "stride": STRIDE, "n_visible": N_VISIBLE, "n_hidden": N_HIDDEN,
                 "results": results,
             }, f, indent=2)

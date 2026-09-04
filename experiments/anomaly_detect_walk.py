@@ -5,7 +5,7 @@ import os
 import numpy as np
 import torch
 from sklearn.metrics import roc_auc_score
-from sklearn.preprocessing import MinMaxScaler
+from sklearn.preprocessing import MinMaxScaler, StandardScaler
 import logging
 logging.disable(logging.CRITICAL)
 
@@ -98,12 +98,19 @@ if __name__ == "__main__":
     train_files, val_files, test_files, n_total = split_walk_files(DATA_DIR, SEQ_LEN)
     print(f"test episodes: {len(test_files)}")
 
-    scaler = MinMaxScaler()
+    # "variance" (RTVarianceGaussianRBM) is trained on StandardScaler data, not
+    # MinMax -- see notes/MSE_VS_R2_MODEL_COMPARISON.md, task #70. Its
+    # checkpoint must be evaluated under the same scaler it was trained on.
+    minmax_scaler = MinMaxScaler()
+    std_scaler = StandardScaler()
     for fpath in train_files:
-        scaler.partial_fit(np.load(fpath).astype(np.float32))
+        arr = np.load(fpath).astype(np.float32)
+        minmax_scaler.partial_fit(arr)
+        std_scaler.partial_fit(arr)
 
     results = {}
     for mt in ["bernoulli", "gaussian", "variance"]:
+        scaler = std_scaler if mt == "variance" else minmax_scaler
         results[mt] = evaluate(mt, test_files, scaler)
 
     print("\nSummary (AUC-ROC, 0.5=chance, 1.0=perfect):")

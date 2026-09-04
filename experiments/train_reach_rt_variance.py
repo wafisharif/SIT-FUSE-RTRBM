@@ -1,6 +1,6 @@
 from sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm import RTVarianceGaussianRBM
 from sit_fuse_rtrbm.datasets.sf_temporal_dataset import SFTemporalDataset
-from sklearn.preprocessing import MinMaxScaler
+from sklearn.preprocessing import StandardScaler
 import matplotlib.pyplot as plt
 import matplotlib
 import torch
@@ -37,12 +37,13 @@ test_files = [all_files[i] for i in indices[85:]]
 print(
     f"Split: {len(train_files)} train / {len(val_files)} val / {len(test_files)} test")
 
-# ── Scale (MinMaxScaler on train only) ───────────────────────────────────────
-# NOTE: RTVarianceGaussianRBM doesn't require normalization -- sigma learns
-# the per-feature scale. But MinMaxScaler still helps keep values in a
-# reasonable range for initialization (sigma starts at 1.0, so values
-# roughly in [0,1] are a good starting point before sigma adapts).
-scaler = MinMaxScaler()
+# ── Scale (StandardScaler on train only) ─────────────────────────────────────
+# StandardScaler, not MinMax: RTVarianceGaussianRBM's learned per-feature
+# sigma needs zero-mean/unit-variance data to actually differentiate across
+# channels -- MinMax-to-[0,1] left sigma converging to a near-uniform band
+# regardless of true per-channel variance, which tanked R^2 (see
+# notes/MSE_VS_R2_MODEL_COMPARISON.md, task #70).
+scaler = StandardScaler()
 for fpath in train_files:
     scaler.partial_fit(np.load(fpath).astype(np.float32))
 print("Scaler fitted.")

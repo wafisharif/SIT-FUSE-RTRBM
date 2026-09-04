@@ -4,7 +4,7 @@ import os
 
 import numpy as np
 import torch
-from sklearn.preprocessing import MinMaxScaler
+from sklearn.preprocessing import MinMaxScaler, StandardScaler
 import logging
 logging.disable(logging.CRITICAL)
 
@@ -88,18 +88,29 @@ def main():
                    os.path.join(DATA_DIR, "real_emg_S3_0.5.npy")]
     test_files = [os.path.join(DATA_DIR, "real_emg_S4_0.5.npy")]
 
-    scaler = MinMaxScaler()
+    # "variance" (RTVarianceGaussianRBM) needs StandardScaler, not MinMax --
+    # see notes/MSE_VS_R2_MODEL_COMPARISON.md, task #70. Bernoulli/fixed
+    # Gaussian keep MinMax.
+    minmax_scaler = MinMaxScaler()
+    std_scaler = StandardScaler()
     for fpath in train_files:
-        scaler.partial_fit(np.load(fpath).astype(np.float32))
+        arr = np.load(fpath).astype(np.float32)
+        minmax_scaler.partial_fit(arr)
+        std_scaler.partial_fit(arr)
 
-    train_ds = load_and_scale(train_files, scaler, SEQ_LEN, do_shuffle=True, seed=42)
-    test_ds = load_and_scale(test_files, scaler, SEQ_LEN, do_shuffle=False)
-    print(f"Train sequences: {len(train_ds)}, Test sequences: {len(test_ds)}")
-    real = test_ds.data_full
+    train_ds_minmax = load_and_scale(train_files, minmax_scaler, SEQ_LEN, do_shuffle=True, seed=42)
+    test_ds_minmax = load_and_scale(test_files, minmax_scaler, SEQ_LEN, do_shuffle=False)
+    train_ds_std = load_and_scale(train_files, std_scaler, SEQ_LEN, do_shuffle=True, seed=42)
+    test_ds_std = load_and_scale(test_files, std_scaler, SEQ_LEN, do_shuffle=False)
+    print(f"Train sequences: {len(train_ds_minmax)}, Test sequences: {len(test_ds_minmax)}")
 
     results_mse = {}
     results_r2 = {}
     for model_type in ["bernoulli", "gaussian", "variance"]:
+        train_ds = train_ds_std if model_type == "variance" else train_ds_minmax
+        test_ds = test_ds_std if model_type == "variance" else test_ds_minmax
+        real = test_ds.data_full
+
         model = get_model(model_type)
         if model_type == "variance":
             half = EPOCHS // 2

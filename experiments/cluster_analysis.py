@@ -4,7 +4,7 @@ from sit_fuse_rtrbm.temporal.rtdbn import RTDBN
 from sit_fuse_rtrbm.datasets.sf_temporal_dataset import SFTemporalDataset
 from sklearn.metrics import silhouette_score
 from sklearn.cluster import KMeans
-from sklearn.preprocessing import MinMaxScaler
+from sklearn.preprocessing import StandardScaler
 import matplotlib.pyplot as plt
 import matplotlib
 import torch
@@ -45,7 +45,14 @@ val_files = [all_files[i] for i in indices[70:85]]
 # test files held out -- not used here
 
 # ── Scale ─────────────────────────────────────────────────────────────────────
-scaler = MinMaxScaler()
+# StandardScaler (zero-mean/unit-variance), not MinMax: RTVarianceGaussianRBM's
+# learned per-feature sigma needs data on this convention to actually
+# differentiate across channels -- MinMax-to-[0,1] left sigma converging to a
+# near-uniform ~0.9 for every channel regardless of its true variance, which
+# tanked R^2 (see notes/MSE_VS_R2_MODEL_COMPARISON.md, task #70). Confirmed at
+# this exact config (batch=32, 15+15 epochs): median R^2 went from -0.037 to
+# 0.211, with 0/78 channels now failing the predict-the-mean baseline.
+scaler = StandardScaler()
 for fpath in train_files:
     scaler.partial_fit(np.load(fpath).astype(np.float32))
 print("Scaler fitted on training data only.")

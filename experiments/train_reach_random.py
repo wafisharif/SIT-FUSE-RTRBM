@@ -4,7 +4,7 @@ import os
 
 import numpy as np
 import torch
-from sklearn.preprocessing import MinMaxScaler
+from sklearn.preprocessing import MinMaxScaler, StandardScaler
 import logging
 logging.disable(logging.CRITICAL)
 
@@ -56,7 +56,13 @@ def main():
           f"(length>=seq_len={SEQ_LEN})")
     print(f"Split (capped): {len(train_files)} train / {len(val_files)} val / {len(test_files)} test")
 
-    scaler = MinMaxScaler()
+    # RTVarianceGaussianRBM ("variance") needs zero-mean/unit-variance data for
+    # its learned per-feature sigma to actually differentiate across channels --
+    # MinMax-to-[0,1] left sigma converging to a near-uniform band regardless of
+    # true per-channel variance, which tanked R^2 (see
+    # notes/MSE_VS_R2_MODEL_COMPARISON.md, task #70). Bernoulli and fixed-variance
+    # Gaussian are unaffected by this and keep MinMax.
+    scaler = StandardScaler() if args.model_type == "variance" else MinMaxScaler()
     for fpath in train_files:
         scaler.partial_fit(np.load(fpath).astype(np.float32))
 

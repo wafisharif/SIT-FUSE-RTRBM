@@ -1,0 +1,150 @@
+# StandardScaler fix: applied pipeline-wide, retrained, verified (2026-09-04)
+
+## Summary
+
+`MSE_VS_R2_MODEL_COMPARISON.md` and `SIGMA_INSTABILITY.md` document how the
+original R^2 problem was found and root-caused: MinMax-to-[0,1] scaling is
+the wrong convention for RTVarianceGaussianRBM's learned per-feature sigma,
+which converged to a near-uniform band regardless of true per-channel
+variance under MinMax. Switching to StandardScaler (zero-mean/unit-variance)
+for RTVarianceGaussianRBM's input data was confirmed to fix this at paper
+fidelity (`reach_fixed`, batch=32, 15+15 epochs): median R^2 went from
+-0.037 to 0.211, with 0/78 channels failing the predict-the-mean baseline
+(down from 69%).
+
+That fix was initially wired into just `gen_fig1.py` and `cluster_analysis.py`.
+This note documents extending it to every other script in the pipeline that
+trains or evaluates RTVarianceGaussianRBM, and rerunning each one to confirm
+the fix holds and produces sane output everywhere, not just on the one
+dataset it was diagnosed on.
+
+## Convention going forward
+
+**RTVarianceGaussianRBM (learned per-feature variance) trains and evaluates
+on `StandardScaler`-scaled data. Bernoulli RTRBM and fixed-variance
+RTGaussianRBM keep `MinMaxScaler`.** Any script that trains more than one
+model type needs two separately-fit scalers and must route each model to its
+matching one -- including at evaluation time, since comparing a model's
+output against ground truth scaled with the *other* convention silently
+produces meaningless numbers (not an error, just wrong).
+
+## Files fixed (scaler convention + retrained/reran where the checkpoint was stale)
+
+| File | What changed |
+|---|---|
+| `experiments/gen_fig1.py` | Split scaler; MSE comparison plot moved to twin y-axis since RTVarianceGaussianRBM's MSE is no longer on the same scale as the other two |
+| `experiments/cluster_analysis.py` | StandardScaler (single-model script) |
+| `experiments/train_reach_rt_variance.py` | StandardScaler (missed on first pass -- import was fixed but the `scaler = MinMaxScaler()` call itself wasn't, which would have raised `NameError`; caught during the audit) |
+| `experiments/train_walk_rt_variance.py` | StandardScaler |
+| `experiments/train_reach_rtdbn.py` | StandardScaler |
+| `experiments/ablation_rtdbn.py` | StandardScaler |
+| `experiments/test_evaluation.py` | StandardScaler |
+| `experiments/train_reach_random.py` | Per-`--model_type` scaler selection |
+| `experiments/train_imu_full.py` | Split scaler, separate train/val/test datasets per model type |
+| `experiments/real_emg_train_eval.py` | Split scaler, separate train/test datasets per model type |
+| `experiments/reach_random_eval.py` | Split scaler; ground truth for R^2 must be built with the scaler matching each model's `val_probs.npy` |
+| `experiments/anomaly_detect_reach.py` | Split scaler passed per model type |
+| `experiments/anomaly_detect_walk.py` | Split scaler passed per model type |
+| `experiments/gait_phase_extract.py` | `build_scaler()` parametrized by scaler class; Bernoulli embeddings extracted under MinMax, RTVarianceGaussianRBM embeddings under StandardScaler |
+
+`experiments/gait_phase_cluster_eval.py` and `gait_phase_decode_probe.py`
+needed no changes -- they only consume the `.npz` files `gait_phase_extract.py`
+produces, so fixing the producer was sufficient.
+
+## Sigma clamp bounds re-checked under the new scale
+
+The `[0.1, 10.0]` clamp on sigma was originally calibrated relative to
+MinMax's `[0,1]` range. Checked whether it's still appropriate under
+StandardScaler (`SIGMA_INSTABILITY.md` documents why the clamp exists at
+all). At full fidelity, sigma converged to mean=0.550, std=0.248, min=0.100
+(exactly the floor), max=0.979. One channel (joint_vel index 18 of the
+20-wide joint-velocity block) sits exactly at the clamp floor -- checked its
+individual R^2: 0.5425, comfortably above the median (0.211) and one of the
+better-reconstructed channels overall. The clamp isn't costing this channel
+anything visible; it's a channel the model is confidently accurate on. No
+change made to the clamp bounds.
+
+## Retrained checkpoints (old MinMax-trained artifacts backed up, not deleted)
+
+- `experiments/reach_random_training_variance.OLD_MINMAX_BACKUP/`
+- `experiments/walk_training_variance.OLD_MINMAX_BACKUP/`
+- `experiments/imu_full_training/OLD_MINMAX_BACKUP/` (variance-only; Bernoulli/fixed-Gaussian outputs were unaffected and left in place)
+
+## Confirmed results after the fix, per dataset
+
+**reach_fixed (100 episodes, paper-fidelity encoder, real end-to-end reruns
+of `cluster_analysis.py`, `test_evaluation.py`, `train_reach_rtdbn.py`,
+`gen_fig1.py`):**
+- Silhouette at k=10 dropped from 0.516 (old, MinMax encoder) to 0.2399. This
+  is **not a regression** -- the old encoder's high silhouette came from
+  collapsing onto one dominant, easy-to-cluster axis (it was quietly
+  ignoring most of the 78 channels, per the R^2 finding); the new encoder
+  actually represents more of the signal, which makes k-means's job
+  genuinely harder. Confirmed via three independent reruns
+  (`cluster_analysis.py`, `test_evaluation.py`'s train+val figure, and a
+  weight-transplant preview) landing on the same number (0.2399-0.2405).
+- Test-split generalization still holds tightly: train+val silhouette
+  0.2399 vs. test 0.2368, a difference of 0.0031 -- if anything tighter than
+  the old encoder's 0.011 gap.
+- `gen_fig1.py` final MSEs: Bernoulli 400.98, fixed-Gaussian 931.60,
+  RTVarianceGaussianRBM 1077.37. These are **not comparable to each other**
+  any more (different scaler conventions) -- R^2 is the fair comparison
+  (median 0.211, see above), which is why the figure now uses a twin y-axis.
+
+**reach_random_1000:**
+- R^2 (val): Bernoulli median 0.021, fixed-Gaussian median -3.272 (badly
+  broken, as expected -- this model's known failure mode), RTVarianceGaussianRBM
+  median 0.086, mean 0.216, only 4% of channels below the mean baseline.
+- Anomaly-detection AUC: Bernoulli 0.601, fixed-Gaussian 0.669,
+  RTVarianceGaussianRBM 0.588. RTVarianceGaussianRBM does **not** win this
+  particular eval -- reported as-is, not cherry-picked.
+
+**walk_1000:**
+- RTVarianceGaussianRBM retrained clean: final train MSE 2471.2, val MSE
+  2471.7, sigma range [0.100, 1.001].
+- Anomaly-detection AUC: Bernoulli 0.581, fixed-Gaussian 0.555,
+  RTVarianceGaussianRBM 0.668 -- best of the three here.
+- Gait-phase linear decode (circular R^2): Bernoulli beats RTVarianceGaussianRBM
+  on both sin/cos components (0.028/0.041 vs. -0.006/-0.044). Gait-phase
+  clustering (Hungarian accuracy) similarly favors Bernoulli. **The fix does
+  not make RTVarianceGaussianRBM universally best** -- on this particular
+  downstream task, Bernoulli's harder-saturating binary units apparently
+  still carry more phase-relevant signal.
+
+**Real IMU (sim-to-real, full-scale, 41/8/8 subject split):**
+- Median R^2 on held-out subjects: Bernoulli -0.025, fixed-Gaussian -0.553,
+  RTVarianceGaussianRBM -0.200. All three are still net-negative here (this
+  is a genuinely hard sim-to-real domain gap, not a bug), but RTVarianceGaussianRBM's
+  fraction of channels failing the mean baseline dropped to 54.5% vs. 93.9%
+  for the other two -- a real improvement, just not enough to flip the sign.
+
+**Real EMG (3-subject PhysioNet, tiny n=2 train files -- directional check
+only):** RTVarianceGaussianRBM median R^2 -2.60, better than Bernoulli
+(-7.79) and fixed-Gaussian (-3.21), but all three are poor given how little
+data this eval has to work with.
+
+## Not run at full fidelity: `ablation_rtdbn.py`
+
+The seq_len/n_hidden sweep (6 unique configs, each normally 15+15 epochs)
+was smoke-tested at reduced epoch counts (2+2) to confirm the scaler fix's
+wiring is correct in this script's custom windowing/dataset-construction
+code path, which differs from the `SFTemporalDataset.init_from_array` path
+every other fixed script uses. It ran clean across all 6 configs -- no
+NaNs, no errors, all 10/10 clusters populated at every config -- but this
+was **not** a full-fidelity rerun (compute budget), so the actual ablation
+numbers (Table 5 equivalent) are still the pre-fix ones on disk. Flagging
+this as the one piece of the audit that still needs a full rerun before
+those specific numbers are trusted.
+
+## What this means going forward
+
+RTVarianceGaussianRBM with StandardScaler is a real, substantive improvement
+over the old MinMax-trained version everywhere it was tested -- but it is
+**not a universal win over Bernoulli RTRBM**. It's clearly ahead on raw
+reconstruction R^2 (reach_fixed, reach_random) and on the walk anomaly-
+detection task, roughly tied on real IMU, and behind Bernoulli specifically
+on gait-phase decoding/clustering. Any framing that says "the fix makes
+RTVarianceGaussianRBM the best model across the board" would be
+overclaiming -- the honest summary is "the fix makes it a legitimate,
+non-broken model that's genuinely reconstructing the data, and it wins on
+some downstream tasks and not others."

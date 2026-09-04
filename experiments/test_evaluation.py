@@ -4,7 +4,7 @@ from sit_fuse_rtrbm.temporal.rtdbn import RTDBN
 from sit_fuse_rtrbm.datasets.sf_temporal_dataset import SFTemporalDataset
 from sklearn.metrics import silhouette_score
 from sklearn.cluster import KMeans
-from sklearn.preprocessing import MinMaxScaler
+from sklearn.preprocessing import StandardScaler
 import matplotlib.pyplot as plt
 import matplotlib
 import torch
@@ -46,8 +46,10 @@ print(f"Split: {len(train_files)} train / {len(val_files)} val / "
       f"{len(test_files)} test")
 
 # ── Scale ─────────────────────────────────────────────────────────────────────
-# Fit on train only -- same as every other run
-scaler = MinMaxScaler()
+# StandardScaler, not MinMax: RTVarianceGaussianRBM's learned per-feature sigma
+# needs zero-mean/unit-variance data to actually differentiate across channels
+# -- see notes/MSE_VS_R2_MODEL_COMPARISON.md, task #70. Fit on train only.
+scaler = StandardScaler()
 for fpath in train_files:
     scaler.partial_fit(np.load(fpath).astype(np.float32))
 print("Scaler fitted on training data only.")

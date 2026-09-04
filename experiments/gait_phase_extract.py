@@ -4,7 +4,7 @@ import os
 
 import numpy as np
 import torch
-from sklearn.preprocessing import MinMaxScaler
+from sklearn.preprocessing import MinMaxScaler, StandardScaler
 
 from walk_data_utils import split_walk_files
 
@@ -13,9 +13,12 @@ SEQ_LEN = 30  # only used to rebuild the exact same train/val/test split + scale
 N_PHASE_BINS = 4
 
 
-def build_scaler():
+def build_scaler(scaler_cls=MinMaxScaler):
+    """scaler_cls must match whatever the target checkpoint was trained under:
+    MinMaxScaler for Bernoulli/fixed-variance Gaussian, StandardScaler for
+    RTVarianceGaussianRBM (see notes/MSE_VS_R2_MODEL_COMPARISON.md, task #70)."""
     train_files, _, _, _ = split_walk_files(DATA_DIR, SEQ_LEN)
-    scaler = MinMaxScaler()
+    scaler = scaler_cls()
     for fpath in train_files:
         scaler.partial_fit(np.load(fpath).astype(np.float32))
     return scaler
@@ -76,30 +79,32 @@ if __name__ == "__main__":
     import logging
     logging.disable(logging.CRITICAL)
 
-    scaler = build_scaler()
+    minmax_scaler = build_scaler(MinMaxScaler)
+    std_scaler = build_scaler(StandardScaler)
     episodes = collect_phase_intervals()
     print(f"{len(episodes)} episodes with valid inter-step intervals, "
           f"{sum(len(iv) for _, _, iv in episodes)} intervals")
 
     os.makedirs("experiments/gait_phase", exist_ok=True)
 
-    # Bernoulli RTRBM
+    # Bernoulli RTRBM (trained on MinMax data)
     from sit_fuse_rtrbm.temporal.rtrbm import RTRBM
     m1 = RTRBM(n_visible=152, n_hidden=128, steps=1, learning_rate=0.01,
                momentum=0.0, decay=0.0, temperature=1.0, use_gpu=False)
     ckpt1 = torch.load("experiments/walk_training/checkpoint.pt", weights_only=False)
     m1.load_state_dict(ckpt1["model_state"])
-    emb1, phase1, epid1 = extract_embeddings(m1, episodes, scaler)
+    emb1, phase1, epid1 = extract_embeddings(m1, episodes, minmax_scaler)
     np.savez("experiments/gait_phase/bernoulli.npz", embeddings=emb1, phase_bins=phase1, episode_ids=epid1)
     print(f"Bernoulli: {emb1.shape[0]} timesteps, embedding dim {emb1.shape[1]}")
 
-    # RTVarianceGaussianRBM
+    # RTVarianceGaussianRBM (trained on StandardScaler data -- see
+    # notes/MSE_VS_R2_MODEL_COMPARISON.md, task #70)
     from sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm import RTVarianceGaussianRBM
     m2 = RTVarianceGaussianRBM(n_visible=152, n_hidden=128, steps=1, learning_rate=0.001,
                                 momentum=0.0, decay=0.0, temperature=1.0, use_gpu=False)
     ckpt2 = torch.load("experiments/walk_training_variance/checkpoint.pt", weights_only=False)
     m2.load_state_dict(ckpt2["model_state"])
-    emb2, phase2, epid2 = extract_embeddings(m2, episodes, scaler)
+    emb2, phase2, epid2 = extract_embeddings(m2, episodes, std_scaler)
     np.savez("experiments/gait_phase/variance_gaussian.npz", embeddings=emb2, phase_bins=phase2, episode_ids=epid2)
     print(f"VarianceGaussian: {emb2.shape[0]} timesteps, embedding dim {emb2.shape[1]}")
 

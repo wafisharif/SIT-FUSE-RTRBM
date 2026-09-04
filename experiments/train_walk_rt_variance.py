@@ -1,6 +1,6 @@
 """Checkpointed/resumable -- see train_walk_rtrbm.py header for why."""
 from sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm import RTVarianceGaussianRBM
-from sklearn.preprocessing import MinMaxScaler
+from sklearn.preprocessing import StandardScaler
 import matplotlib.pyplot as plt
 import matplotlib
 import numpy as np
@@ -31,7 +31,10 @@ print(f"{n_total} total episodes, {len(train_files)+len(val_files)+len(test_file
       f"eligible (length>=seq_len={SEQ_LEN})")
 print(f"Split: {len(train_files)} train / {len(val_files)} val / {len(test_files)} test episodes")
 
-scaler = MinMaxScaler()
+# StandardScaler, not MinMax: RTVarianceGaussianRBM's learned per-feature sigma
+# needs zero-mean/unit-variance data to actually differentiate across channels
+# -- see notes/MSE_VS_R2_MODEL_COMPARISON.md, task #70.
+scaler = StandardScaler()
 for fpath in train_files:
     scaler.partial_fit(np.load(fpath).astype(np.float32))
 
