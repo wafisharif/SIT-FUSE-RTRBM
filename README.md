@@ -1,3 +1,3 @@
 # SIT-FUSE-RTRBM
 
-Project for extending SIT-FUSE toward temporal data using RTRBMs and RTDBNs.
+Extending SIT-FUSE toward temporal data using RTRBMs and RTDBNs.
