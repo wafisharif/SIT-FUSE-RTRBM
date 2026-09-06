@@ -415,3 +415,103 @@ flagging rather than silently deciding):**
 - `notes/STANDARDSCALER_FIX_RESOLUTION.md`'s own Aug 26 backlog
   (`split_commit_rtrbmdev.py`, ~40 uncommitted files) is still untouched, per
   earlier explicit deferral.
+
+## 2026-09-06 (cont.): cluster_kinematics per-cluster table + IIC lambda check
+
+Closed out the two remaining items from the section above.
+
+**Table cluster_kinematics, regenerated (`gen_cluster_kinematics.py` rerun
+against the fresh `plos_biased_100pinned` checkpoint, `cluster_kinematics_100.npy`).**
+Cluster identities are not stable across independent k-means fits even at
+matching aggregate stats, so every per-cluster row below replaces the old
+table wholesale -- do not try to map old cluster N to new cluster N.
+
+| Cl. | n | Reach err. | Err. trend | Joint vel. | Muscle act. | Tip displ. |
+|---|---|---|---|---|---|---|
+| 0 | 1255 | 0.500 | -0.107 | 0.075 | 1.559 | 0.201 |
+| 1 | 758  | 0.344 | -0.050 | 0.070 | 1.522 | 0.154 |
+| 2 | 797  | 0.378 | -0.122 | 0.080 | 1.577 | 0.272 |
+| 3 | 925  | 0.285 | +0.002 | 0.070 | 1.508 | 0.164 |
+| 4 | 845  | 0.320 | -0.049 | 0.081 | 1.596 | 0.302 |
+| 5 | 970  | 0.219 | -0.031 | 0.065 | 1.526 | 0.119 |
+| 6 | 660  | 0.279 | -0.017 | 0.066 | 1.513 | 0.150 |
+| 7 | 1662 | 0.253 | -0.022 | 0.065 | 1.467 | 0.146 |
+| 8 | 1856 | 0.456 | -0.095 | 0.071 | 1.533 | 0.171 |
+| 9 | 1492 | 0.531 | -0.121 | 0.079 | 1.532 | 0.220 |
+| All | 11220 | 0.372 | -0.066 | 0.072 | 1.529 | 0.187 |
+
+(Aggregate row matches the old table almost exactly -- 0.372/-0.066/0.072/1.529
+vs. the old 0.372/-0.066/0.072/1.529 -- confirming the underlying checkpoint
+and features are consistent; only the per-window cluster assignment changed.)
+
+**New narrative -- cleaner than the old one, not just relabeled.** The old
+table's four-group story doesn't map onto these clusters. What the new
+assignment actually shows: splitting on reach-error level alone
+(above/below the population mean of 0.372) produces an almost perfect split
+on error *trend* too. The four above-mean-error clusters (9, 0, 8, 2:
+0.531/0.500/0.456/0.378) are exactly the four clusters with the strongest
+declining trend (-0.121/-0.107/-0.095/-0.122, all beating the population
+mean of -0.066) -- these are windows that start far from the target and are
+actively closing the distance. The six below-mean-error clusters (1, 4, 3,
+6, 7, 5) all show flat-to-mild trends (-0.050 to +0.002) -- windows that are
+already close to the target and don't move much further. That's a cleaner,
+two-group version of the same "distance vs. approach" story the old table
+told with four groups, and it holds up with real numbers under the new
+checkpoint.
+
+One genuine exception, worth stating rather than smoothing over: cluster 4
+sits in the low-error, flat-trend group by reach-error and trend alone, but
+it has the *highest* tip displacement (0.302) and path length (0.417) in the
+whole table, and the highest joint velocity (0.081) and muscle activation
+(1.596) too. Every other low-error cluster has correspondingly low
+displacement (0.119-0.164); cluster 4 alone moves a lot without a matching
+net reduction in reach error -- windows that look like active,
+higher-effort motion near the target that isn't making net progress,
+rather than the "settled, mostly still" pattern the rest of that group
+shows. Worth naming explicitly rather than folding it into the
+"close and stationary" description the other five clusters earn.
+
+Joint velocity (0.065-0.081, population mean 0.072) and muscle activation
+(1.467-1.596, population mean 1.529) still barely vary across clusters
+compared to reach-error's much wider spread (0.219-0.531) -- the old
+claim that speed/effort don't distinguish clusters still holds
+qualitatively, though the muscle-activation spread is closer to 8-9%
+peak-to-peak now rather than the old table's "under 6%"; not a large
+enough change to affect the interpretation, but the exact percentage in
+the prose should be updated if it's quoted.
+
+**IIC lambda=1 vs. lambda=3, rerun on the fresh encoders.** The paper
+currently claims lambda=1 collapses to 3/10 active clusters at 100 episodes
+and 6/10 at 1000 episodes, restored to 10/10 at both scales by lambda=3.
+Retrained the IIC head from scratch at both lambda values, both scales, on
+the freshly-retrained `plos_biased_100pinned` and `plos_biased` encoder
+checkpoints (same architecture/hyperparameters as the real pipeline; one
+methodology simplification -- fixed AdamW lr=1e-3 instead of the real
+pipeline's OneCycleLR schedule, needed so the run could checkpoint/resume
+across the sandbox's wall-clock limit. The collapse phenomenon is about the
+mutual-information/marginal-entropy balance in the loss, not the LR curve,
+so this shouldn't change the qualitative answer, but it's not a byte-for-byte
+reproduction of `pretrain_rtdbn_dc.py`'s exact training loop):
+
+| | lambda=1 | lambda=3 | paper currently says (lambda=1 / lambda=3) |
+|---|---|---|---|
+| 100 episodes | 8/10 | 10/10 | 3/10 / 10/10 |
+| 1000 episodes | 10/10 | 10/10 | 6/10 / 10/10 |
+
+**This does not match the paper's current numbers.** Under the corrected
+encoder, lambda=1's collapse is much milder at the small scale (8/10, not
+3/10) and doesn't happen at all at the large scale (10/10, not 6/10) -- the
+1000-episode run is fully balanced either way (cluster sizes 10.4k-11.9k
+out of 112.2k, all close to the 11.2k even split). lambda=3 still gives full
+usage at both scales, so that half of the claim survives, but "lambda=1
+causes a real collapse that gets worse at scale" does not: if anything the
+collapse is worse at the *smaller* scale and absent at the larger one under
+the fixed pipeline, the opposite direction from what's currently written.
+Plausible explanation, not confirmed further: the k-means numbers earlier in
+this note show the fixed embeddings are far less separated/clumped than the
+old ones (1000-episode entropy 0.998, nearly uniform) -- a less clumpy
+embedding space may simply be easier for the IIC head's marginal-entropy
+term to spread across evenly even without help from a higher lambda. This
+whole subsection of the paper needs rewriting, not just new numbers dropped
+into the old sentence structure -- the causal story it currently tells
+(smaller scale collapses harder) is now backwards.
