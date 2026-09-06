@@ -1,4 +1,5 @@
 """Held-out test split evaluation for the final RTDBN model."""
+import argparse
 from scipy.stats import entropy as scipy_entropy
 from sit_fuse_rtrbm.temporal.rtdbn import RTDBN
 from sit_fuse_rtrbm.datasets.sf_temporal_dataset import SFTemporalDataset
@@ -16,12 +17,24 @@ logging.disable(logging.CRITICAL)
 
 matplotlib.use("Agg")
 
+# ── CLI ──────────────────────────────────────────────────────────────────────
+# Default points at the pinned, momentum-biased-policy 100-episode dataset --
+# NOT the old data/reach_fixed (pre-pin, 78-dim, pure-random-policy dataset,
+# stale relative to every other current result; see
+# notes/STANDARDSCALER_FIX_RESOLUTION.md). Pass --data_dir
+# data/reach_fixed_biased_1000 (with --n_visible 80, already the default) to
+# run at the paper's 1000-episode scale instead.
+parser = argparse.ArgumentParser()
+parser.add_argument("--data_dir", type=str, default="data/reach_fixed_biased_100")
+parser.add_argument("--out_dir", type=str, default="experiments/test_evaluation")
+parser.add_argument("--n_visible", type=int, default=80)
+args = parser.parse_args()
 
 # ── Config ────────────────────────────────────────────────────────────────────
-DATA_DIR = "data/reach_fixed"
-OUT_DIR = "experiments/test_evaluation"
+DATA_DIR = args.data_dir
+OUT_DIR = args.out_dir
 SEQ_LEN = 20
-N_VISIBLE = 78
+N_VISIBLE = args.n_visible
 N_HIDDEN = 64
 N_CLUSTERS = 10
 BATCH_SIZE = 32
@@ -31,16 +44,18 @@ ENCODER_LR = 0.001
 SEED = 42
 os.makedirs(OUT_DIR, exist_ok=True)
 
-# ── Load all files with same split as every other experiment ──────────────────
+# ── Load all files, 70/15/15 split by episode generalized to any N ───────────
 all_files = sorted(glob.glob(os.path.join(DATA_DIR, "episode_*.npy")))
 print(f"Found {len(all_files)} episodes")
 
 np.random.seed(SEED)
 torch.manual_seed(SEED)
 indices = np.random.permutation(len(all_files))
-train_files = [all_files[i] for i in indices[:70]]
-val_files = [all_files[i] for i in indices[70:85]]
-test_files = [all_files[i] for i in indices[85:]]  # NEVER TOUCHED UNTIL NOW
+n_train = int(len(all_files) * 0.70)
+n_val = int(len(all_files) * 0.85)
+train_files = [all_files[i] for i in indices[:n_train]]
+val_files = [all_files[i] for i in indices[n_train:n_val]]
+test_files = [all_files[i] for i in indices[n_val:]]  # NEVER TOUCHED UNTIL NOW
 
 print(f"Split: {len(train_files)} train / {len(val_files)} val / "
       f"{len(test_files)} test")
@@ -55,20 +70,48 @@ for fpath in train_files:
 print("Scaler fitted on training data only.")
 
 
+def _window_single_trial(data, targets, seq_len):
+    """Windows one episode in isolation -- see the boundary-safety note below."""
+    n_timesteps, n_features = data.shape
+    n_sequences = n_timesteps - seq_len + 1
+    sequences = np.zeros((n_sequences, seq_len, n_features), dtype=np.float32)
+    seq_targets = []
+    for i in range(n_sequences):
+        sequences[i] = data[i:i + seq_len]
+        seq_targets.append(targets[i + seq_len - 1])
+    return sequences, np.array(seq_targets)
+
+
 def load_and_scale(files, scaler, seq_len, do_shuffle):
-    all_data, all_targets = [], []
+    # Windows each episode separately before concatenating, so no window
+    # spans two episodes. SFTemporalDataset.init_from_array's own
+    # __make_sequences__ windows across the FULL concatenated array with no
+    # per-episode boundary awareness -- it was silently producing windows
+    # that splice the tail of one episode to the head of the next. Matches
+    # the boundary-safe windowing ablation_rtdbn.py already uses (and that
+    # task #65 established for the walk-data pipeline); this script hadn't
+    # been updated to match until now.
+    all_sequences, all_seq_targets = [], []
     for i, fpath in enumerate(files):
         ep = scaler.transform(np.load(fpath).astype(np.float32))
         targets = np.array([(i, t) for t in range(len(ep))])
-        all_data.append(ep)
-        all_targets.append(targets)
+        seqs, seq_targets = _window_single_trial(ep, targets, seq_len)
+        all_sequences.append(seqs)
+        all_seq_targets.append(seq_targets)
+
+    sequences = np.concatenate(all_sequences, axis=0)
+    seq_targets = np.concatenate(all_seq_targets, axis=0)
+
+    if do_shuffle:
+        order = np.random.permutation(len(sequences))
+        sequences = sequences[order]
+        seq_targets = seq_targets[order]
+
     ds = SFTemporalDataset()
-    ds.init_from_array(
-        np.concatenate(all_data),
-        np.concatenate(all_targets),
-        seq_len=seq_len,
-        do_shuffle=do_shuffle
-    )
+    ds.data_full = sequences
+    ds.targets_full = seq_targets
+    ds.seq_len = seq_len
+    ds.transform = None
     return ds
 
 

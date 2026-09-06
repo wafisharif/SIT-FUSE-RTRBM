@@ -17,6 +17,9 @@ data/
 experiments/*_training/
 experiments/*_training_*/
 experiments/ablation_biased_100/
+experiments/dev_repo_100/
+experiments/dev_repo_1000/
+experiments/three_controls/
 experiments/myoleg_reflex/
 experiments/paper_figures/
 docs/paper/*.aux

@@ -276,3 +276,142 @@ RTVarianceGaussianRBM the best model across the board" would be
 overclaiming -- the honest summary is "the fix makes it a legitimate,
 non-broken model that's genuinely reconstructing the data, and it wins on
 some downstream tasks and not others."
+
+## 2026-09-06: full ablation rerun + dev-repo pipeline data bug + three controls rerun
+
+Picked up the "worth a fresh look" flag from 2026-09-05 above, plus the two
+remaining paper-fidelity gaps (task #70 issue tracking): the paper text
+(`docs/paper/rtrbm_paper.tex`) still cited every number from before the
+StandardScaler fix (silhouette 0.516/0.399, Table 5 ablation, IIC lambda
+analysis, test-split generalization, PCA variance). Three things done, in
+order:
+
+**1. `experiments/ablation_rtdbn.py`, real 15+15-epoch fidelity (was smoke-
+tested at 2+2 epochs previously).** Same 6 configs (`seq_len` in
+{10,20,30,40} at `n_hidden=64`; `n_hidden` in {32,64,128} at `seq_len=20`,
+shared), on `reach_fixed_biased_100`. New Table 5 numbers:
+
+| seq_len | n_hidden | final MSE | silhouette | entropy | clusters used |
+|---|---|---|---|---|---|
+| 10 | 64 | 565.6 | 0.310 | 0.993 | 10/10 |
+| 20 | 64 | 1118.4 | 0.304 | 0.976 | 10/10 |
+| 30 | 64 | 1688.9 | 0.262 | 0.981 | 10/10 |
+| 40 | 64 | 2291.7 | 0.280 | 0.970 | 10/10 |
+| 20 | 32 | 1162.1 | 0.322 | 0.983 | 10/10 |
+| 20 | 128 | 1095.8 | 0.283 | 0.973 | 10/10 |
+
+Full CSVs/PNGs in `experiments/ablation_biased_100/` (the old smoke-test
+output is backed up as `ablation_biased_100.SMOKE_TEST_2EPOCH_NOT_FINAL/`,
+untouched).
+
+**2. Found the dev-repo "main pipeline" scripts were never migrated to the
+biased-policy data, on top of the scaler bug.** `cluster_analysis.py`,
+`train_reach_rtdbn.py`, and `test_evaluation.py` -- which is where the
+paper's core silhouette/entropy/PCA/test-split numbers actually come from --
+were still pointed at `data/reach_fixed` (78-dim, pre-pin, pure-random-policy,
+hardcoded 100-episode split, no CLI args). `ablation_rtdbn.py` was migrated to
+`reach_fixed_biased_100` when the momentum-biased policy landed (task #39);
+these three were not. The paper's own Data section explicitly describes the
+biased-policy pinned data as what every result uses, so this was a real
+correctness bug, not a style issue.
+
+A second, independent bug was found in the same three scripts while fixing
+the first: their shared `load_and_scale()` called
+`SFTemporalDataset.init_from_array()` on the full *concatenated*
+train/val/test array, and `init_from_array`'s own `__make_sequences__`
+windows across that whole array with no per-episode boundary check --
+producing some windows that splice the tail of one episode onto the head of
+the next. `ablation_rtdbn.py` already avoided this (its own
+`_window_single_trial`/`build_dataset`, with a comment flagging exactly this
+gap), and it's the same fix task #65 established for the walk-data pipeline
+-- it just hadn't been ported to these three reach scripts.
+
+Both fixed in all three scripts: added `--data_dir`/`--out_dir`/`--n_visible`
+CLI args (default `data/reach_fixed_biased_100`, `n_visible=80`), generalized
+the 70/15/15 split to `int(N*0.70)`/`int(N*0.85)` instead of hardcoded
+`70`/`85` so the same script now also runs at the 1000-episode scale, and
+replaced `load_and_scale` with the boundary-safe per-episode windowing
+`ablation_rtdbn.py` uses. `python3 -m py_compile` clean on all three.
+
+**3. Reran the full dev-repo pipeline (encoder + k=2..20 sweep + k=10
+diagnostics + held-out test-split generalization) at both scales under both
+fixes**, via a scratch checkpointed runner (`experiments/dev_repo_100/`,
+`experiments/dev_repo_1000/` -- encoder final weights and full embeddings
+kept in both, for reuse). Real, current numbers to replace every stale
+citation in the paper:
+
+| | 100 episodes | 1000 episodes | paper currently says |
+|---|---|---|---|
+| k=10 train+val silhouette | 0.290 | 0.041 | 0.516 / 0.399 |
+| k=10 train+val entropy | 0.976 | 0.998 | 0.874 / 0.900 |
+| k=10 test silhouette | 0.290 | 0.043 | 0.526 / 0.415 |
+| k=10 test entropy | 0.952 | 0.997 | 0.863 / 0.884 |
+| train/val-vs-test gap | 0.0005 | 0.0020 | 0.011 / 0.016 |
+| PCA PC1 / PC2 | 56.3% / 38.2% | 7.1% / 6.8% | 99.5% / 96.0% (PC1 only cited) |
+| test reconstruction MSE | 1100.9 | 1274.2 | not previously reported this way |
+
+Full k=2..20 sweep (silhouette/inertia/entropy/clusters-used, all 10/10 used
+at both scales, every k) saved in `experiments/dev_repo_{100,1000}/
+summary.json` -- this is the real Table k_sweep and Table inertia data.
+
+Cross-checked against the independent SIT_FUSE-checkpoint pipeline
+(`gen_fig2_fig3.py`, using the freshly-retrained `plos_biased_100pinned`/
+`plos_biased` checkpoints from earlier this session): PCA variance there came
+out 60.1%/34.9% (100ep) and 6.9%/6.6% (1000ep) -- close enough to the
+dev-repo numbers above (different codebase: learnergy-fork RTDBN vs.
+sit_fuse_rtrbm RTDBN, same config) to be a real independent confirmation, not
+a duplicate of the same bug. Reran `gen_fig2_fig3.py` and
+`gen_cluster_kinematics.py` against the fresh checkpoints while at it --
+`fig2_pca.png`/`fig3_cluster_examples.png` were dated Aug 25, a week stale
+relative to the actual retrained checkpoints (Sep 4-5), now current.
+`gen_cluster_kinematics.py`'s **aggregate** row (reach_err 0.372, trend
+-0.066, joint_vel 0.072, muscle_act 1.529) came out matching the paper's
+current "All" row almost exactly, so that part was already fine -- but the
+**per-cluster** rows will not match (cluster identities aren't stable across
+independent k-means fits even at identical aggregate stats), so
+Table cluster_kinematics needs regenerating from the new
+`cluster_kinematics_100.npy` if the paper keeps a per-cluster breakdown.
+
+**4. Reran all three "Cluster Separation Across Data Scale" controls** under
+the fix, reusing the encoders/embeddings from step 3 (no retraining needed --
+all three are k-means/forward-pass only). Same qualitative conclusions as the
+original (unfixed) analysis, different numbers:
+
+- **Subsample** (5x random 11,220-point draws from the 1000-episode pool):
+  mean 0.0433, SD 0.0008 -- matches the full 1000-episode population's 0.041,
+  nowhere near 100-episode's 0.290. Still rules out sample size as the
+  explanation.
+- **Cross-encoder** (1000-episode-trained encoder applied to the 100-episode
+  recordings): 0.0619 -- close to the 1000-episode-native figure, far from
+  the 100-episode-trained encoder's 0.290. Still rules out inference-time
+  input diversity as the explanation.
+- **Raw, scaled, mean-pooled, no encoder** at k=10: 0.095 (100ep) vs. 0.093
+  (1000ep) -- same ordering, same pattern across the full k=2..20 sweep
+  (`experiments/three_controls/_state.json`). Still rules out the RTDBN
+  encoder itself as the source of the gap.
+
+The paper's existing explanation (denser sampling from the same policy fills
+in the space between a smaller sample's apparent clumps) is not contradicted
+by any of this -- it still holds, just at a much lower absolute silhouette
+across the board than what's currently written.
+
+**Open items, not resolved today (out of scope for the three tasks above,
+flagging rather than silently deciding):**
+- One training anomaly: at the 1000-episode scale only, MSE briefly rose for
+  two epochs right after sigma unfreezes (epoch 16: 849 -> epoch 17: 1095 ->
+  epoch 18: 1310) before recovering and decreasing smoothly the rest of the
+  way to a final 1260. The 100-episode run showed no such bump (smooth
+  monotonic decrease throughout). Final numbers are stable and reproduce
+  consistently (near-identical train/val-vs-test gap, agreement with the
+  independent SIT_FUSE-checkpoint pipeline), so this looks like benign
+  optimization noise from the larger batch count at a fixed learning rate
+  rather than a real problem, but it's a new observation and hasn't been
+  investigated further.
+- The IIC-lambda-collapse subsection (lambda=1 gives 3/10 and 6/10 active
+  clusters, lambda=3 restores 10/10) was not touched -- that's SIT_FUSE-side
+  DC/IIC head training, a separate retrain from anything done today, and
+  wasn't part of the three authorized tasks. Not confirmed either stale or
+  current.
+- `notes/STANDARDSCALER_FIX_RESOLUTION.md`'s own Aug 26 backlog
+  (`split_commit_rtrbmdev.py`, ~40 uncommitted files) is still untouched, per
+  earlier explicit deferral.
