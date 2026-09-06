@@ -193,24 +193,68 @@ All old MinMax-trained checkpoints for these and the other 4 (not yet
 retrained) configs were renamed with an `.OLD_MINMAX_BACKUP` suffix under
 `SIT_FUSE/experiments/`, not deleted.
 
-**Not yet retrained -- decided with Wafi to run locally, not in-sandbox:**
-the 1000-episode PLOS configs (`myosuite_reach_rtdbn_plos.yaml`,
-`myosuite_reach_rtdbn_plos_biased.yaml`) and their `_cd3`/`_wd` ablation
-variants, still on their old MinMax-trained checkpoints. Measured real
-throughput on `myosuite_reach_rtdbn_plos_biased.yaml` in the sandbox (no
-GPU, 2 CPU cores): ~231s/epoch at 2888 batches/epoch, vs. ~24s/epoch for the
-100-episode configs above -- a full 30-epoch retrain of one 1000-episode
-config is on the order of hours of wall-clock compute. With 4 configs
-needing this, that's an unreasonable number of sandbox-timeout-chunked
-tool calls, so Wafi is running these locally instead, on a machine with more
-cores/possibly a GPU, using the same fixed code (`fit_and_save_scaler` in
-`rtdbn_data_utils.py`). The old checkpoints for `sit_fuse_rtdbn_plos`,
-`sit_fuse_rtdbn_plos_biased`, `sit_fuse_rtdbn_plos_biased_cd3`, and
-`sit_fuse_rtdbn_plos_biased_wd` are backed up under `SIT_FUSE/experiments/`
-with `.OLD_MINMAX_BACKUP` suffixes, ready to be overwritten once the local
-retrains finish. The `RTDBN_PL` resume-bug fix (below) is a permanent,
-no-downside fix regardless of where training runs, so it's already in the
-code either way -- it isn't scaffolding tied to the sandbox.
+**Retrained locally by Wafi (RTX 4050 laptop GPU) at real 30-epoch fidelity,
+all 4 configs, all clean:** the 1000-episode PLOS configs
+(`myosuite_reach_rtdbn_plos.yaml`, `myosuite_reach_rtdbn_plos_biased.yaml`)
+and their `_cd3`/`_wd` ablation variants. In-sandbox throughput (no GPU, 2 CPU
+cores) measured ~231s/epoch, making all 4 configs impractical to chunk
+through sandbox timeouts, so these were handed off to run locally instead.
+The old MinMax-trained checkpoints are backed up under `SIT_FUSE/experiments/`
+with `.OLD_MINMAX_BACKUP` suffixes.
+
+Two more things surfaced getting the local run working, both fixed in
+`SIT_FUSE`:
+- **DDPStrategy/NCCL crash on Windows.** `pretrain_rtdbn.py` and
+  `pretrain_rtdbn_dc.py` hardcoded `strategy=DDPStrategy(...)`, which
+  defaults to the NCCL backend on GPU -- NCCL doesn't exist in Windows
+  PyTorch builds at all, so this crashed immediately on a real Windows GPU
+  (never surfaced in-sandbox since that was CPU-only, where DDP silently uses
+  gloo instead). Every config here uses `devices: 1`, where DDP isn't needed
+  for correctness anyway (`find_unused_parameters` is a DDP-communication
+  concern; plain single-process autograd just skips params with no
+  `grad_fn`). Fixed both files to only use `DDPStrategy` when `devices > 1`,
+  falling back to `"auto"` (a single-device strategy) otherwise.
+- **GPU is slower than CPU for the encoder stage, on Windows.** Measured
+  directly: `plos`'s encoder trained at 2.69 it/s on the RTX 4050 (GPU) vs.
+  11.42 it/s on the same machine's CPU for `plos_biased` -- CPU roughly 4x
+  faster. Root cause: the encoder's `training_step` loops in Python over
+  `seq_len=20` timesteps per batch, each firing several small sequential CUDA
+  kernel calls (gibbs sampling + hidden sampling). Windows' WDDM driver model
+  has much higher per-kernel-launch overhead than Linux, so many small
+  sequential GPU ops is close to a worst case -- the launch overhead swamps
+  the actual compute for a model this tiny (9.5K params). The clustering
+  stage (`pretrain_rtdbn_dc.py`) doesn't have this problem -- it's a single
+  forward pass per batch, ran at 32-44 it/s on GPU, clearly faster there than
+  CPU would be. So the working convention for Windows+GPU machines: encoder
+  stage on CPU, clustering stage on GPU. Set per-config in each yaml's
+  `encoder.training.accelerator` / `cluster.training.accelerator`.
+
+**Real final numbers, all 1000-episode configs (k-means on frozen
+embeddings; IIC head cluster usage noted separately since it's a known
+lambda-sensitive collapse mode, not the primary metric):**
+
+| Config | Train+val silhouette | Test silhouette | Entropy | Train/val-vs-test gap | IIC clusters used |
+|---|---|---|---|---|---|
+| `plos` (non-biased policy) | 0.0247 | 0.0226 | 0.9998 | 0.0022 | 10/10 |
+| `plos_biased` | 0.0412 | 0.0400 | 0.9975 | 0.0012 | 10/10 |
+| `plos_biased_cd3` (gibbs_steps=3) | 0.0367 | 0.0372 | 0.9978 | 0.0004 | 10/10 |
+| `plos_biased_wd` (weight_decay=1e-4) | 0.0411 | 0.0403 | 0.9975 | 0.0008 | 10/10 |
+
+All four are essentially indistinguishable from each other (gibbs_steps and
+weight_decay ablations both reproduce the "no effect" finding their yaml
+comments already claimed, now confirmed under the corrected scaler too).
+Generalization gaps are all extremely tight (<0.005), so these aren't
+noisy/overfit numbers.
+
+**Flagging for whenever paper work resumes (not touched today, per "forget
+the paper, fix the pipeline" direction):** these fixed 1000-episode
+silhouettes (~0.04) are dramatically lower than both the fixed 100-episode
+results above (~0.30-0.35) and the paper's existing reported ~0.50 (which was
+computed under the old MinMax bug). Task #41's "decisive silhouette-vs-N
+experiment" already investigated a silhouette-drops-with-N pattern under the
+old scaler -- worth checking whether that experiment's explanation still
+holds now that the actual numbers have shifted by an order of magnitude, or
+whether this needs a fresh look before it goes in the PLOS paper.
 
 **Also found and fixed while auditing:** `SIT_FUSE/.gitignore`'s experiment-
 output patterns (`experiments/*/encoder/`, `experiments/*/*.ckpt`, etc.)
