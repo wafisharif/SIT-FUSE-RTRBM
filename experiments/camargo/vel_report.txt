@@ -1,0 +1,45 @@
+
+== PRIMARY: 13 new subjects ==
+  P     phase R2 (t=29): canon_wp1 0.8756  w0 0.8459  gain +0.0296 [+0.0196,+0.0402]
+  V7    phase R2 (t=29): canon_wp1 0.9211  w0 0.9268  gain -0.0057 [-0.0090,-0.0026]
+  V14   phase R2 (t=29): canon_wp1 0.9246  w0 0.9229  gain +0.0017 [-0.0034,+0.0065]
+  V14s  phase R2 (t=29): canon_wp1 0.8669  w0 0.8511  gain +0.0158 [+0.0093,+0.0222]
+  D1 g(P)-g(V14)       d=+0.0279 [+0.0184,+0.0380] p=0.000587 PASS
+  D2 g(P)-g(V7)        d=+0.0353 [+0.0245,+0.0477] p=0.0003458 PASS
+  D3 g(V7)-g(V14)      d=-0.0074 [-0.0142,-0.0012] p=0.06486 ----
+  D4 g(V14s)-g(V14)    d=+0.0141 [+0.0079,+0.0192] p=0.001347 PASS
+  w0 phase R2 by condition (mechanism check): {'P': 0.8459, 'V7': 0.9268, 'V14': 0.9229, 'V14s': 0.8511}
+  canon_wp1 phase R2 by condition:            {'P': 0.8756, 'V7': 0.9211, 'V14': 0.9246, 'V14s': 0.8669}
+  gain curve by time step, V14: [0.    0.002 0.002 0.002 0.002 0.003 0.002 0.002 0.003 0.002]
+  gain curve by time step, P:   [0.019 0.025 0.027 0.027 0.028 0.03  0.031 0.031 0.031 0.03 ]
+  w0 R2 V7 - P: d=+0.0809 [+0.0734,+0.0891]
+  w0 R2 V14 - P: d=+0.0770 [+0.0688,+0.0858]
+
+== secondary: original test subjects ==
+  P     phase R2 (t=29): canon_wp1 0.9126  w0 0.8926  gain +0.0200 [+0.0156,+0.0249]
+  V7    phase R2 (t=29): canon_wp1 0.9296  w0 0.9356  gain -0.0060 [-0.0095,-0.0032]
+  V14   phase R2 (t=29): canon_wp1 0.9338  w0 0.9346  gain -0.0008 [-0.0026,+0.0011]
+  V14s  phase R2 (t=29): canon_wp1 0.9003  w0 0.8894  gain +0.0109 [+0.0083,+0.0134]
+  D1 g(P)-g(V14)       d=+0.0208 [+0.0162,+0.0254] p=1.502e-05 PASS
+  D2 g(P)-g(V7)        d=+0.0260 [+0.0201,+0.0322] p=2.01e-05 PASS
+  D3 g(V7)-g(V14)      d=-0.0052 [-0.0093,-0.0014] p=0.04232 ----
+  D4 g(V14s)-g(V14)    d=+0.0117 [+0.0082,+0.0151] p=0.0001188 PASS
+  w0 phase R2 by condition (mechanism check): {'P': 0.8926, 'V7': 0.9356, 'V14': 0.9346, 'V14s': 0.8894}
+  canon_wp1 phase R2 by condition:            {'P': 0.9126, 'V7': 0.9296, 'V14': 0.9338, 'V14s': 0.9003}
+  gain curve by time step, V14: [-0.002 -0.001 -0.001 -0.001 -0.001 -0.001 -0.001 -0.001 -0.001 -0.001]
+  gain curve by time step, P:   [0.01  0.014 0.017 0.018 0.019 0.02  0.02  0.02  0.02  0.02 ]
+  w0 R2 V7 - P: d=+0.0430 [+0.0376,+0.0496]
+  w0 R2 V14 - P: d=+0.0420 [+0.0370,+0.0493]
+  (control) w0 R2 V14s - P: d=+0.0051 [-0.0021,+0.0134]
+
+mode accuracy (RF / lin), new subjects:
+  P     {'canon_wp1': (0.658, 0.684), 'w0': (0.659, 0.674)}
+  V7    {'canon_wp1': (0.692, 0.7), 'w0': (0.724, 0.721)}
+  V14   {'canon_wp1': (0.701, 0.708), 'w0': (0.716, 0.739)}
+  V14s  {'canon_wp1': (0.637, 0.656), 'w0': (0.656, 0.678)}
+training: final val MSE / sigma (canon_wp1, w0)
+  V7    {'canon_wp1': (134.3, 0.437), 'w0': (172.2, 0.496)}
+  V14   {'canon_wp1': (232.1, 0.495), 'w0': (281.4, 0.556)}
+  V14s  {'canon_wp1': (253.1, 0.515), 'w0': (309.5, 0.575)}
+
+VERDICTS: {'D1': True, 'D2': True, 'D3': False, 'D4': True} | 'velocity substitutes for recurrence' (D1&D3&D4 and w0 rises): False

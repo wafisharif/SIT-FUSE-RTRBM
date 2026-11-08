@@ -1,0 +1,74 @@
+{
+ "new|R2 (seeds)": {
+  "n": 10,
+  "better": 10,
+  "p": 0.001953125,
+  "p_bonf6": 0.01171875
+ },
+ "new|sMAE (seeds)": {
+  "n": 10,
+  "better": 10,
+  "p": 0.001953125,
+  "p_bonf6": 0.01171875
+ },
+ "new|sRMSE (seeds)": {
+  "n": 10,
+  "better": 10,
+  "p": 0.001953125,
+  "p_bonf6": 0.01171875
+ },
+ "new|R2 (subjects)": {
+  "n": 13,
+  "better": 13,
+  "p": 0.000244140625,
+  "p_bonf6": 0.00146484375
+ },
+ "new|sMAE (subjects)": {
+  "n": 13,
+  "better": 11,
+  "p": 0.00341796875,
+  "p_bonf6": 0.0205078125
+ },
+ "new|sRMSE (subjects)": {
+  "n": 13,
+  "better": 11,
+  "p": 0.00341796875,
+  "p_bonf6": 0.0205078125
+ },
+ "orig|R2 (seeds)": {
+  "n": 10,
+  "better": 10,
+  "p": 0.001953125,
+  "p_bonf6": 0.01171875
+ },
+ "orig|sMAE (seeds)": {
+  "n": 10,
+  "better": 10,
+  "p": 0.001953125,
+  "p_bonf6": 0.01171875
+ },
+ "orig|sRMSE (seeds)": {
+  "n": 10,
+  "better": 10,
+  "p": 0.001953125,
+  "p_bonf6": 0.01171875
+ },
+ "orig|R2 (subjects)": {
+  "n": 7,
+  "better": 7,
+  "p": 0.015625,
+  "p_bonf6": 0.09375
+ },
+ "orig|sMAE (subjects)": {
+  "n": 7,
+  "better": 7,
+  "p": 0.015625,
+  "p_bonf6": 0.09375
+ },
+ "orig|sRMSE (subjects)": {
+  "n": 7,
+  "better": 7,
+  "p": 0.015625,
+  "p_bonf6": 0.09375
+ }
+}

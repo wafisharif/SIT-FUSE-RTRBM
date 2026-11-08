@@ -1,0 +1,54 @@
+GATES: L=30 vs h21.json (original) max |dR2| = 3.0e-08; L=30 vs table15 (new, steady windows) max |dR2| = 0.0e+00, max |d sMAE| = 2.6e-07 pp; w0 feature invariance to L: max |diff| = 0.0e+00
+GATE PASSED
+
+=== A. history length / reset, NEW SUBJECTS (primary) (mean of 10 splits) ===
+L (frames since reset)               1       2       3       5       8      12      17      23      30
+readout A (trained on full history)
+  R2 canon_wp1                   0.803   0.851   0.860   0.868   0.873   0.875   0.876   0.876   0.876
+  R2 w0                          0.846   0.846   0.846   0.846   0.846   0.846   0.846   0.846   0.846
+  gain R2                       -0.043  +0.005  +0.014  +0.022  +0.027  +0.029  +0.030  +0.030  +0.030
+  sMAE gain (pp of cycle)        -0.40   -0.05   +0.07   +0.20   +0.30   +0.34   +0.35   +0.35   +0.35
+readout B (retrained per L)
+  R2 canon_wp1                   0.844   0.855   0.861   0.868   0.873   0.875   0.876   0.876   0.876
+  R2 w0                          0.846   0.846   0.846   0.846   0.846   0.846   0.846   0.846   0.846
+  gain R2                       -0.001  +0.009  +0.015  +0.022  +0.027  +0.029  +0.030  +0.030  +0.030
+  sMAE gain (pp of cycle)        -0.05   +0.04   +0.10   +0.21   +0.31   +0.35   +0.35   +0.35   +0.35
+  [A] 1: Gain(30) - Gain(1) = +0.0724 CI[+0.0660,+0.0785] p=4.6e-09 holm=4.6e-09 -> SUPPORTED;   Gain(1) = -0.0427
+  [A] 2: mean per-split Spearman(L, Gain) = +0.990 p=4.57e-20 holm=9.13e-20 -> SUPPORTED
+  [A3] 1: Gain(30) - Gain(1) = +0.0311 CI[+0.0263,+0.0362] p=8.54e-07 holm=8.54e-07 -> SUPPORTED;   Gain(1) = -0.0014
+  [A3] 2: mean per-split Spearman(L, Gain) = +0.995 p=2.39e-20 holm=4.79e-20 -> SUPPORTED
+
+=== B. transition windows, NEW SUBJECTS (primary) ===
+  steady       n(split1)= 40535: R2 recurrent 0.876 / W'=0 0.846 / gain +0.030 (positive in 10/10);  sMAE 3.93% / 4.29% (reduction +0.35 pp)
+  trans        n(split1)= 20473: R2 recurrent 0.672 / W'=0 0.620 / gain +0.053 (positive in 10/10);  sMAE 7.44% / 8.04% (reduction +0.60 pp)
+  trans_level  n(split1)=  2280: R2 recurrent 0.373 / W'=0 0.306 / gain +0.067 (positive in 8/10);  sMAE 11.49% / 12.23% (reduction +0.74 pp)
+  trans_ramp   n(split1)= 10944: R2 recurrent 0.761 / W'=0 0.714 / gain +0.047 (positive in 10/10);  sMAE 6.05% / 6.55% (reduction +0.50 pp)
+  trans_stair  n(split1)=  7249: R2 recurrent 0.629 / W'=0 0.573 / gain +0.056 (positive in 10/10);  sMAE 8.25% / 8.96% (reduction +0.71 pp)
+  B1 gain on transition windows > 0: +0.0526 CI[+0.0390,+0.0666] p=5.92e-05 holm=0.000118 -> SUPPORTED
+  B2 gain(trans) differs from gain(steady): +0.0229 CI[+0.0114,+0.0347] p=0.00556 holm=0.00556 -> SUPPORTED
+
+=== A. history length / reset, ORIGINAL TEST SUBJECTS (mean of 10 splits) ===
+L (frames since reset)               1       2       3       5       8      12      17      23      30
+readout A (trained on full history)
+  R2 canon_wp1                   0.859   0.899   0.903   0.908   0.911   0.912   0.913   0.913   0.913
+  R2 w0                          0.893   0.893   0.893   0.893   0.893   0.893   0.893   0.893   0.893
+  gain R2                       -0.033  +0.006  +0.011  +0.015  +0.019  +0.020  +0.020  +0.020  +0.020
+  sMAE gain (pp of cycle)        -0.19   +0.03   +0.09   +0.19   +0.26   +0.29   +0.29   +0.29   +0.29
+readout B (retrained per L)
+  R2 canon_wp1                   0.896   0.903   0.905   0.909   0.911   0.912   0.913   0.913   0.913
+  R2 w0                          0.893   0.893   0.893   0.893   0.893   0.893   0.893   0.893   0.893
+  gain R2                       +0.003  +0.010  +0.013  +0.016  +0.019  +0.020  +0.020  +0.020  +0.020
+  sMAE gain (pp of cycle)        +0.08   +0.12   +0.15   +0.21   +0.26   +0.29   +0.29   +0.29   +0.29
+  [A] 1: Gain(30) - Gain(1) = +0.0533 CI[+0.0465,+0.0601] p=1.19e-07 holm=1.19e-07 -> SUPPORTED;   Gain(1) = -0.0333
+  [A] 2: mean per-split Spearman(L, Gain) = +0.962 p=2.06e-12 holm=4.12e-12 -> SUPPORTED
+  [A3] 1: Gain(30) - Gain(1) = +0.0169 CI[+0.0139,+0.0200] p=2.67e-06 holm=2.67e-06 -> SUPPORTED;   Gain(1) = +0.0031
+  [A3] 2: mean per-split Spearman(L, Gain) = +0.978 p=4.38e-14 holm=8.77e-14 -> SUPPORTED
+
+=== B. transition windows, ORIGINAL TEST SUBJECTS ===
+  steady       n(split1)=  6729: R2 recurrent 0.913 / W'=0 0.893 / gain +0.020 (positive in 10/10);  sMAE 3.23% / 3.52% (reduction +0.29 pp)
+  trans        n(split1)=  3339: R2 recurrent 0.703 / W'=0 0.664 / gain +0.039 (positive in 10/10);  sMAE 6.87% / 7.30% (reduction +0.43 pp)
+  trans_level  n(split1)=   361: R2 recurrent 0.299 / W'=0 0.244 / gain +0.055 (positive in 8/10);  sMAE 11.99% / 12.68% (reduction +0.69 pp)
+  trans_ramp   n(split1)=  1787: R2 recurrent 0.800 / W'=0 0.764 / gain +0.036 (positive in 10/10);  sMAE 5.43% / 5.76% (reduction +0.32 pp)
+  trans_stair  n(split1)=  1191: R2 recurrent 0.677 / W'=0 0.638 / gain +0.039 (positive in 9/10);  sMAE 7.41% / 7.93% (reduction +0.52 pp)
+  B1 gain on transition windows > 0: +0.0388 CI[+0.0231,+0.0564] p=0.00185 holm=0.00371 -> SUPPORTED
+  B2 gain(trans) differs from gain(steady): +0.0188 CI[+0.0047,+0.0340] p=0.0429 holm=0.0429 -> SUPPORTED

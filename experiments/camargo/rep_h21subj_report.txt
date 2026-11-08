@@ -1,0 +1,3 @@
+subjects where canon_wp1 has lower phase error than w0 (split-averaged): 13 of 13
+per-subject relative SSE reduction (%): [34.3  8.7 14.2  2.1 13.1 26.6 22.4 20.2  2.1 11.6 20.3 17.9 23. ]
+delta R2 (approx, aggregated SSE): +0.0291, subject-level bootstrap 95% CI [+0.0167,+0.0460]

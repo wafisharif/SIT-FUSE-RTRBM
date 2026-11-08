@@ -1,0 +1,83 @@
+REPRODUCTION GATE
+  original cohort vs h21.json: max |dR2| = 2.98e-08, max |d mean wrapped error (deg)| = 9.54e-07  (pre-registered tolerance 1e-6)
+  new cohort vs rep_h21subj.json: max relative |dSSE| = 1.12e-07  (tolerance 1e-6)
+  GATE PASSED
+
+=== NEW SUBJECTS AB15-AB30 (13 subjects x 10 seeds = 130 cells) ===
+pooled per-seed (H21 definition), mean of 10 seeds: recurrent R2 0.8756 / wrapped error 14.16 deg (3.93% of cycle);  W'=0 R2 0.8459 / 15.43 deg (4.29%)
+  pooled gain per seed: R2 [0.0302, 0.0113, 0.0117, 0.0314, 0.0485, 0.0185, 0.0267, 0.0637, 0.0451, 0.0094]; wrapped error reduction (deg) [1.18, 0.43, 0.17, 1.9, 1.76, 0.15, 1.31, 2.88, 2.39, 0.54]
+  seeds with positive pooled gain: R2 10/10, wrapped error 10/10
+  cell-level R2 gain: mean +0.0296 [95% bootstrap +0.0128, +0.0516], positive in 104/130 cells, min -0.0489, max +0.3064
+  cell-level wrapped mean-error reduction: mean +1.2983 deg [95% bootstrap +0.4011, +2.4488], positive in 96/130 cells, min -3.0552, max +13.6658
+  cell-level wrapped median-error reduction: mean +0.9579 deg [95% bootstrap +0.1851, +1.7699], positive in 94/130 cells, min -3.3813, max +7.6175
+  mean absolute scores over cells: R2 recurrent 0.8758, W'=0 0.8462; mean wrapped error recurrent 14.16 deg, W'=0 15.45 deg
+  per subject (mean over the seeds in which it is a test subject):
+    subject  seeds  R2_rec  R2_w0   dR2    err_rec err_w0  d_err(deg)  cells_pos(R2)
+    AB15       10  0.781  0.667  +0.114   21.56   27.35   +5.79     10/10
+    AB16       10  0.844  0.829  +0.015   15.52   15.63   +0.11     4/10
+    AB17       10  0.922  0.909  +0.013   10.97   12.21   +1.23     9/10
+    AB18       10  0.881  0.879  +0.002   13.17   12.78   -0.38     6/10
+    AB19       10  0.909  0.895  +0.014   11.82   12.59   +0.77     9/10
+    AB20       10  0.904  0.868  +0.035   11.90   13.91   +2.01     10/10
+    AB21       10  0.896  0.866  +0.030   12.57   14.28   +1.71     9/10
+    AB23       10  0.883  0.853  +0.030   13.62   15.16   +1.53     8/10
+    AB24       10  0.898  0.896  +0.002   13.16   12.98   -0.18     4/10
+    AB25       10  0.914  0.902  +0.012   11.59   11.94   +0.35     9/10
+    AB27       10  0.863  0.827  +0.036   14.93   16.39   +1.46     9/10
+    AB28       10  0.864  0.835  +0.030   15.23   15.95   +0.73     8/10
+    AB30       10  0.827  0.775  +0.052   17.99   19.74   +1.75     9/10
+  subjects with positive mean R2 gain: 13/13; SD of subject means 0.0291
+  seed means of the R2 gain: [0.0305, 0.0115, 0.0116, 0.0315, 0.0476, 0.0187, 0.0258, 0.064, 0.0454, 0.0095]  (SD across seeds 0.0181)
+  R2 gain matrix (rows = seeds 1-10, columns = AB15, AB16, AB17, AB18, AB19, AB20, AB21, AB23, AB24, AB25, AB27, AB28, AB30):
+    s1  +0.102 -0.005 +0.022 +0.024 +0.009 +0.037 +0.030 +0.037 +0.019 +0.013 +0.038 +0.021 +0.049
+    s2  +0.102 -0.014 +0.003 -0.021 +0.018 +0.013 -0.023 +0.027 -0.001 +0.002 +0.014 -0.009 +0.039
+    s3  +0.046 +0.015 -0.003 +0.010 +0.009 +0.020 +0.022 +0.011 +0.002 +0.016 +0.017 +0.016 -0.029
+    s4  +0.145 -0.001 +0.022 -0.029 +0.012 +0.046 +0.047 +0.036 -0.005 +0.014 +0.037 +0.016 +0.068
+    s5  +0.039 +0.118 +0.022 +0.040 +0.019 +0.059 +0.089 +0.053 -0.007 +0.030 -0.010 +0.092 +0.074
+    s6  +0.112 -0.040 +0.017 -0.026 +0.016 +0.023 +0.033 +0.034 -0.007 +0.004 +0.031 +0.024 +0.022
+    s7  +0.009 +0.082 +0.004 +0.008 +0.013 +0.040 +0.038 -0.021 +0.013 +0.012 +0.048 +0.045 +0.045
+    s8  +0.306 +0.042 +0.019 +0.023 +0.028 +0.048 +0.037 +0.109 -0.001 +0.020 +0.126 +0.052 +0.023
+    s9  +0.156 -0.001 +0.024 +0.045 +0.019 +0.043 +0.024 +0.016 +0.045 +0.023 +0.022 +0.044 +0.130
+    s10 +0.121 -0.049 +0.002 -0.049 -0.004 +0.024 +0.003 -0.001 -0.036 -0.018 +0.037 -0.006 +0.098
+  variance split of the R2 gain (cells): total SD 0.0450; SD of subject means 0.0291; SD of seed means 0.0181; residual SD (subject x seed) 0.0307
+
+=== ORIGINAL TEST SUBJECTS (2 per seed; 20 cells) ===
+pooled per-seed (H21 definition), mean of 10 seeds: recurrent R2 0.9126 / wrapped error 11.63 deg (3.23% of cycle);  W'=0 R2 0.8926 / 12.69 deg (3.52%)
+  pooled gain per seed: R2 [0.0341, 0.0155, 0.024, 0.0205, 0.0315, 0.0157, 0.0161, 0.0198, 0.0079, 0.0151]; wrapped error reduction (deg) [1.94, 0.28, 1.74, 1.52, 1.59, 0.32, 1.41, 0.8, 0.02, 0.9]
+  seeds with positive pooled gain: R2 10/10, wrapped error 10/10
+  cell-level R2 gain: mean +0.0201 [95% bootstrap +0.0158, +0.0249], positive in 19/20 cells, min -0.0036, max +0.0453
+  cell-level wrapped mean-error reduction: mean +1.0429 deg [95% bootstrap +0.6495, +1.4207], positive in 17/20 cells, min -0.4914, max +2.6845
+  cell-level wrapped median-error reduction: mean +0.8652 deg [95% bootstrap +0.3975, +1.3516], positive in 14/20 cells, min -0.4359, max +2.4033
+  mean absolute scores over cells: R2 recurrent 0.9128, W'=0 0.8927; mean wrapped error recurrent 11.62 deg, W'=0 12.66 deg
+  per subject (mean over the seeds in which it is a test subject):
+    subject  seeds  R2_rec  R2_w0   dR2    err_rec err_w0  d_err(deg)  cells_pos(R2)
+    AB07        2  0.925  0.903  +0.022   10.60   12.71   +2.11     2/2
+    AB09        4  0.927  0.911  +0.016   10.59   11.18   +0.59     4/4
+    AB10        4  0.921  0.899  +0.022   11.43   12.61   +1.17     4/4
+    AB11        3  0.874  0.855  +0.019   14.59   15.82   +1.23     2/3
+    AB12        2  0.895  0.866  +0.029   12.45   13.54   +1.09     2/2
+    AB13        3  0.916  0.894  +0.022   11.25   12.36   +1.10     3/3
+    AB14        2  0.928  0.915  +0.013   10.34   10.54   +0.20     2/2
+  subjects with positive mean R2 gain: 7/7; SD of subject means 0.0050
+  seed means of the R2 gain: [0.0337, 0.0152, 0.0232, 0.0209, 0.032, 0.0162, 0.0162, 0.0205, 0.0085, 0.015]  (SD across seeds 0.0078)
+
+POST HOC leave-one-subject-out, new cohort: mean R2 gain ranges +0.0226 (leaving out AB15) to +0.0319 (leaving out AB24); mean wrapped-error reduction +0.92 to +1.44 deg
+  without AB15: R2 gain +0.0226, wrapped-error reduction +0.92 deg, cells positive 94/120
+
+=== PAPER-ALIGNED METRICS (Tang et al. 2024): spatial error as percent of the gait cycle (degrees / 3.6) ===
+NEW SUBJECTS (pooled per seed, mean of 10 seeds): spatial MAE recurrent 3.93% vs W'=0 4.29%;  spatial RMSE recurrent 5.58% vs W'=0 6.15%
+  Wilcoxon signed-rank R2 (seeds)        n=10: recurrent better in 10/10; two-sided p = 0.001953 (x6 Bonferroni: 0.01172)
+  Wilcoxon signed-rank sMAE (seeds)      n=10: recurrent better in 10/10; two-sided p = 0.001953 (x6 Bonferroni: 0.01172)
+  Wilcoxon signed-rank sRMSE (seeds)     n=10: recurrent better in 10/10; two-sided p = 0.001953 (x6 Bonferroni: 0.01172)
+  Wilcoxon signed-rank R2 (subjects)     n=13: recurrent better in 13/13; two-sided p = 0.0002441 (x6 Bonferroni: 0.001465)
+  Wilcoxon signed-rank sMAE (subjects)   n=13: recurrent better in 11/13; two-sided p = 0.003418 (x6 Bonferroni: 0.02051)
+  Wilcoxon signed-rank sRMSE (subjects)  n=13: recurrent better in 11/13; two-sided p = 0.003418 (x6 Bonferroni: 0.02051)
+  sRMSE reduction by subject (percent of cycle, mean over seeds): AB15 +2.35, AB16 +0.13, AB17 +0.35, AB18 -0.19, AB19 +0.18, AB20 +0.64, AB21 +0.46, AB23 +0.49, AB24 -0.02, AB25 +0.13, AB27 +0.59, AB28 +0.25, AB30 +0.71
+ORIGINAL TEST SUBJECTS (pooled per seed, mean of 10 seeds): spatial MAE recurrent 3.23% vs W'=0 3.52%;  spatial RMSE recurrent 4.51% vs W'=0 4.86%
+  Wilcoxon signed-rank R2 (seeds)        n=10: recurrent better in 10/10; two-sided p = 0.001953 (x6 Bonferroni: 0.01172)
+  Wilcoxon signed-rank sMAE (seeds)      n=10: recurrent better in 10/10; two-sided p = 0.001953 (x6 Bonferroni: 0.01172)
+  Wilcoxon signed-rank sRMSE (seeds)     n=10: recurrent better in 10/10; two-sided p = 0.001953 (x6 Bonferroni: 0.01172)
+  Wilcoxon signed-rank R2 (subjects)     n= 7: recurrent better in 7/7; two-sided p = 0.01562 (x6 Bonferroni: 0.09375)
+  Wilcoxon signed-rank sMAE (subjects)   n= 7: recurrent better in 7/7; two-sided p = 0.01562 (x6 Bonferroni: 0.09375)
+  Wilcoxon signed-rank sRMSE (subjects)  n= 7: recurrent better in 7/7; two-sided p = 0.01562 (x6 Bonferroni: 0.09375)
+  sRMSE reduction by subject (percent of cycle, mean over seeds): AB07 +0.57, AB09 +0.15, AB10 +0.54, AB11 +0.34, AB12 +0.32, AB13 +0.41, AB14 +0.08

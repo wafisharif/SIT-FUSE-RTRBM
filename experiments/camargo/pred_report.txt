@@ -1,0 +1,53 @@
+splits: 10 | lambda = 30.0
+
+== PRIMARY: 13 new subjects ==
+  phase R2 (t=29) wp1_pred   0.8689
+  phase R2 (t=29) w0_pred    0.8526
+  phase R2 (t=29) canon_wp1  0.8756
+  phase R2 (t=29) w0         0.8459
+  phase R2 pca_win    0.9265
+  H25 wp1_pred - canon_wp1: d=-0.0066 [-0.0157,+0.0025] p=0.2108 
+  H26 wp1_pred - pca_win  : d=-0.0576 [-0.0657,-0.0497] p=4.119e-07 
+  H27 (wp1_pred-w0_pred) - (canon_wp1-w0): d=-0.0133 [-0.0336,+0.0035] p=0.2284 [recurrence effect: new +0.0164, old +0.0296]
+  mode acc rf: wp1_pred 0.6357 canon_wp1 0.6577 w0_pred 0.6709
+    H28 rf wp1_pred - canon_wp1: d=-0.0220 [-0.0337,-0.0095] p=0.008326 <-- pre-registered probe
+  mode acc lin: wp1_pred 0.6721 canon_wp1 0.6838 w0_pred 0.6884
+    H28 lin wp1_pred - canon_wp1: d=-0.0117 [-0.0261,+0.0027] p=0.1738 (reported)
+  one-step prediction error pe: {'wp1_pred': 4.42, 'w0_pred': 16.43, 'canon_wp1': 8.15, 'canon': 16.05}
+  recon error re:               {'wp1_pred': 2.61, 'w0_pred': 3.35, 'canon_wp1': 2.65, 'canon': 3.21}
+  H24-style curve t=2..29 (phase R2):
+    wp1_pred   [0.86  0.865 0.869 0.871 0.872 0.871 0.87  0.87  0.869 0.869]
+    w0_pred    [0.853 0.855 0.856 0.858 0.857 0.856 0.856 0.855 0.854 0.853]
+    canon_wp1  [0.863 0.872 0.877 0.878 0.877 0.878 0.877 0.877 0.876 0.876]
+    w0         [0.844 0.847 0.85  0.851 0.849 0.847 0.846 0.846 0.845 0.846]
+    gain wp1_pred-w0_pred: [0.007 0.011 0.013 0.013 0.014 0.015 0.015 0.015 0.016 0.016]
+    gain canon_wp1-w0: [0.019 0.025 0.027 0.027 0.028 0.03  0.031 0.031 0.031 0.03 ]
+
+== secondary: original test subjects ==
+  phase R2 (t=29) wp1_pred   0.9023
+  phase R2 (t=29) w0_pred    0.8938
+  phase R2 (t=29) canon_wp1  0.9126
+  phase R2 (t=29) w0         0.8926
+  phase R2 pca_win    0.9308
+  H25 wp1_pred - canon_wp1: d=-0.0104 [-0.0161,-0.0040] p=0.01053 
+  H26 wp1_pred - pca_win  : d=-0.0286 [-0.0390,-0.0183] p=0.0006071 
+  H27 (wp1_pred-w0_pred) - (canon_wp1-w0): d=-0.0115 [-0.0247,+0.0010] p=0.1301 [recurrence effect: new +0.0085, old +0.0200]
+  mode acc rf: wp1_pred 0.6764 canon_wp1 0.6948 w0_pred 0.7058
+    H28 rf wp1_pred - canon_wp1: d=-0.0183 [-0.0324,-0.0053] p=0.03664 <-- pre-registered probe
+  mode acc lin: wp1_pred 0.7439 canon_wp1 0.7636 w0_pred 0.7669
+    H28 lin wp1_pred - canon_wp1: d=-0.0197 [-0.0403,+0.0001] p=0.1074 (reported)
+  one-step prediction error pe: {'wp1_pred': 3.6, 'w0_pred': 14.46, 'canon_wp1': 6.76, 'canon': 14.26}
+  recon error re:               {'wp1_pred': 2.16, 'w0_pred': 2.53, 'canon_wp1': 2.12, 'canon': 2.48}
+  H24-style curve t=2..29 (phase R2):
+    wp1_pred   [0.899 0.902 0.904 0.903 0.902 0.901 0.902 0.903 0.902 0.902]
+    w0_pred    [0.894 0.894 0.895 0.896 0.895 0.895 0.895 0.894 0.894 0.894]
+    canon_wp1  [0.905 0.909 0.911 0.911 0.91  0.91  0.911 0.913 0.913 0.913]
+    w0         [0.895 0.895 0.894 0.893 0.891 0.89  0.891 0.893 0.893 0.893]
+    gain wp1_pred-w0_pred: [0.005 0.008 0.009 0.007 0.007 0.007 0.007 0.009 0.009 0.008]
+    gain canon_wp1-w0: [0.01  0.014 0.017 0.018 0.019 0.02  0.02  0.02  0.02  0.02 ]
+
+=== VERDICTS (new subjects; H28 = non-inferiority) ===
+  H28: not supported
+  H25: not supported
+  H26: not supported
+  H27: not supported

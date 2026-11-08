@@ -1,0 +1,121 @@
+=== replication on AB15-AB30 (13 subjects), frozen models, 10 splits ===
+H1 fixed RBM encoder (best mean RF acc on original splits): {'P': 'canon', 'S': 'canon'}
+
+H1 mode accuracy, input P  (mean over 10 splits; rep | orig)
+  canon      rf 0.664 | 0.698    lin 0.692 | 0.758
+  canon_wp1  rf 0.658 | 0.695    lin 0.684 | 0.764
+  w0         rf 0.659 | 0.689    lin 0.674 | 0.758
+  statfeat   rf 0.717 | 0.742    lin 0.635 | 0.701
+  pca_frame  rf 0.585 | 0.639    lin 0.587 | 0.686
+  pca_win    rf 0.585 | 0.594    lin 0.599 | 0.687
+  mlp_ae     rf 0.618 | 0.657    lin 0.625 | 0.745
+  gru_ae     rf 0.619 | 0.669    lin 0.657 | 0.771
+  canon vs learned baselines, rf probe (split-paired):
+    pca_frame              d=+0.079 [+0.068,+0.092] p=7.708e-07 Holm=3.083e-06  pass  orig d=+0.059
+    pca_win                d=+0.079 [+0.062,+0.099] p=2.339e-05 Holm=7.017e-05  pass  orig d=+0.104
+    mlp_ae                 d=+0.045 [+0.031,+0.059] p=0.0002616 Holm=0.0005232  pass  orig d=+0.041
+    gru_ae                 d=+0.045 [+0.025,+0.065] p=0.002945 Holm=0.002945  pass  orig d=+0.029
+   subject-level bootstrap 95% CI of the split-averaged difference: ['[+0.049,+0.110]', '[+0.054,+0.100]', '[+0.021,+0.071]', '[+0.019,+0.070]']
+
+H1 mode accuracy, input S  (mean over 10 splits; rep | orig)
+  canon      rf 0.680 | 0.704    lin 0.701 | 0.763
+  canon_wp1  rf 0.676 | 0.690    lin 0.695 | 0.744
+  w0         rf 0.673 | 0.676    lin 0.701 | 0.740
+  statfeat   rf 0.722 | 0.710    lin 0.692 | 0.748
+  pca_frame  rf 0.571 | 0.611    lin 0.609 | 0.674
+  pca_win    rf 0.546 | 0.552    lin 0.584 | 0.661
+  mlp_ae     rf 0.585 | 0.607    lin 0.619 | 0.679
+  gru_ae     rf 0.588 | 0.608    lin 0.617 | 0.680
+  canon vs learned baselines, rf probe (split-paired):
+    pca_frame              d=+0.110 [+0.096,+0.123] p=1.175e-07 Holm=3.525e-07  pass  orig d=+0.094
+    pca_win                d=+0.134 [+0.121,+0.146] p=7.426e-09 Holm=2.97e-08  pass  orig d=+0.152
+    mlp_ae                 d=+0.096 [+0.079,+0.110] p=1.354e-06 Holm=1.354e-06  pass  orig d=+0.097
+    gru_ae                 d=+0.093 [+0.079,+0.106] p=4.61e-07 Holm=9.219e-07  pass  orig d=+0.096
+   subject-level bootstrap 95% CI of the split-averaged difference: ['[+0.079,+0.139]', '[+0.120,+0.148]', '[+0.072,+0.121]', '[+0.066,+0.118]']
+  canon vs learned baselines, lin probe (split-paired):
+    pca_frame              d=+0.092 [+0.081,+0.102] p=7.859e-08 Holm=3.144e-07  pass  orig d=+0.089
+    pca_win                d=+0.117 [+0.099,+0.135] p=8.894e-07 Holm=9.93e-07  pass  orig d=+0.102
+    mlp_ae                 d=+0.083 [+0.070,+0.094] p=4.965e-07 Holm=9.93e-07  pass  orig d=+0.084
+    gru_ae                 d=+0.084 [+0.073,+0.095] p=1.62e-07 Holm=4.859e-07  pass  orig d=+0.083
+   subject-level bootstrap 95% CI of the split-averaged difference: ['[+0.055,+0.133]', '[+0.078,+0.154]', '[+0.046,+0.121]', '[+0.049,+0.122]']
+
+H2 graded condition, input S (fixed best RBM / best learned baseline from original splits)
+   speed_r2: rep w0 0.765, pca_win 0.235 | orig 0.846, 0.536
+   incline_rho_within: rep canon 0.828, gru_ae 0.729 | orig 0.883, 0.845
+   height_rho_within: rep w0 0.681, gru_ae 0.569 | orig 0.753, 0.623
+    speed_r2: w0 vs pca_win d=+0.529 [+0.412,+0.638] p=1.227e-05 Holm=2.454e-05  pass  orig d=+0.309
+    incline_rho_within: canon vs gru_ae d=+0.099 [+0.088,+0.108] p=1.79e-08 Holm=5.37e-08  pass  orig d=+0.038
+    height_rho_within: w0 vs gru_ae d=+0.111 [+0.069,+0.157] p=0.001172 Holm=0.001172  pass  orig d=+0.131
+  (for reference) H2 on input P, same rule:
+    speed_r2: canon vs mlp_ae d=+0.211 [+0.118,+0.318] p=0.003615 Holm=0.01084  pass
+    incline_rho_within: canon vs gru_ae d=+0.041 [+0.016,+0.067] p=0.01667 Holm=0.03333  pass
+    height_rho_within: canon vs gru_ae d=+0.082 [+0.030,+0.135] p=0.01797 Holm=0.03333  pass
+
+H3 free-energy novelty (AUROC level vs ramp+stair), input P
+  fe           0.845
+  pe           0.748
+  re           0.800
+  ar5          0.541
+  mahal_frame  0.778
+  mahal_diff   0.621
+  pca_win      0.720
+  mlp_ae       0.856
+  gru_ae       0.860
+    fe vs ar5                    d=+0.304 [+0.291,+0.317] p=7.683e-12 Holm=2.305e-11  pass
+    fe vs mahal_diff             d=+0.224 [+0.208,+0.241] p=1.379e-09 Holm=2.758e-09  pass
+    fe vs pca_win                d=+0.125 [+0.103,+0.146] p=2.733e-06 Holm=2.733e-06  pass
+   subject-level bootstrap 95% CI: ['[+0.176,+0.409]', '[+0.142,+0.300]', '[+0.078,+0.173]']
+   (exploratory) fe vs mlp_ae: d=-0.011 [-0.022,-0.000]
+   (exploratory) fe vs gru_ae: d=-0.015 [-0.025,-0.007]
+
+H3 free-energy novelty (AUROC level vs ramp+stair), input S
+  fe           0.774
+  pe           0.634
+  re           0.686
+  ar5          0.548
+  mahal_frame  0.731
+  mahal_diff   0.570
+  pca_win      0.687
+  mlp_ae       0.744
+  gru_ae       0.732
+    fe vs ar5                    d=+0.226 [+0.206,+0.245] p=5.469e-09 Holm=1.094e-08  pass
+    fe vs mahal_diff             d=+0.203 [+0.186,+0.219] p=2.455e-09 Holm=7.365e-09  pass
+    fe vs pca_win                d=+0.087 [+0.071,+0.101] p=1.837e-06 Holm=1.837e-06  pass
+   subject-level bootstrap 95% CI: ['[+0.178,+0.280]', '[+0.159,+0.255]', '[+0.063,+0.113]']
+   (exploratory) fe vs mlp_ae: d=+0.030 [+0.016,+0.044]
+   (exploratory) fe vs gru_ae: d=+0.042 [+0.029,+0.054]
+
+H9 label efficiency (5% labels, RF), input P
+  canon      0.620
+  pca_frame  0.561
+  pca_win    0.485
+  mlp_ae     0.579
+  gru_ae     0.581
+    canon vs pca_frame              d=+0.059 [+0.047,+0.072] p=1.087e-05 Holm=3.261e-05  pass  orig d=+0.081
+    canon vs pca_win                d=+0.135 [+0.123,+0.148] p=8.611e-09 Holm=3.445e-08  pass  orig d=+0.169
+    canon vs mlp_ae                 d=+0.041 [+0.030,+0.052] p=7.717e-05 Holm=0.0001543  pass  orig d=+0.059
+    canon vs gru_ae                 d=+0.039 [+0.024,+0.055] p=0.001071 Holm=0.001071  pass  orig d=+0.049
+
+H21 / H24 gait phase (input P)
+  t:         [2, 5, 8, 11, 14, 17, 20, 23, 26, 29]
+  canon_wp1  [0.863 0.872 0.877 0.878 0.877 0.878 0.877 0.877 0.876 0.876]
+  w0         [0.844 0.847 0.85  0.851 0.849 0.847 0.846 0.846 0.845 0.846]
+  canon      [0.858 0.859 0.86  0.862 0.861 0.859 0.859 0.857 0.857 0.858]
+  H21 canon_wp1-w0 (t=29): d=+0.030 [+0.020,+0.040] p=0.0005876  (orig +0.020)
+  gain by t: [0.019 0.025 0.027 0.027 0.028 0.03  0.031 0.031 0.031 0.03 ]
+  H24 mean Spearman rho +0.554 [+0.389,+0.712] p=0.0001239 (orig +0.636)
+
+=== VERDICTS (original rule on the new subjects; *_subjrobust = subject-level bootstrap CI also excludes 0) ===
+  H1_P_rf_subjrobust     REPLICATED
+  H1_P                   REPLICATED
+  H1_S_rf_subjrobust     REPLICATED
+  H1_S_lin_subjrobust    REPLICATED
+  H1_S                   REPLICATED
+  H2_S                   REPLICATED
+  H3_P                   REPLICATED
+  H3_P_subjrobust        REPLICATED
+  H3_S                   REPLICATED
+  H3_S_subjrobust        REPLICATED
+  H9_P                   REPLICATED
+  H21                    REPLICATED
+  H24                    REPLICATED

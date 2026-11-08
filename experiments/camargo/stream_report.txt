@@ -1,0 +1,41 @@
+S1 max |streaming - forward| per split: ['0.0e+00', '0.0e+00', '0.0e+00', '0.0e+00', '0.0e+00', '0.0e+00', '0.0e+00', '0.0e+00', '0.0e+00', '0.0e+00'] -> pass: True
+
+=== NEW SUBJECTS (primary): R^2 and median circular error (% of cycle), mean over 10 splits ===
+rt_stream  all: R2 0.878 err 2.82 | b60: R2 0.856 err 3.19 | b300: R2 0.851 err 3.15 | b600: R2 0.885 err 2.73
+w0_stream  all: R2 0.847 err 3.09 | b60: R2 0.836 err 3.33 | b300: R2 0.817 err 3.39 | b600: R2 0.852 err 3.02
+rt_reset   all: R2 0.878 err 2.82 | b60: R2 0.856 err 3.19 | b300: R2 0.851 err 3.15 | b600: R2 0.885 err 2.73
+frame      all: R2 0.852 err 2.66 | b60: R2 0.850 err 2.86 | b300: R2 0.820 err 2.94 | b600: R2 0.856 err 2.59
+framediff  all: R2 0.909 err 1.95 | b60: R2 0.897 err 2.07 | b300: R2 0.880 err 2.37 | b600: R2 0.914 err 1.89
+frames per bin (split 1): {'all': 243252, 'b60': 35631, 'b300': 20403, 'b600': 187218}
+
+Holm family (new):
+  S2a b300 >= b60 - .02                d=-0.0050 CI[-0.0134,+0.0032] p=0.004412 holm=0.004412 -> SUPPORTED
+  S2a b600 >= b60 - .02                d=+0.0284 CI[+0.0210,+0.0354] p=3.277e-07 holm=9.831e-07 -> SUPPORTED
+  S2b cold(30-59) >= carried - .02     d=-0.0000 CI[-0.0000,+0.0000] p=7.835e-40 holm=4.701e-39 -> SUPPORTED
+  S3 rt_stream > w0_stream             d=+0.0309 CI[+0.0202,+0.0422] p=0.000603 holm=0.001206 -> SUPPORTED
+  S4 rt_stream > framediff             d=-0.0307 CI[-0.0340,-0.0274] p=3.187e-08 holm=1.593e-07 -> not supported
+  S4 rt_stream > frame                 d=+0.0259 CI[+0.0228,+0.0288] p=5.849e-08 holm=2.34e-07 -> SUPPORTED
+  S5 rt_stream >= rt_reset - .02       d=-0.0000 CI[-0.0000,+0.0000] p=1.965e-42 holm=1.376e-41 -> SUPPORTED
+cold-start detail (mean over splits): c2: cold 0.852 carried 0.853; c30: cold 0.870 carried 0.870; c60: cold 0.876 carried 0.876
+
+=== ORIGINAL TEST SUBJECTS (secondary): R^2 and median circular error (% of cycle), mean over 10 splits ===
+rt_stream  all: R2 0.912 err 2.46 | b60: R2 0.895 err 2.78 | b300: R2 0.869 err 2.96 | b600: R2 0.920 err 2.36
+w0_stream  all: R2 0.893 err 2.73 | b60: R2 0.878 err 2.94 | b300: R2 0.843 err 3.27 | b600: R2 0.901 err 2.65
+rt_reset   all: R2 0.912 err 2.46 | b60: R2 0.895 err 2.78 | b300: R2 0.869 err 2.96 | b600: R2 0.920 err 2.36
+frame      all: R2 0.878 err 2.44 | b60: R2 0.870 err 2.74 | b300: R2 0.810 err 3.06 | b600: R2 0.887 err 2.34
+framediff  all: R2 0.914 err 2.00 | b60: R2 0.899 err 2.18 | b300: R2 0.861 err 2.52 | b600: R2 0.922 err 1.93
+frames per bin (split 1): {'all': 40382, 'b60': 5462, 'b300': 4002, 'b600': 30918}
+
+Holm family (orig):
+  S2a b300 >= b60 - .02                d=-0.0259 CI[-0.0423,-0.0104] p=0.7425 holm=1 -> not supported
+  S2a b600 >= b60 - .02                d=+0.0252 CI[+0.0157,+0.0352] p=5.707e-06 holm=2.283e-05 -> SUPPORTED
+  S2b cold(30-59) >= carried - .02     d=-0.0000 CI[-0.0000,+0.0000] p=1.094e-36 holm=6.562e-36 -> SUPPORTED
+  S3 rt_stream > w0_stream             d=+0.0195 CI[+0.0148,+0.0249] p=5.837e-05 holm=0.0001751 -> SUPPORTED
+  S4 rt_stream > framediff             d=-0.0011 CI[-0.0089,+0.0061] p=0.7983 holm=1 -> not supported
+  S4 rt_stream > frame                 d=+0.0346 CI[+0.0293,+0.0390] p=3.871e-07 holm=1.936e-06 -> SUPPORTED
+  S5 rt_stream >= rt_reset - .02       d=-0.0000 CI[-0.0000,+0.0000] p=7.976e-39 holm=5.583e-38 -> SUPPORTED
+cold-start detail (mean over splits): c2: cold 0.881 carried 0.881; c30: cold 0.875 carried 0.875; c60: cold 0.897 carried 0.897
+
+Sensitivity (new subjects), stream-trained readout R^2: {'all': np.float64(0.878), 'b60': np.float64(0.856), 'b300': np.float64(0.852), 'b600': np.float64(0.885)}
+
+S6 latency: {'frames': 1267, 'step_mean_ms': 0.08575522246240949, 'step_p99_ms': 0.23798008041921956, 'step_max_ms': 0.6366900051943958, 'reset_window_mean_ms': 1.1529839199405008, 'reset_window_p99_ms': 1.6435229111812075, 'threads': 1, 'budget_ms_60hz': 16.666666666666668, 'bar_ms': 1.0} -> mean < 1 ms: True

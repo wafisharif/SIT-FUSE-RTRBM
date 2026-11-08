@@ -1,0 +1,57 @@
+splits 10
+
+== PRIMARY: 13 new subjects ==  windows (split 1): train 7779 test 40535
+  horizon (frames): [0, 5, 10, 20, 40]
+  oracle (true current phase -> future): [1.    0.994 0.973 0.897 0.637]
+  R2 canon_wp1  [0.876 0.88  0.871 0.819 0.606]
+  R2 w0         [0.846 0.853 0.847 0.8   0.593]
+  R2 canon      [0.858 0.864 0.857 0.807 0.596]
+  R2 pca_win    [0.926 0.917 0.901 0.854 0.696]
+  R2 mlp_ae     [0.847 0.817 0.771 0.648 0.331]
+  R2 gru_ae     [0.844 0.81  0.759 0.618 0.256]
+  gain canon_wp1 - w0 by horizon: [0.0296 0.0267 0.0237 0.0195 0.0135]
+  per-horizon gain CI: ['[+0.020,+0.040]', '[+0.017,+0.037]', '[+0.014,+0.034]', '[+0.009,+0.030]', '[-0.001,+0.029]']
+  F1 gain(20)-gain(0)          d=-0.0102 [-0.0171,-0.0037] p=0.02136  ----
+  F2 gain(20)>0                d=+0.0195 [+0.0094,+0.0305] p=0.008364  PASS
+  F3 canon_wp1-pca_win @20     d=-0.0342 [-0.0406,-0.0273] p=5.302e-06  ----
+  F4 canon_wp1-gru_ae @20      d=+0.2011 [+0.1431,+0.2756] p=0.0003204  PASS
+  Spearman(gain, horizon) mean over splits -0.450
+  canon_wp1 - pca_win by horizon: [-0.051 -0.037 -0.03  -0.034 -0.09 ]
+  canon_wp1 - gru_ae by horizon: [0.031 0.07  0.112 0.201 0.35 ]
+  canon_wp1 - mlp_ae by horizon: [0.029 0.063 0.1   0.171 0.275]
+
+== secondary: original test subjects ==  windows (split 1): train 7779 test 6729
+  horizon (frames): [0, 5, 10, 20, 40]
+  oracle (true current phase -> future): [1.    0.993 0.97  0.887 0.612]
+  R2 canon_wp1  [0.913 0.915 0.904 0.847 0.616]
+  R2 w0         [0.893 0.898 0.89  0.837 0.614]
+  R2 canon      [0.894 0.899 0.89  0.835 0.608]
+  R2 pca_win    [0.931 0.923 0.911 0.872 0.725]
+  R2 mlp_ae     [0.874 0.843 0.8   0.687 0.398]
+  R2 gru_ae     [0.875 0.846 0.804 0.688 0.379]
+  gain canon_wp1 - w0 by horizon: [0.02   0.0169 0.0142 0.0096 0.0028]
+  per-horizon gain CI: ['[+0.016,+0.025]', '[+0.013,+0.021]', '[+0.011,+0.018]', '[+0.004,+0.015]', '[-0.015,+0.023]']
+  F1 gain(20)-gain(0)          d=-0.0104 [-0.0161,-0.0038] p=0.01296  ----
+  F2 gain(20)>0                d=+0.0096 [+0.0040,+0.0154] p=0.01177  PASS
+  F3 canon_wp1-pca_win @20     d=-0.0253 [-0.0401,-0.0102] p=0.01328  ----
+  F4 canon_wp1-gru_ae @20      d=+0.1587 [+0.1154,+0.2085] p=0.000125  PASS
+  Spearman(gain, horizon) mean over splits -0.690
+  canon_wp1 - pca_win by horizon: [-0.018 -0.008 -0.006 -0.025 -0.109]
+  canon_wp1 - gru_ae by horizon: [0.037 0.069 0.101 0.159 0.238]
+  canon_wp1 - mlp_ae by horizon: [0.039 0.072 0.104 0.16  0.219]
+
+VERDICTS (new subjects): {'F1': False, 'F2': True, 'F3': False, 'F4': True}
+
+EXPLORATORY (not pre-registered): gain as a fraction of the headroom between w0 and the true-current-phase oracle
+new gain/headroom by horizon [0,5,10,20,40]: [0.184 0.181 0.178 0.18  0.014]
+   h=0: 0.184 [0.127,0.242]
+   h=5: 0.181 [0.126,0.241]
+   h=10: 0.178 [0.117,0.245]
+   h=20: 0.180 [0.088,0.273]
+   h=40: 0.014 [-0.646,0.484]
+orig gain/headroom by horizon [0,5,10,20,40]: [ 0.187  0.183  0.185  0.223 -0.335]
+   h=0: 0.187 [0.149,0.223]
+   h=5: 0.183 [0.139,0.223]
+   h=10: 0.185 [0.134,0.236]
+   h=20: 0.223 [0.084,0.369]
+   h=40: -0.335 [-1.964,0.631]

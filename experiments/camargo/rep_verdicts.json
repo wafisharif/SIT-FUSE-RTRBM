@@ -1,0 +1,15 @@
+{
+ "H1_P_rf_subjrobust": true,
+ "H1_P": true,
+ "H1_S_rf_subjrobust": true,
+ "H1_S_lin_subjrobust": true,
+ "H1_S": true,
+ "H2_S": true,
+ "H3_P": true,
+ "H3_P_subjrobust": true,
+ "H3_S": true,
+ "H3_S_subjrobust": true,
+ "H9_P": true,
+ "H21": true,
+ "H24": true
+}

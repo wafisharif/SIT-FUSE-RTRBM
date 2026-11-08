@@ -1,0 +1,31 @@
+Mean mode balanced accuracy on AB15-AB30 (10 splits):  raw | per-subject-standardised   (orig raw | sn)
+  canon      RF 0.664 | 0.723   lin 0.692 | 0.804     (orig RF 0.698 | 0.726)
+  statfeat   RF 0.717 | 0.810   lin 0.635 | 0.797     (orig RF 0.742 | 0.781)
+  pca_frame  RF 0.585 | 0.710   lin 0.587 | 0.737     (orig RF 0.639 | 0.706)
+  pca_win    RF 0.585 | 0.674   lin 0.599 | 0.736     (orig RF 0.594 | 0.654)
+  mlp_ae     RF 0.618 | 0.733   lin 0.625 | 0.665     (orig RF 0.657 | 0.727)
+  gru_ae     RF 0.619 | 0.730   lin 0.657 | 0.713     (orig RF 0.669 | 0.720)
+
+H12': canon-sn vs learned baselines-sn, RF, Holm over 4 (alpha .025)
+  canon-sn vs pca_frame  d=+0.013 [-0.002,+0.028] p=0.1488 Holm=0.4463  ----   (orig d=+0.021)
+  canon-sn vs pca_win    d=+0.049 [+0.037,+0.059] p=1.944e-05 Holm=7.777e-05  pass   (orig d=+0.072)
+  canon-sn vs mlp_ae     d=-0.010 [-0.025,+0.004] p=0.2515 Holm=0.5029  ----   (orig d=-0.001)
+  canon-sn vs gru_ae     d=-0.007 [-0.023,+0.007] p=0.4014 Holm=0.5029  ----   (orig d=+0.006)
+  canon gain from standardisation (RF): +0.059 [+0.047,+0.071] p=4.931e-06   (orig +0.028)
+  H12': NOT SUPPORTED
+  (descriptive) canon-sn vs statfeat-sn: d=-0.087
+
+H11': concat(canon+statfeat) vs statfeat and vs canon, linear probe, Holm over 2 (alpha .025)
+  concat vs statfeat  d=+0.078 [+0.064,+0.091] p=2.296e-06 Holm=4.593e-06  pass
+  concat vs canon     d=+0.020 [+0.004,+0.036] p=0.05168 Holm=0.05168  ----
+  H11': NOT SUPPORTED
+  concat linear 0.712  rf 0.703 | statfeat linear 0.635 rf 0.717 | canon linear 0.692 rf 0.664   (reported)
+  (reported) concat vs statfeat RF: d=-0.014 [-0.022,-0.007]
+  (reported) concat vs canon RF: d=+0.040 [+0.031,+0.049]
+
+(exploratory, not pre-registered) linear probe with per-subject standardisation: canon-sn vs others
+  canon-sn vs statfeat   d=+0.007 [-0.012,+0.025]
+  canon-sn vs pca_frame  d=+0.066 [+0.052,+0.080]
+  canon-sn vs pca_win    d=+0.067 [+0.050,+0.083]
+  canon-sn vs mlp_ae     d=+0.138 [+0.116,+0.164]
+  canon-sn vs gru_ae     d=+0.091 [+0.076,+0.106]

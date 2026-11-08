@@ -1,0 +1,36 @@
+library NoveltyMonitor.score vs reference rbm_scores['fe'], max |diff| over splits: 1.9073486328125e-06
+StreamingNoveltyScorer loop vs batched moving average (split 1) max |diff|: 1.9073486328125e-06
+
+=== NEW SUBJECTS (primary): window level, threshold = 95th percentile of validation-subject familiar windows (mean over 10 splits) ===
+fe           FPR 0.247 [0.061,0.487]  TPR 0.797 (ramp 0.741, stair 0.980)  AUROC 0.889
+mahal_frame  FPR 0.261 [0.042,0.560]  TPR 0.729 (ramp 0.669, stair 0.927)  AUROC 0.865
+ar5          FPR 0.341 [0.064,0.407]  TPR 0.394 (ramp 0.395, stair 0.393)  AUROC 0.562
+pca_win      FPR 0.091 [0.048,0.177]  TPR 0.241 (ramp 0.192, stair 0.402)  AUROC 0.689
+gru_ae       FPR 0.257 [0.065,0.545]  TPR 0.822 (ramp 0.770, stair 0.992)  AUROC 0.904
+fe FPR by calibration quantile (nominal 0.10 / 0.05 / 0.01): {'0.9': np.float64(0.33), '0.95': np.float64(0.247), '0.99': np.float64(0.136)}
+fe FPR per subject over all splits: median 0.103, 10th-90th pct [0.001,0.757], min 0.000, max 1.000, share of subject-splits in [0.03,0.10]: 0.17
+N1 (new): mean FPR 0.247 in [0.03,0.10]? NOT SUPPORTED
+
+=== ORIGINAL TEST SUBJECTS: window level, threshold = 95th percentile of validation-subject familiar windows (mean over 10 splits) ===
+fe           FPR 0.103 [0.001,0.308]  TPR 0.734 (ramp 0.669, stair 0.967)  AUROC 0.938
+mahal_frame  FPR 0.166 [0.000,0.668]  TPR 0.676 (ramp 0.616, stair 0.899)  AUROC 0.929
+ar5          FPR 0.235 [0.001,0.503]  TPR 0.287 (ramp 0.250, stair 0.419)  AUROC 0.604
+pca_win      FPR 0.092 [0.026,0.173]  TPR 0.230 (ramp 0.172, stair 0.438)  AUROC 0.725
+gru_ae       FPR 0.167 [0.001,0.719]  TPR 0.752 (ramp 0.692, stair 0.972)  AUROC 0.943
+fe FPR by calibration quantile (nominal 0.10 / 0.05 / 0.01): {'0.9': np.float64(0.159), '0.95': np.float64(0.103), '0.99': np.float64(0.05)}
+fe FPR per subject over all splits: median 0.011, 10th-90th pct [0.000,0.349], min 0.000, max 0.555, share of subject-splits in [0.03,0.10]: 0.10
+N1 (orig): mean FPR 0.103 in [0.03,0.10]? NOT SUPPORTED
+
+--- N2 (new subjects): TPR fe > baseline, Holm over 3 ---
+  fe vs mahal_frame  d=+0.068 CI[+0.012,+0.131] holm=0.0705 -> not supported
+  fe vs ar5          d=+0.403 CI[+0.292,+0.541] holm=0.000403 -> SUPPORTED
+  fe vs pca_win      d=+0.556 CI[+0.465,+0.643] holm=3.63e-06 -> SUPPORTED
+  (note: baselines have different FPRs at the same nominal threshold; see table above)
+
+--- streaming (moving-average of 30 frames, state carried), threshold from validation-subject familiar streams ---
+new: alarm familiar 0.247 [0.061,0.488], alarm novel 0.797; AUROC stream 0.889 vs window 0.889; corr 1.0000
+   trial-level: novel trials with >=1 alarm 0.963, familiar trials with >=1 alarm 0.714; false alarms per minute on familiar trials (block-level) 29.7
+N3 AUROC stream - window: d=-0.0001 CI[-0.0001,-0.0000] p=2.28e-25 -> SUPPORTED
+N4 alarm novel - familiar: d=+0.550 CI[+0.518,+0.582] p=1.27e-10; familiar alarm fraction 0.247 in [0.03,0.10]? False -> NOT SUPPORTED (calibration part fails)
+orig: alarm familiar 0.103 [0.001,0.308], alarm novel 0.733; AUROC stream 0.938 vs window 0.938; corr 1.0000
+   trial-level: novel trials with >=1 alarm 0.917, familiar trials with >=1 alarm 0.514; false alarms per minute on familiar trials (block-level) 12.3

@@ -1,0 +1,9 @@
+{
+ "lr": 0.3,
+ "val_mse": {
+  "0.1": 165.4871826171875,
+  "0.3": 139.0375518798828,
+  "1.0": 226.7578582763672
+ },
+ "note": "canon, pilot split seed 11, lowest validation reconstruction MSE"
+}

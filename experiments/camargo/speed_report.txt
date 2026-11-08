@@ -1,0 +1,26 @@
+n training windows per split: [6282, 6486, 6364, 6158, 6217, 6352, 6335, 6335, 6217, 6414]
+held-out fast n (orig, new): 1068 6956
+
+=== new subjects (mean of 10 splits) ===
+  new_fast   canon_wp1  R2 0.928  sMAE 2.95% cycle
+  new_fast   w0         R2 0.909  sMAE 3.20% cycle
+  new_fast   pca_win    R2 0.956  sMAE 1.89% cycle
+  new_fast   gain R2 +0.0197 (positive in 9/10)  sMAE gain +0.245 pp
+  new_slow   canon_wp1  R2 0.895  sMAE 3.57% cycle
+  new_slow   w0         R2 0.877  sMAE 3.81% cycle
+  new_slow   pca_win    R2 0.936  sMAE 2.18% cycle
+  new_slow   gain R2 +0.0186 (positive in 9/10)  sMAE gain +0.238 pp
+  C1 gain(fast)>0: +0.0197 CI[+0.0124,+0.0266] p=0.000661 holm=0.00132 -> SUPPORTED
+  C2 gain(fast)-gain(slow) = +0.0011 CI[-0.0041,+0.0060] (non-inferior if lower > -0.02) -> SUPPORTED
+
+=== orig subjects (mean of 10 splits) ===
+  orig_fast  canon_wp1  R2 0.938  sMAE 2.62% cycle
+  orig_fast  w0         R2 0.915  sMAE 2.96% cycle
+  orig_fast  pca_win    R2 0.941  sMAE 2.05% cycle
+  orig_fast  gain R2 +0.0229 (positive in 9/10)  sMAE gain +0.335 pp
+  orig_slow  canon_wp1  R2 0.938  sMAE 2.80% cycle
+  orig_slow  w0         R2 0.923  sMAE 3.03% cycle
+  orig_slow  pca_win    R2 0.942  sMAE 2.37% cycle
+  orig_slow  gain R2 +0.0155 (positive in 9/10)  sMAE gain +0.228 pp
+  C1 gain(fast)>0: +0.0229 CI[+0.0107,+0.0366] p=0.0111 holm=0.0222 -> SUPPORTED
+  C2 gain(fast)-gain(slow) = +0.0074 CI[-0.0007,+0.0161] (non-inferior if lower > -0.02) -> SUPPORTED

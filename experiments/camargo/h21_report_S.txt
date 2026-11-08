@@ -1,0 +1,43 @@
+Mean test R2 (sin/cos phase), 10 splits
+embedding           all-modes  cross L/T->R/S  MAE all  MAE cross
+canon_wp1:last          0.911           0.724     11.4       23.1
+canon_wp1:mean          0.922           0.713      9.9       20.9
+w0:last                 0.914           0.686     11.0       24.5
+w0:mean                 0.922           0.629     10.0       24.1
+canon:last              0.914           0.670     11.0       25.6
+canon:mean              0.925           0.703      9.7       22.4
+pca_win                 0.906           0.708     10.4       20.1
+mlp_ae                  0.883           0.621     11.5       23.7
+gru_ae                  0.861           0.614     12.0       23.1
+raw_last_frame          0.892           0.575     11.1       27.2
+raw_window              0.903           0.631      9.9       25.3
+
+H21: canon_wp1:last vs w0:last (all modes)
+    canon_wp1:last - w0:last          -0.003 [-0.006,-0.000]  p=0.06169 Holm=0.06169  ----
+
+H22 best RBM variant by mean R2: w0:last
+    canon_wp1:last - pca_win  +0.005 [+0.001,+0.009]  p=0.05678 Holm(6)=0.05678
+    canon_wp1:last - mlp_ae   +0.028 [+0.016,+0.041]  p=0.002418 Holm(6)=0.01086
+    canon_wp1:last - gru_ae   +0.050 [+0.028,+0.075]  p=0.003617 Holm(6)=0.01086
+           w0:last - pca_win  +0.008 [+0.004,+0.013]  p=0.00901 Holm(6)=0.01802
+           w0:last - mlp_ae   +0.031 [+0.019,+0.043]  p=0.000807 Holm(6)=0.004842
+           w0:last - gru_ae   +0.053 [+0.032,+0.078]  p=0.002172 Holm(6)=0.01086
+  H22: SUPPORTED
+
+H23: cross-mode (train level/treadmill -> test ramp/stair), canon_wp1:last
+    canon_wp1:last - w0:last          +0.038 [+0.011,+0.067]  p=0.03057 Holm=0.06114  ----
+    canon_wp1:last - pca_win          +0.015 [-0.014,+0.045]  p=0.3554 Holm=0.3554  ----
+    canon_wp1:last - mlp_ae           +0.102 [+0.082,+0.123]  p=7.019e-06 Holm=2.808e-05  PASS
+    canon_wp1:last - gru_ae           +0.109 [+0.076,+0.148]  p=0.0003686 Holm=0.001106  PASS
+
+Descriptive: last-step vs window-mean readout, all-modes R2 (diff last-mean)
+  canon_wp1  all -0.011 [-0.016,-0.006]   cross +0.011 [-0.021,+0.041]
+  w0         all -0.008 [-0.014,-0.001]   cross +0.056 [-0.007,+0.127]
+  canon      all -0.011 [-0.017,-0.004]   cross -0.033 [-0.069,+0.007]
+
+Descriptive: per-mode all-probe R2 (mean over splits)
+  canon_wp1:last   {'treadmill': 0.933, 'levelground': 0.927, 'ramp': 0.902, 'stair': 0.702}
+  w0:last          {'treadmill': 0.935, 'levelground': 0.936, 'ramp': 0.907, 'stair': 0.697}
+  pca_win          {'treadmill': 0.926, 'levelground': 0.927, 'ramp': 0.884, 'stair': 0.755}
+  gru_ae           {'treadmill': 0.894, 'levelground': 0.901, 'ramp': 0.773, 'stair': 0.758}
+  raw_window       {'treadmill': 0.916, 'levelground': 0.931, 'ramp': 0.872, 'stair': 0.822}

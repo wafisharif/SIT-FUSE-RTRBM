@@ -1,0 +1,16 @@
+=== H2 (input S), subject-level ===
+  speed pooled R2 w0 0.765 vs pca_win 0.235: d=+0.529 subject-bootstrap CI [+0.324,+0.770]
+  incline per-subject within-direction rho canon 0.907 vs gru_ae 0.856: d=+0.051 CI [+0.017,+0.090]; canon better in 9/13 subjects
+  height per-subject within-direction rho w0 0.812 vs gru_ae 0.794: d=+0.018 CI [-0.008,+0.045]; w0 better in 8/13 subjects
+
+=== H9 (input P, 5% labels, RF), subject-level ===
+  pooled BA: {'canon': 0.62, 'pca_frame': 0.561, 'pca_win': 0.485, 'mlp_ae': 0.579, 'gru_ae': 0.581}
+  canon vs pca_frame  d=+0.059 subject-bootstrap CI [+0.029,+0.090]
+  canon vs pca_win    d=+0.135 subject-bootstrap CI [+0.119,+0.150]
+  canon vs mlp_ae     d=+0.041 subject-bootstrap CI [+0.019,+0.065]
+  canon vs gru_ae     d=+0.039 subject-bootstrap CI [+0.017,+0.060]
+
+=== H24 (phase, canon_wp1 - w0), subject-level ===
+  pooled R2 gain by t: [0.019 0.025 0.027 0.027 0.028 0.03  0.031 0.031 0.031 0.03 ]  spearman rho(gain, t) = 0.867  gain at t=29: 0.03
+  subject-bootstrap CI: rho [+0.582,+0.964]; gain(t=29) [+0.017,+0.046]; gain(t=2) [+0.007,+0.032]
+  subjects where the gain at t=29 exceeds the gain at t=2: 13 of 13
