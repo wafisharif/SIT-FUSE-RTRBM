@@ -1,0 +1,15 @@
+{
+ "model": "lstm_ae",
+ "seed": 1,
+ "dataset": "synth",
+ "lr": 0.003,
+ "val_mse_final": 14.009865760803223,
+ "train_loss_final": 0.007881859071510896,
+ "test_mse": 14.16132640838623,
+ "r2_median": 0.9913434386253357,
+ "r2_neg": 0,
+ "probe_direction_acc": 0.5251028806584362,
+ "probe_direction_train_acc": 0.7045855379188712,
+ "probe_cos_last_r2": 0.9608239584609914,
+ "probe_sin_last_r2": 0.963200527855045
+}

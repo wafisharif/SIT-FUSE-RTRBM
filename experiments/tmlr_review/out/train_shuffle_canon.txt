@@ -1,0 +1,13 @@
+Cohort 1, splits 11-20. Mean split-level accuracy and reconstruction MSE
+  ordered          RF 0.542  linear 0.496  val MSE 1294.8  test MSE 1589.1
+  shuffle-trained  RF 0.524  linear 0.481  val MSE 1298.7  test MSE 1587.0
+  W'=0             RF 0.515  linear 0.470  val MSE 1293.0  test MSE 1578.0
+
+Primary (pre-registered): ordered-trained minus shuffle-trained, subject level, Holm over 2 probes
+  rf  +0.018 95% CI [+0.001, +0.034]  perm p=0.05279  Holm=0.07478  positive in 60% of 48 subjects | split-level +0.018 [-0.002, +0.035] p=0.113
+  lin +0.027 95% CI [+0.003, +0.050]  perm p=0.03739  Holm=0.07478  positive in 56% of 48 subjects | split-level +0.015 [-0.001, +0.033] p=0.121
+  decision (rule fixed in advance): NOT SUPPORTED for the random-forest probe
+
+Secondary (descriptive): shuffle-trained minus W'=0, and share of the ordered-vs-W'=0 gain removed by shuffled training
+  rf  shuffle-trained - W'=0: +0.008 [-0.012, +0.027] p=0.4524 | ordered - W'=0: +0.025 | share of gain removed: 69%
+  lin shuffle-trained - W'=0: +0.008 [-0.018, +0.035] p=0.5635 | ordered - W'=0: +0.035 | share of gain removed: 77%

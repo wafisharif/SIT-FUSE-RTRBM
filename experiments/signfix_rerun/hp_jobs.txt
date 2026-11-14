@@ -1,0 +1,9 @@
+MODEL=canon SEED=101 LR_OVERRIDE=0.3 OUTSUF=_lr0.3 experiments/signfix_rerun/seed_run.py
+MODEL=canon SEED=101 LR_OVERRIDE=1 OUTSUF=_lr1 experiments/signfix_rerun/seed_run.py
+MODEL=canon SEED=101 LR_OVERRIDE=3 OUTSUF=_lr3 experiments/signfix_rerun/seed_run.py
+MODEL=canon SEED=102 LR_OVERRIDE=0.3 OUTSUF=_lr0.3 experiments/signfix_rerun/seed_run.py
+MODEL=canon SEED=102 LR_OVERRIDE=1 OUTSUF=_lr1 experiments/signfix_rerun/seed_run.py
+MODEL=canon SEED=102 LR_OVERRIDE=3 OUTSUF=_lr3 experiments/signfix_rerun/seed_run.py
+MODEL=canon SEED=103 LR_OVERRIDE=0.3 OUTSUF=_lr0.3 experiments/signfix_rerun/seed_run.py
+MODEL=canon SEED=103 LR_OVERRIDE=1 OUTSUF=_lr1 experiments/signfix_rerun/seed_run.py
+MODEL=canon SEED=103 LR_OVERRIDE=3 OUTSUF=_lr3 experiments/signfix_rerun/seed_run.py

@@ -1,0 +1,14 @@
+{
+ "enc": "rawmean",
+ "seed": 1,
+ "K": 5,
+ "z_nmi_phase": 0.20966954408078614,
+ "z_nmi_speed": 0.1107921481576537,
+ "z_nmi_reach_trend": 0.07545819245714905,
+ "z_usage_te": 10.0,
+ "z_stability_ari": 0.2093794086456948,
+ "z_final_loss": -10.377024796369264,
+ "sup_acc_phase": 0.3616161616161616,
+ "sup_nmi_phase": 0.3885589052989376,
+ "seconds": 21.73525047302246
+}

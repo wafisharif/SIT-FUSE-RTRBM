@@ -1,0 +1,56 @@
+==============================================================================================================
+Cohort 1 (splits 11-20)
+[Gate] unshuffled embeddings recomputed vs stored, max abs diff per model: RTRBM (W' x1) 0.0e+00, RTRBM (W' x0.01) 0.0e+00, RTRBM W'=0 0.0e+00, GRU-AE 0.0e+00, PCA window 2.1e-02, MLP-AE 0.0e+00, PCA frame 4.2e-02, Stats 0.0e+00 (PCA models are refit from the training windows, so a different SVD build can change component signs / small directions; all trained models and Stats are exactly 0)
+[Gate] order-invariant models (W'=0, MLP-AE, frame PCA, Stats): max relative change of the embedding under frame shuffling 1.1e-07 (float32 round-off; must be < 1e-5)
+
+model              rel.emb.change | probe | original  shuf(a)  shuf(b) | shuf(a)-orig split-level [CI]            | subject-level [CI] perm p
+RTRBM (W' x1)              0.0427 | lin   |    0.514    0.511    0.509 | -0.003 [-0.007,+0.002] p=0.274 | -0.000 [-0.005,+0.005] p=0.942
+RTRBM (W' x1)              0.0427 | rf    |    0.577    0.573    0.570 | -0.004 [-0.011,+0.002] p=0.231 | +0.001 [-0.009,+0.010] p=0.856
+RTRBM (W' x0.01)          0.00201 | lin   |    0.496    0.496    0.496 | +0.000 [-0.000,+0.000] p=0.685 | +0.000 [-0.000,+0.001] p=0.199
+RTRBM (W' x0.01)          0.00201 | rf    |    0.542    0.542    0.538 | +0.000 [-0.001,+0.001] p=0.722 | +0.000 [-0.002,+0.002] p=0.939
+RTRBM W'=0               6.18e-08 | lin   |    0.470    0.470    0.470 | +0.000 [+nan,+nan] p=1 | +0.000 [+0.000,+0.000] p=1
+RTRBM W'=0               6.18e-08 | rf    |    0.515    0.515    0.514 | -0.000 [-0.000,+0.000] p=1 | -0.000 [-0.000,+0.000] p=1
+GRU-AE                     0.0704 | lin   |    0.497    0.496    0.522 | -0.001 [-0.009,+0.008] p=0.842 | -0.001 [-0.009,+0.008] p=0.825
+GRU-AE                     0.0704 | rf    |    0.466    0.464    0.456 | -0.002 [-0.006,+0.001] p=0.227 | -0.002 [-0.006,+0.001] p=0.264
+PCA window                  0.426 | lin   |    0.465    0.471    0.488 | +0.006 [+0.003,+0.010] p=0.00658 | +0.006 [+0.002,+0.011] p=0.00753
+PCA window                  0.426 | rf    |    0.512    0.463    0.457 | -0.049 [-0.068,-0.031] p=0.000886 | -0.041 [-0.062,-0.020] p=0.00055
+MLP-AE                   7.42e-08 | lin   |    0.503    0.503    0.503 | +0.000 [+nan,+nan] p=1 | +0.000 [+0.000,+0.000] p=1
+MLP-AE                   7.42e-08 | rf    |    0.463    0.463    0.463 | +0.000 [+nan,+nan] p=1 | +0.000 [+0.000,+0.000] p=1
+PCA frame                1.12e-07 | lin   |    0.505    0.505    0.505 | +0.000 [+nan,+nan] p=1 | +0.000 [+0.000,+0.000] p=1
+PCA frame                1.12e-07 | rf    |    0.460    0.460    0.461 | +0.000 [+nan,+nan] p=1 | +0.000 [+0.000,+0.000] p=1
+Stats                    5.35e-08 | lin   |    0.731    0.731    0.731 | +0.000 [+nan,+nan] p=1 | +0.000 [+0.000,+0.000] p=1
+Stats                    5.35e-08 | rf    |    0.649    0.649    0.649 | +0.000 [+nan,+nan] p=1 | +0.000 [+0.000,+0.000] p=1
+
+Pre-registered D1/D2 (shuffled minus original < 0 for the two RTRBM variants x 2 probes; subject-level, one-sided reading of the two-sided CI; Holm over 4):
+   RTRBM (W' x1) [lin]        perm p=0.9419 Holm=1
+   RTRBM (W' x1) [rf]         perm p=0.8556 Holm=1
+   RTRBM (W' x0.01) [lin]     perm p=0.1985 Holm=0.794
+   RTRBM (W' x0.01) [rf]      perm p=0.9393 Holm=1
+==============================================================================================================
+Cohort 2 (splits 1-10)
+[Gate] unshuffled embeddings recomputed vs stored, max abs diff per model: RTRBM (W' x1) 0.0e+00, RTRBM (W' x0.01) 0.0e+00, RTRBM W'=0 0.0e+00, GRU-AE 0.0e+00, PCA window 3.1e-04, MLP-AE 0.0e+00, PCA frame 8.6e-03, Stats 0.0e+00 (PCA models are refit from the training windows, so a different SVD build can change component signs / small directions; all trained models and Stats are exactly 0)
+[Gate] order-invariant models (W'=0, MLP-AE, frame PCA, Stats): max relative change of the embedding under frame shuffling 1.2e-07 (float32 round-off; must be < 1e-5)
+
+model              rel.emb.change | probe | original  shuf(a)  shuf(b) | shuf(a)-orig split-level [CI]            | subject-level [CI] perm p
+RTRBM (W' x1)               0.199 | lin   |    0.529    0.465    0.514 | -0.064 [-0.093,-0.033] p=0.0031 | -0.060 [-0.096,-0.030] p=0.00196
+RTRBM (W' x1)               0.199 | rf    |    0.610    0.511    0.584 | -0.099 [-0.131,-0.074] p=9.78e-05 | -0.087 [-0.120,-0.056] p=0.00092
+RTRBM (W' x0.01)           0.0159 | lin   |    0.554    0.550    0.552 | -0.003 [-0.008,+0.001] p=0.224 | -0.004 [-0.009,+0.000] p=0.13
+RTRBM (W' x0.01)           0.0159 | rf    |    0.602    0.600    0.608 | -0.002 [-0.005,+0.000] p=0.135 | -0.002 [-0.006,+0.002] p=0.376
+RTRBM W'=0               7.24e-08 | lin   |    0.517    0.517    0.517 | +0.000 [+nan,+nan] p=1 | +0.000 [+0.000,+0.000] p=1
+RTRBM W'=0               7.24e-08 | rf    |    0.591    0.591    0.590 | +0.000 [+nan,+nan] p=1 | +0.000 [+0.000,+0.000] p=1
+GRU-AE                     0.0623 | lin   |    0.499    0.436    0.514 | -0.064 [-0.115,-0.014] p=0.0466 | -0.066 [-0.117,-0.017] p=0.0319
+GRU-AE                     0.0623 | rf    |    0.479    0.478    0.487 | -0.001 [-0.003,+0.001] p=0.328 | -0.001 [-0.004,+0.003] p=0.768
+PCA window                  0.674 | lin   |    0.455    0.429    0.436 | -0.026 [-0.046,-0.012] p=0.0209 | -0.024 [-0.048,+0.000] p=0.0941
+PCA window                  0.674 | rf    |    0.559    0.411    0.504 | -0.149 [-0.176,-0.122] p=3.52e-06 | -0.142 [-0.175,-0.107] p=0.00092
+MLP-AE                   7.84e-08 | lin   |    0.446    0.446    0.445 | +0.000 [+nan,+nan] p=1 | +0.000 [+0.000,+0.000] p=1
+MLP-AE                   7.84e-08 | rf    |    0.498    0.498    0.498 | +0.000 [+nan,+nan] p=1 | +0.000 [+0.000,+0.000] p=1
+PCA frame                1.15e-07 | lin   |    0.437    0.437    0.437 | +0.000 [+nan,+nan] p=1 | +0.000 [+0.000,+0.000] p=1
+PCA frame                1.15e-07 | rf    |    0.422    0.422    0.422 | +0.000 [+nan,+nan] p=1 | +0.000 [+0.000,+0.000] p=1
+Stats                    4.37e-08 | lin   |    0.566    0.566    0.567 | +0.000 [+nan,+nan] p=1 | +0.000 [+0.000,+0.000] p=1
+Stats                    4.37e-08 | rf    |    0.649    0.649    0.649 | +0.000 [+nan,+nan] p=1 | +0.000 [+0.000,+0.000] p=1
+
+Pre-registered D1/D2 (shuffled minus original < 0 for the two RTRBM variants x 2 probes; subject-level, one-sided reading of the two-sided CI; Holm over 4):
+   RTRBM (W' x1) [lin]        perm p=0.00196 Holm=0.00588
+   RTRBM (W' x1) [rf]         perm p=0.00092 Holm=0.00368
+   RTRBM (W' x0.01) [lin]     perm p=0.13 Holm=0.2601
+   RTRBM (W' x0.01) [rf]      perm p=0.3759 Holm=0.3759

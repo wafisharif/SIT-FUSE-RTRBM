@@ -1,0 +1,25 @@
+{
+ "model": "crbm",
+ "seed": 10,
+ "noise": 0.2,
+ "cfg": {
+  "cls": "RTCRBMVarianceGaussianRBM",
+  "lr": 0.01,
+  "wpm": 1.0
+ },
+ "train_mse_final": 61.435813903808594,
+ "val_mse_final": 62.250038146972656,
+ "sigma_mean": 0.1961837112903595,
+ "test_mse": 62.139217376708984,
+ "probe_direction_acc": 0.4411522633744856,
+ "probe_direction_train_acc": 0.6590828924162258,
+ "probe_cos_last_r2": 0.9528936735170729,
+ "probe_sin_last_r2": 0.952237740941059,
+ "pred_mse": 0.08136877417564392,
+ "pred_mse_zero": 1.0014989376068115,
+ "pred_skill": 0.9187530099931176,
+ "ref_mean_skill": 0.0,
+ "ref_persistence_skill": 0.806286439812874,
+ "ref_ar1_ridge_skill": 0.8383709726797968,
+ "ref_ar5_ridge_skill": 0.9578662636400449
+}

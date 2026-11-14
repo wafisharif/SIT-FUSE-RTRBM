@@ -1,0 +1,10 @@
+{
+ "model": "gru_ae",
+ "seed": 4,
+ "inp": "P",
+ "train": "all",
+ "n_train": 8000,
+ "n_val": 3200,
+ "lr": 0.001,
+ "val_mse_final": 0.07164070755243301
+}

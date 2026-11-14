@@ -1,0 +1,9 @@
+{
+ "model": "pca_win",
+ "seed": 1,
+ "inp": "P",
+ "train": "all",
+ "n_train": 4000,
+ "n_val": 1600,
+ "val_mse_final": 22.012554168701172
+}

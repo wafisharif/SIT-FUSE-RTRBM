@@ -1,0 +1,7 @@
+{
+ "model": "rawmean",
+ "seed": 7,
+ "dataset": "synth",
+ "noise": 0.2,
+ "probe_direction_acc": 0.5316872427983539
+}

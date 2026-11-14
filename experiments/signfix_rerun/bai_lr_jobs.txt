@@ -1,0 +1,5 @@
+DATASET=bailey2021_npy MODEL=canon SEED=42 LR_OVERRIDE=0.01 OUTSUF=_lr0.01 experiments/signfix_rerun/imu_run.py
+DATASET=bailey2021_npy MODEL=canon SEED=42 LR_OVERRIDE=0.03 OUTSUF=_lr0.03 experiments/signfix_rerun/imu_run.py
+DATASET=bailey2021_npy MODEL=canon SEED=42 LR_OVERRIDE=0.1 OUTSUF=_lr0.1 experiments/signfix_rerun/imu_run.py
+DATASET=bailey2021_npy MODEL=canon SEED=42 LR_OVERRIDE=0.3 OUTSUF=_lr0.3 experiments/signfix_rerun/imu_run.py
+DATASET=bailey2021_npy MODEL=canon SEED=42 LR_OVERRIDE=1.0 OUTSUF=_lr1.0 experiments/signfix_rerun/imu_run.py

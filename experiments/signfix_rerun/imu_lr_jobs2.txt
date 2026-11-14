@@ -1,0 +1,2 @@
+MODEL=canon SEED=42 LR_OVERRIDE=0.03 OUTSUF=_lr0.03 experiments/signfix_rerun/imu_run.py
+MODEL=canon SEED=42 LR_OVERRIDE=0.01 OUTSUF=_lr0.01 experiments/signfix_rerun/imu_run.py

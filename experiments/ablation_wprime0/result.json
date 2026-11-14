@@ -1,0 +1,57 @@
+{
+  "config": "W_prime=0 (frozen, verified zero every epoch)",
+  "n_visible": 80,
+  "n_hidden": 64,
+  "seq_len": 20,
+  "first_mse": 1519.091552734375,
+  "final_mse": 1118.5098876953125,
+  "n_trainval_sequences": 11220,
+  "n_test_sequences": 1980,
+  "trainval_silhouette": 0.28842467069625854,
+  "trainval_entropy": 0.9772921250576151,
+  "trainval_n_clusters_used": 10,
+  "trainval_min_cluster_size": 701,
+  "trainval_max_cluster_size": 1807,
+  "pca_var_ratio": [
+    0.5716305375099182,
+    0.37423771619796753
+  ],
+  "test_silhouette": 0.290848970413208,
+  "test_entropy": 0.9536524302548972,
+  "test_n_clusters_used": 10,
+  "test_reconstruction_mse_aggregate": 1100.8763427734375,
+  "median_channel_r2": 0.041518330574035645,
+  "n_channels_r2_negative": 12,
+  "by_group": {
+    "qpos": {
+      "mean_mse": 0.39322730898857117,
+      "median_r2": 0.7713638544082642,
+      "min_r2": 0.03305995464324951,
+      "n_r2_negative": 0
+    },
+    "qvel": {
+      "mean_mse": 0.5146530270576477,
+      "median_r2": 0.5812603235244751,
+      "min_r2": 0.005444884300231934,
+      "n_r2_negative": 0
+    },
+    "tip_pos": {
+      "mean_mse": 0.6321372389793396,
+      "median_r2": 0.21287977695465088,
+      "min_r2": 0.19318687915802002,
+      "n_r2_negative": 0
+    },
+    "reach_err": {
+      "mean_mse": 0.6330335736274719,
+      "median_r2": 0.21642768383026123,
+      "min_r2": 0.19107180833816528,
+      "n_r2_negative": 0
+    },
+    "act": {
+      "mean_mse": 0.9732558131217957,
+      "median_r2": 0.003469526767730713,
+      "min_r2": -0.06212949752807617,
+      "n_r2_negative": 12
+    }
+  }
+}

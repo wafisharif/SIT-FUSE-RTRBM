@@ -1,0 +1,199 @@
+====================================================================================================
+E1  SYNTHETIC ORDER-SENSITIVE POSITIVE CONTROL (direction probe: chance 0.5)
+----------------------------------------------------------------------------------------------------
+noise = 0.2
+n per RBM model: {'w0': 10, 'canon': 10, 'canon_wp1': 10, 'crbm': 10}
+model              dir_acc   dir_train_acc      test_mse   cos_last_R2   sin_last_R2    pred_skill
+w0             0.501±0.059     0.661±0.017  62.134±0.365   0.962±0.002   0.963±0.002  -0.000±0.000
+canon          0.484±0.047     0.666±0.017  62.146±0.362   0.963±0.002   0.963±0.002   0.008±0.003
+canon_wp1      0.508±0.053     0.665±0.014  62.146±0.374   0.962±0.002   0.962±0.002   0.250±0.017
+crbm           0.498±0.044     0.659±0.007  62.125±0.331   0.956±0.003   0.957±0.003   0.893±0.030
+  reference predictor ref_mean_skill           0.000±0.000
+  reference predictor ref_persistence_skill    0.806±0.000
+  reference predictor ref_ar1_ridge_skill      0.843±0.004
+  reference predictor ref_ar5_ridge_skill      0.958±0.000
+paired contrasts (A - B), seeds common to A and B; Holm within this block
+  canon     -w0     probe_direction_acc  n=10 d=  -0.0174 CI[ -0.0389, +0.0046] p=0.1728 wilcox=0.1602 dz=-0.47 holm=1
+  canon     -w0     pred_skill           n=10 d=  +0.0079 CI[ +0.0060, +0.0095] p=1.379e-05 wilcox=0.001953 dz=+2.68 holm=0.0001241
+  canon     -w0     test_mse             n=10 d=  +0.0121 CI[ -0.0028, +0.0272] p=0.1669 wilcox=0.2324 dz=+0.48 holm=1
+  canon_wp1 -w0     probe_direction_acc  n=10 d=  +0.0067 CI[ -0.0124, +0.0258] p=0.5266 wilcox=0.4961 dz=+0.21 holm=1
+  canon_wp1 -w0     pred_skill           n=10 d=  +0.2496 CI[ +0.2395, +0.2589] p=4.053e-12 wilcox=0.001953 dz=+15.03 holm=4.458e-11
+  canon_wp1 -w0     test_mse             n=10 d=  +0.0118 CI[ -0.0059, +0.0299] p=0.2621 wilcox=0.375 dz=+0.38 holm=1
+  crbm      -w0     probe_direction_acc  n=10 d=  -0.0034 CI[ -0.0325, +0.0277] p=0.8428 wilcox=0.9219 dz=-0.06 holm=1
+  crbm      -w0     pred_skill           n=10 d=  +0.8934 CI[ +0.8749, +0.9099] p=7.579e-15 wilcox=0.001953 dz=+30.24 holm=9.095e-14
+  crbm      -w0     test_mse             n=10 d=  -0.0086 CI[ -0.0340, +0.0132] p=0.512 wilcox=0.8457 dz=-0.22 holm=1
+  canon_wp1 -canon  probe_direction_acc  n=10 d=  +0.0241 CI[ +0.0105, +0.0375] p=0.01008 wilcox=0.009766 dz=+1.03 holm=0.08064
+  canon_wp1 -canon  pred_skill           n=10 d=  +0.2417 CI[ +0.2312, +0.2516] p=7.673e-12 wilcox=0.001953 dz=+14.00 holm=7.673e-11
+  canon_wp1 -canon  test_mse             n=10 d=  -0.0003 CI[ -0.0180, +0.0170] p=0.9755 wilcox=1 dz=-0.01 holm=1
+  H1 (pre-registered): canon - w0 direction accuracy >= +0.05 -> NOT SUPPORTED
+----------------------------------------------------------------------------------------------------
+noise = 0.5
+n per RBM model: {'w0': 5, 'canon': 5, 'canon_wp1': 5, 'crbm': 5}
+model              dir_acc   dir_train_acc      test_mse   cos_last_R2   sin_last_R2    pred_skill
+w0             0.500±0.037     0.668±0.015 321.803±1.607   0.950±0.004   0.950±0.002  -0.000±0.000
+canon          0.503±0.013     0.669±0.015 321.824±1.561   0.950±0.004   0.952±0.003   0.007±0.002
+canon_wp1      0.505±0.015     0.668±0.011 321.708±1.508   0.950±0.005   0.952±0.003   0.198±0.023
+crbm           0.472±0.014     0.650±0.010 322.228±1.576   0.936±0.007   0.945±0.014   0.698±0.049
+  reference predictor ref_mean_skill           0.000±0.000
+  reference predictor ref_persistence_skill    0.503±0.001
+  reference predictor ref_ar1_ridge_skill      0.695±0.003
+  reference predictor ref_ar5_ridge_skill      0.782±0.001
+paired contrasts (A - B), seeds common to A and B; Holm within this block
+  canon     -w0     probe_direction_acc  n= 5 d=  +0.0030 CI[ -0.0362, +0.0385] p=0.8917 wilcox=1 dz=+0.06 holm=1
+  canon     -w0     pred_skill           n= 5 d=  +0.0068 CI[ +0.0048, +0.0086] p=0.003292 wilcox=0.0625 dz=+2.81 holm=0.02963
+  canon     -w0     test_mse             n= 5 d=  +0.0219 CI[ -0.0494, +0.0932] p=0.6177 wilcox=0.625 dz=+0.24 holm=1
+  canon_wp1 -w0     probe_direction_acc  n= 5 d=  +0.0044 CI[ -0.0214, +0.0329] p=0.7945 wilcox=1 dz=+0.12 holm=1
+  canon_wp1 -w0     pred_skill           n= 5 d=  +0.1984 CI[ +0.1812, +0.2164] p=4.141e-05 wilcox=0.0625 dz=+8.69 holm=0.0004555
+  canon_wp1 -w0     test_mse             n= 5 d=  -0.0942 CI[ -0.2028, +0.0141] p=0.18 wilcox=0.1875 dz=-0.73 holm=0.9741
+  crbm      -w0     probe_direction_acc  n= 5 d=  -0.0280 CI[ -0.0550, -0.0005] p=0.1623 wilcox=0.3125 dz=-0.76 holm=0.9741
+  crbm      -w0     pred_skill           n= 5 d=  +0.6976 CI[ +0.6603, +0.7350] p=5.724e-06 wilcox=0.0625 dz=+14.29 holm=6.869e-05
+  crbm      -w0     test_mse             n= 5 d=  +0.4250 CI[ +0.1784, +0.6716] p=0.03955 wilcox=0.0625 dz=+1.35 holm=0.3164
+  canon_wp1 -canon  probe_direction_acc  n= 5 d=  +0.0015 CI[ -0.0148, +0.0160] p=0.8727 wilcox=1 dz=+0.08 holm=1
+  canon_wp1 -canon  pred_skill           n= 5 d=  +0.1916 CI[ +0.1735, +0.2109] p=5.685e-05 wilcox=0.0625 dz=+8.02 holm=0.0005685
+  canon_wp1 -canon  test_mse             n= 5 d=  -0.1161 CI[ -0.1960, -0.0204] p=0.07966 wilcox=0.1875 dz=-1.05 holm=0.5576
+  H1 (pre-registered): canon - w0 direction accuracy >= +0.05 -> NOT SUPPORTED
+----------------------------------------------------------------------------------------------------
+E1b  EXPLORATORY (Addendum A): learning-rate sensitivity, noise 0.2, seeds 1-5. lr 0.01 = pre-registered val-MSE-selected; 0.1/0.3 are NOT val-selected (val MSE is worse there)
+  lr=0.01  w0         n=5 dir_acc=0.498±0.038 test_mse=62.164±0.380 val_mse=62.132±0.172 pred_skill=-0.000±0.000
+  lr=0.01  canon_wp1  n=5 dir_acc=0.520±0.021 test_mse=62.174±0.396 val_mse=62.111±0.142 pred_skill=0.246±0.017
+  lr=0.1   w0         n=5 dir_acc=0.484±0.021 test_mse=64.292±0.619 val_mse=64.173±0.324 pred_skill=-0.001±0.000
+  lr=0.1   canon_wp1  n=5 dir_acc=0.741±0.166 test_mse=63.639±0.513 val_mse=63.561±0.281 pred_skill=0.375±0.029
+  lr=0.3   w0         n=5 dir_acc=0.475±0.037 test_mse=78.390±1.201 val_mse=77.932±1.728 pred_skill=-0.001±0.000
+  lr=0.3   canon_wp1  n=5 dir_acc=1.000±0.000 test_mse=75.813±1.224 val_mse=75.227±1.298 pred_skill=0.497±0.041
+  lr=0.01  canon_wp1 - w0 probe_direction_acc  n=5 d= +0.0224 CI[ +0.0035, +0.0413] p=0.1041 wilcox=0.25 dz=+0.94 holm=0.2083
+  lr=0.01  canon_wp1 - w0 pred_skill           n=5 d= +0.2461 CI[ +0.2336, +0.2588] p=5.253e-06 wilcox=0.0625 dz=+14.60 holm=4.728e-05
+  lr=0.01  canon_wp1 - w0 test_mse             n=5 d= +0.0100 CI[ -0.0085, +0.0255] p=0.361 wilcox=0.3125 dz=+0.46 holm=0.361
+  lr=0.1   canon_wp1 - w0 probe_direction_acc  n=5 d= +0.2570 CI[ +0.1355, +0.3783] p=0.02098 wilcox=0.0625 dz=+1.65 holm=0.08392
+  lr=0.1   canon_wp1 - w0 pred_skill           n=5 d= +0.3753 CI[ +0.3533, +0.3987] p=8.856e-06 wilcox=0.0625 dz=+12.80 holm=6.199e-05
+  lr=0.1   canon_wp1 - w0 test_mse             n=5 d= -0.6528 CI[ -0.8681, -0.4422] p=0.006958 wilcox=0.0625 dz=-2.28 holm=0.03479
+  lr=0.3   canon_wp1 - w0 probe_direction_acc  n=5 d= +0.5251 CI[ +0.4960, +0.5542] p=5.705e-06 wilcox=0.0625 dz=+14.30 holm=4.728e-05
+  lr=0.3   canon_wp1 - w0 pred_skill           n=5 d= +0.4988 CI[ +0.4675, +0.5300] p=1.038e-05 wilcox=0.0625 dz=+12.30 holm=6.227e-05
+  lr=0.3   canon_wp1 - w0 test_mse             n=5 d= -2.5770 CI[ -3.8635, -1.2514] p=0.02653 wilcox=0.0625 dz=-1.53 holm=0.08392
+----------------------------------------------------------------------------------------------------
+Validity gates and non-RBM controls (synthetic; direction probe accuracy / one-step prediction skill)
+noise = 0.2
+  rawmean    n=10 dir_acc=0.528±0.040
+  pca_frame  n=10 dir_acc=0.522±0.037 test_mse=12.270±0.149
+  mlp_ae     n=10 dir_acc=0.522±0.044 test_mse=12.919±0.099
+  pca_win    n=10 dir_acc=0.456±0.050 test_mse=59.167±0.281
+  gru_ae     n=10 dir_acc=0.540±0.059 test_mse=13.274±0.279
+  lstm_ae    n=10 dir_acc=0.533±0.055 test_mse=14.127±0.104
+  lstm_s2s   n=10 dir_acc=1.000±0.000 test_mse=64.167±1.051
+  gru_clf    n=10 dir_acc=1.000±0.000
+  gru_pred   n=10 dir_acc=1.000±0.000 pred_skill=0.960±0.000 test_mse=150.171±0.431
+  reference ref_mean_skill           0.000±0.000
+  reference ref_persistence_skill    0.806±0.000
+  reference ref_ar1_ridge_skill      0.843±0.004
+  reference ref_ar5_ridge_skill      0.958±0.000
+  GATE (i) order-free controls <= 0.6: ['0.528', '0.522', '0.522'] -> PASS;  GATE (ii) supervised GRU >= 0.95: 1.000 -> PASS
+noise = 0.5
+  rawmean    n= 5 dir_acc=0.540±0.053
+  pca_frame  n= 5 dir_acc=0.527±0.041 test_mse=63.619±0.721
+  mlp_ae     n= 5 dir_acc=0.529±0.048 test_mse=65.517±0.635
+  lstm_s2s   n= 5 dir_acc=1.000±0.000 test_mse=323.582±1.729
+  gru_clf    n= 5 dir_acc=1.000±0.000
+  gru_pred   n= 5 dir_acc=1.000±0.000 pred_skill=0.785±0.001 test_mse=415.038±2.086
+  reference ref_mean_skill           0.000±0.000
+  reference ref_persistence_skill    0.503±0.001
+  reference ref_ar1_ridge_skill      0.695±0.003
+  reference ref_ar5_ridge_skill      0.782±0.001
+  GATE (i) order-free controls <= 0.6: ['0.540', '0.527', '0.529'] -> PASS;  GATE (ii) supervised GRU >= 0.95: 1.000 -> PASS
+====================================================================================================
+E3  NON-RBM BASELINES vs RBMs ON THE REAL REACH DATA (identical splits/probes; 10 seeds)
+n per model: {'canon': 10, 'w0': 10, 'gated': 10, 'crbm': 10, 'pca_win': 10, 'pca_frame': 10, 'mlp_ae': 10, 'gru_ae': 10, 'lstm_ae': 10, 'lstm_s2s': 10, 'gru_pred': 10}
+metric                        canon             w0          gated           crbm        pca_win      pca_frame         mlp_ae         gru_ae        lstm_ae       lstm_s2s       gru_pred
+test_mse             539.459±26.772 538.240±31.226 467.733±34.183 697.299±25.604 478.836±14.360    0.003±0.001    2.271±0.457    2.042±0.381    2.012±0.412 583.487±18.019 562.298±20.109
+r2_median               0.608±0.012    0.615±0.018    0.641±0.010    0.493±0.017    0.714±0.020    1.000±0.000    0.998±0.000    0.999±0.000    0.999±0.000    0.620±0.021    0.685±0.011
+tv_sil                  0.154±0.013    0.149±0.010    0.124±0.005    0.136±0.004    0.088±0.002    0.098±0.003    0.077±0.007    0.080±0.008    0.085±0.005    0.063±0.003    0.105±0.002
+te_sil                  0.170±0.018    0.174±0.018    0.145±0.017    0.166±0.014    0.109±0.011    0.119±0.014    0.100±0.013    0.105±0.017    0.103±0.014    0.087±0.010    0.131±0.011
+pc1                     0.303±0.026    0.292±0.038    0.232±0.030    0.242±0.019    0.248±0.005    0.291±0.006    0.176±0.007    0.177±0.005    0.195±0.008    0.110±0.010    0.163±0.006
+probe_phase             0.786±0.044    0.779±0.054    0.774±0.032    0.802±0.046    0.808±0.030    0.805±0.033    0.803±0.032    0.801±0.032    0.808±0.033    0.811±0.029    0.799±0.031
+probe_reach_mean        0.871±0.040    0.869±0.041    0.892±0.031    0.931±0.023    0.988±0.003    1.000±0.000    1.000±0.000    1.000±0.000    1.000±0.000    0.974±0.006    0.994±0.001
+probe_reach_trend       0.365±0.037    0.376±0.043    0.360±0.048    0.377±0.047    0.660±0.033    0.540±0.047    0.531±0.049    0.531±0.056    0.548±0.053    0.594±0.027    0.529±0.052
+probe_speed             0.790±0.088    0.825±0.057    0.778±0.046    0.361±0.068    0.329±0.079    0.345±0.069    0.327±0.081    0.326±0.081    0.349±0.066    0.502±0.075    0.357±0.062
+probe_vel_change        0.458±0.055    0.453±0.030    0.432±0.046    0.355±0.046    0.386±0.042    0.395±0.035    0.380±0.040    0.386±0.037    0.393±0.033    0.558±0.045    0.384±0.051
+nmi_phase               0.265±0.013    0.268±0.010    0.260±0.014    0.263±0.007    0.263±0.005    0.257±0.005    0.261±0.009    0.261±0.009    0.262±0.006    0.286±0.008    0.247±0.012
+(gru_pred is a one-step predictor, not an autoencoder: its test_mse/r2 are prediction errors on the same windows)
+
+paired contrasts, baseline - canon (seeds common), Holm within the family of all listed tests
+  pca_frame -canon test_mse           n=10 d=-539.4554 CI[-554.9985,-523.9039] p=2.914e-13 wilcox=0.001953 dz=-20.15 holm=1.258e-11
+  pca_frame -canon r2_median          n=10 d=  +0.3916 CI[ +0.3843, +0.3989] p=4.877e-15 wilcox=0.001953 dz=+31.76 holm=2.39e-13
+  pca_frame -canon tv_sil             n=10 d=  -0.0564 CI[ -0.0642, -0.0487] p=2.229e-07 wilcox=0.001953 dz=-4.38 holm=7.579e-06
+  pca_frame -canon probe_phase        n=10 d=  +0.0188 CI[ +0.0000, +0.0373] p=0.09156 wilcox=0.1055 dz=+0.60 holm=0.4578
+  pca_frame -canon probe_speed        n=10 d=  -0.4455 CI[ -0.5046, -0.3794] p=3.146e-07 wilcox=0.001953 dz=-4.21 holm=9.438e-06
+  pca_frame -canon probe_vel_change   n=10 d=  -0.0629 CI[ -0.0870, -0.0339] p=0.001603 wilcox=0.005859 dz=-1.41 holm=0.01763
+  pca_frame -canon probe_reach_trend  n=10 d=  +0.1751 CI[ +0.1416, +0.2143] p=9.852e-06 wilcox=0.001953 dz=+2.80 holm=0.0002364
+  pca_win   -canon test_mse           n=10 d= -60.6226 CI[-74.6855,-48.1965] p=1.606e-05 wilcox=0.001953 dz=-2.63 holm=0.0003373
+  pca_win   -canon r2_median          n=10 d=  +0.1052 CI[ +0.0890, +0.1219] p=7.524e-07 wilcox=0.001953 dz=+3.81 holm=2.032e-05
+  pca_win   -canon tv_sil             n=10 d=  -0.0659 CI[ -0.0737, -0.0584] p=5.977e-08 wilcox=0.001953 dz=-5.10 holm=2.152e-06
+  pca_win   -canon probe_phase        n=10 d=  +0.0217 CI[ +0.0035, +0.0405] p=0.05638 wilcox=0.03711 dz=+0.69 holm=0.3947
+  pca_win   -canon probe_speed        n=10 d=  -0.4615 CI[ -0.5265, -0.3900] p=4.679e-07 wilcox=0.001953 dz=-4.02 holm=1.357e-05
+  pca_win   -canon probe_vel_change   n=10 d=  -0.0719 CI[ -0.1030, -0.0388] p=0.002254 wilcox=0.005859 dz=-1.33 holm=0.02254
+  pca_win   -canon probe_reach_trend  n=10 d=  +0.2950 CI[ +0.2643, +0.3270] p=3.118e-08 wilcox=0.001953 dz=+5.50 holm=1.185e-06
+  mlp_ae    -canon test_mse           n=10 d=-537.1882 CI[-552.6241,-521.7149] p=2.795e-13 wilcox=0.001953 dz=-20.24 holm=1.258e-11
+  mlp_ae    -canon r2_median          n=10 d=  +0.3901 CI[ +0.3827, +0.3975] p=5.679e-15 wilcox=0.001953 dz=+31.23 holm=2.638e-13
+  mlp_ae    -canon tv_sil             n=10 d=  -0.0777 CI[ -0.0836, -0.0707] p=3.325e-09 wilcox=0.001953 dz=-7.09 holm=1.363e-07
+  mlp_ae    -canon probe_phase        n=10 d=  +0.0165 CI[ -0.0012, +0.0342] p=0.1148 wilcox=0.1055 dz=+0.55 holm=0.4578
+  mlp_ae    -canon probe_speed        n=10 d=  -0.4638 CI[ -0.5323, -0.3871] p=7.229e-07 wilcox=0.001953 dz=-3.82 holm=2.024e-05
+  mlp_ae    -canon probe_vel_change   n=10 d=  -0.0779 CI[ -0.1009, -0.0504] p=0.0002603 wilcox=0.003906 dz=-1.83 holm=0.004426
+  mlp_ae    -canon probe_reach_trend  n=10 d=  +0.1659 CI[ +0.1314, +0.2065] p=1.895e-05 wilcox=0.001953 dz=+2.58 holm=0.000379
+  gru_ae    -canon test_mse           n=10 d=-537.4171 CI[-552.8734,-521.9419] p=2.885e-13 wilcox=0.001953 dz=-20.17 holm=1.258e-11
+  gru_ae    -canon r2_median          n=10 d=  +0.3902 CI[ +0.3828, +0.3976] p=5.612e-15 wilcox=0.001953 dz=+31.27 holm=2.638e-13
+  gru_ae    -canon tv_sil             n=10 d=  -0.0747 CI[ -0.0825, -0.0660] p=4.165e-08 wilcox=0.001953 dz=-5.32 holm=1.541e-06
+  gru_ae    -canon probe_phase        n=10 d=  +0.0142 CI[ -0.0022, +0.0306] p=0.1387 wilcox=0.1934 dz=+0.51 holm=0.4578
+  gru_ae    -canon probe_speed        n=10 d=  -0.4647 CI[ -0.5336, -0.3819] p=9.664e-07 wilcox=0.001953 dz=-3.69 holm=2.513e-05
+  gru_ae    -canon probe_vel_change   n=10 d=  -0.0719 CI[ -0.0949, -0.0419] p=0.000609 wilcox=0.003906 dz=-1.63 holm=0.008525
+  gru_ae    -canon probe_reach_trend  n=10 d=  +0.1661 CI[ +0.1303, +0.2074] p=2.256e-05 wilcox=0.001953 dz=+2.52 holm=0.0004287
+  lstm_ae   -canon test_mse           n=10 d=-537.4467 CI[-552.9061,-522.0005] p=2.833e-13 wilcox=0.001953 dz=-20.21 holm=1.258e-11
+  lstm_ae   -canon r2_median          n=10 d=  +0.3902 CI[ +0.3828, +0.3976] p=5.406e-15 wilcox=0.001953 dz=+31.40 holm=2.595e-13
+  lstm_ae   -canon tv_sil             n=10 d=  -0.0691 CI[ -0.0758, -0.0617] p=1.92e-08 wilcox=0.001953 dz=-5.81 holm=7.489e-07
+  lstm_ae   -canon probe_phase        n=10 d=  +0.0211 CI[ +0.0017, +0.0403] p=0.0735 wilcox=0.08398 dz=+0.64 holm=0.441
+  lstm_ae   -canon probe_speed        n=10 d=  -0.4414 CI[ -0.4960, -0.3734] p=2.548e-07 wilcox=0.001953 dz=-4.32 holm=8.407e-06
+  lstm_ae   -canon probe_vel_change   n=10 d=  -0.0647 CI[ -0.0878, -0.0364] p=0.001073 wilcox=0.005859 dz=-1.50 holm=0.01288
+  lstm_ae   -canon probe_reach_trend  n=10 d=  +0.1829 CI[ +0.1473, +0.2240] p=9.924e-06 wilcox=0.001953 dz=+2.79 holm=0.0002364
+  lstm_s2s  -canon test_mse           n=10 d= +44.0279 CI[+29.0241,+56.9996] p=0.0003102 wilcox=0.003906 dz=+1.79 holm=0.004964
+  lstm_s2s  -canon r2_median          n=10 d=  +0.0114 CI[ -0.0002, +0.0226] p=0.09497 wilcox=0.1055 dz=+0.59 holm=0.4578
+  lstm_s2s  -canon tv_sil             n=10 d=  -0.0910 CI[ -0.0992, -0.0822] p=9.354e-09 wilcox=0.001953 dz=-6.30 holm=3.742e-07
+  lstm_s2s  -canon probe_phase        n=10 d=  +0.0245 CI[ +0.0094, +0.0414] p=0.01866 wilcox=0.01367 dz=+0.91 holm=0.1493
+  lstm_s2s  -canon probe_speed        n=10 d=  -0.2881 CI[ -0.3614, -0.2146] p=4.342e-05 wilcox=0.001953 dz=-2.32 holm=0.0007816
+  lstm_s2s  -canon probe_vel_change   n=10 d=  +0.0998 CI[ +0.0655, +0.1317] p=0.0003517 wilcox=0.003906 dz=+1.76 holm=0.005275
+  lstm_s2s  -canon probe_reach_trend  n=10 d=  +0.2292 CI[ +0.1973, +0.2596] p=2.875e-07 wilcox=0.001953 dz=+4.26 holm=9.051e-06
+  gru_pred  -canon test_mse           n=10 d= +22.8396 CI[ +8.5394,+35.0773] p=0.01227 wilcox=0.01953 dz=+0.99 holm=0.1104
+  gru_pred  -canon r2_median          n=10 d=  +0.0763 CI[ +0.0659, +0.0857] p=1.853e-07 wilcox=0.001953 dz=+4.48 holm=6.487e-06
+  gru_pred  -canon tv_sil             n=10 d=  -0.0491 CI[ -0.0573, -0.0408] p=1.39e-06 wilcox=0.001953 dz=-3.54 holm=3.475e-05
+  gru_pred  -canon probe_phase        n=10 d=  +0.0130 CI[ -0.0042, +0.0304] p=0.1973 wilcox=0.2324 dz=+0.44 holm=0.4578
+  gru_pred  -canon probe_speed        n=10 d=  -0.4334 CI[ -0.4931, -0.3719] p=2.828e-07 wilcox=0.001953 dz=-4.27 holm=9.051e-06
+  gru_pred  -canon probe_vel_change   n=10 d=  -0.0736 CI[ -0.1016, -0.0456] p=0.0007833 wilcox=0.001953 dz=-1.57 holm=0.01018
+  gru_pred  -canon probe_reach_trend  n=10 d=  +0.1645 CI[ +0.1304, +0.2019] p=1.389e-05 wilcox=0.001953 dz=+2.68 holm=0.0003056
+
+Spearman correlation between reconstruction R2 and silhouette across all (model, seed) runs listed above:
+  n=100 rho=-0.491 p=2.11e-07
+====================================================================================================
+E2  ONE-STEP-AHEAD PREDICTION ON THE REAL REACH DATA (seeds 1-5; fresh reruns suffix _p; t>=5; standardised units; skill = 1 - MSE/MSE(train-mean))
+n per model: {'w0': 5, 'canon': 5, 'canon_wp1': 5, 'crbm': 5}
+model             pred_skill      pred_mse        test_mse        tv_sil
+w0              -0.072±0.016   1.004±0.093  513.613±27.588   0.146±0.008
+canon           -0.057±0.016   0.989±0.091  525.261±19.895   0.149±0.008
+canon_wp1        0.140±0.021   0.806±0.092  718.394±77.055   0.145±0.007
+crbm             0.081±0.071   0.865±0.142  692.413±26.534   0.132±0.005
+  reference predictor ref_mean_skill           0.000±0.000
+  reference predictor ref_persistence_skill    0.611±0.022
+  reference predictor ref_ar1_ridge_skill      0.695±0.021
+  reference predictor ref_ar5_ridge_skill      0.700±0.020
+  GRU one-step predictor (trained, seeds 1-5)   pred_skill = 0.659±0.022
+  canon     -w0     pred_skill   n=5 d=  +0.0152 CI[ +0.0122, +0.0201] p=0.003172 wilcox=0.0625 dz=+2.83 holm=0.009517
+  canon     -w0     test_mse     n=5 d= +11.6477 CI[ +2.9208,+23.0598] p=0.1135 wilcox=0.125 dz=+0.90 holm=0.1135
+  canon_wp1 -w0     pred_skill   n=5 d=  +0.2127 CI[ +0.1984, +0.2284] p=1.522e-05 wilcox=0.0625 dz=+11.18 holm=0.0001065
+  canon_wp1 -w0     test_mse     n=5 d=+204.7811 CI[+170.0850,+250.5526] p=0.0009294 wilcox=0.0625 dz=+3.92 holm=0.004647
+  crbm      -w0     pred_skill   n=5 d=  +0.1532 CI[ +0.0990, +0.2074] p=0.008025 wilcox=0.0625 dz=+2.19 holm=0.01605
+  crbm      -w0     test_mse     n=5 d=+178.7992 CI[+171.9872,+184.8887] p=1.109e-06 wilcox=0.0625 dz=+21.55 holm=8.875e-06
+  canon_wp1 -canon  pred_skill   n=5 d=  +0.1975 CI[ +0.1820, +0.2150] p=3.017e-05 wilcox=0.0625 dz=+9.41 holm=0.000181
+  canon_wp1 -canon  test_mse     n=5 d=+193.1333 CI[+152.2848,+241.8691] p=0.001855 wilcox=0.0625 dz=+3.27 holm=0.00742
+----------------------------------------------------------------------------------------------------
+E4  SAME-CONFIGURATION RERUN CONTROL FOR ARI (k-means k=10 on stored embeddings, random_state=seed; seeds 1-5)
+  ARI canon vs canon-rerun       0.673±0.041   per-seed [0.615, 0.665, 0.689, 0.727, 0.668]
+  ARI w0 vs w0-rerun             0.663±0.042   per-seed [0.71, 0.598, 0.667, 0.689, 0.652]
+  ARI canon vs w0                0.638±0.036   per-seed [0.601, 0.607, 0.634, 0.683, 0.667]
+  ARI canon-rerun vs w0-rerun    0.636±0.103   per-seed [0.652, 0.466, 0.725, 0.707, 0.63]
+  ARI canon vs w0-rerun          0.658±0.096   per-seed [0.638, 0.507, 0.668, 0.753, 0.724]
+  ARI w0 vs canon-rerun          0.662±0.038   per-seed [0.648, 0.606, 0.687, 0.665, 0.703]

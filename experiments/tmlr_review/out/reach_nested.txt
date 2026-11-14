@@ -1,0 +1,33 @@
+[R2 reach] per-split validation-MSE selection (final-epoch val MSE on the split's validation episodes)
+   canon  selected lr counts {0.3: 0, 1.0: 10, 3.0: 0}; mean val MSE by lr 0.3: 774.0, 1.0: 546.9, 3.0: 919.7
+          per split: s1->1.0 s2->1.0 s3->1.0 s4->1.0 s5->1.0 s6->1.0 s7->1.0 s8->1.0 s9->1.0 s10->1.0
+   w0     selected lr counts {0.3: 0, 1.0: 10, 3.0: 0}; mean val MSE by lr 0.3: 761.4, 1.0: 544.0, 3.0: 997.7
+          per split: s1->1.0 s2->1.0 s3->1.0 s4->1.0 s5->1.0 s6->1.0 s7->1.0 s8->1.0 s9->1.0 s10->1.0
+
+[R2 reach] probe R^2 (mean over 10 splits): fixed paper lr 1.0 vs per-split selected lr
+   canon  phase        fixed 0.786  selected 0.786
+   canon  reach_trend  fixed 0.365  selected 0.365
+   canon  speed        fixed 0.790  selected 0.790
+   w0     phase        fixed 0.779  selected 0.779
+   w0     reach_trend  fixed 0.376  selected 0.376
+   w0     speed        fixed 0.825  selected 0.825
+   test MSE: canon fixed 539.5 selected 539.5; w0 fixed 538.2 selected 538.2
+
+[R2 reach] selected canonical minus selected W'=0 (Holm over 3 probes, episode-cluster p) vs paper-protocol (fixed lr 1.0)
+   selected canon - selected W'=0 [phase]     +0.008 | splits CI[-0.012,+0.028] p=0.497 | episode CI[-0.005,+0.021] p=0.241 Holm=0.483  (fixed-lr: +0.008, p=0.241)
+   selected canon - selected W'=0 [reach_trend] -0.011 | splits CI[-0.039,+0.017] p=0.491 | episode CI[-0.036,+0.013] p=0.374 Holm=0.483  (fixed-lr: -0.011, p=0.374)
+   selected canon - selected W'=0 [speed]     -0.034 | splits CI[-0.085,+0.004] p=0.201 | episode CI[-0.065,-0.008] p=0.0103 Holm=0.0309  (fixed-lr: -0.034, p=0.0103)
+
+[R2 reach] selected canonical minus (stored-lr) baselines, Holm over 12
+   selected canon - pca_win [phase]           -0.022 | splits CI[-0.040,-0.003] p=0.0564 | episode CI[-0.048,+0.004] p=0.0961 Holm=0.384 (fixed: -0.022, Holm 0.384)
+   selected canon - pca_win [reach_trend]     -0.295 | splits CI[-0.327,-0.264] p=3.12e-08 | episode CI[-0.337,-0.253] p=0.0001 Holm=0.0012 (fixed: -0.295, Holm 0.0012)
+   selected canon - pca_win [speed]           +0.462 | splits CI[+0.392,+0.525] p=4.68e-07 | episode CI[+0.414,+0.559] p=0.0001 Holm=0.0012 (fixed: +0.462, Holm 0.0012)
+   selected canon - pca_frame [phase]         -0.019 | splits CI[-0.037,+0.000] p=0.0916 | episode CI[-0.043,+0.005] p=0.124 Holm=0.384 (fixed: -0.019, Holm 0.384)
+   selected canon - pca_frame [reach_trend]   -0.175 | splits CI[-0.213,-0.142] p=9.85e-06 | episode CI[-0.219,-0.129] p=0.0001 Holm=0.0012 (fixed: -0.175, Holm 0.0012)
+   selected canon - pca_frame [speed]         +0.446 | splits CI[+0.381,+0.504] p=3.15e-07 | episode CI[+0.401,+0.534] p=0.0001 Holm=0.0012 (fixed: +0.446, Holm 0.0012)
+   selected canon - mlp_ae [phase]            -0.016 | splits CI[-0.034,+0.001] p=0.115 | episode CI[-0.040,+0.007] p=0.17 Holm=0.384 (fixed: -0.016, Holm 0.384)
+   selected canon - mlp_ae [reach_trend]      -0.166 | splits CI[-0.205,-0.132] p=1.89e-05 | episode CI[-0.207,-0.122] p=0.0001 Holm=0.0012 (fixed: -0.166, Holm 0.0012)
+   selected canon - mlp_ae [speed]            +0.464 | splits CI[+0.389,+0.530] p=7.23e-07 | episode CI[+0.418,+0.559] p=0.0001 Holm=0.0012 (fixed: +0.464, Holm 0.0012)
+   selected canon - gru_ae [phase]            -0.014 | splits CI[-0.030,+0.002] p=0.139 | episode CI[-0.037,+0.008] p=0.224 Holm=0.384 (fixed: -0.014, Holm 0.384)
+   selected canon - gru_ae [reach_trend]      -0.166 | splits CI[-0.205,-0.130] p=2.25e-05 | episode CI[-0.210,-0.120] p=0.0001 Holm=0.0012 (fixed: -0.166, Holm 0.0012)
+   selected canon - gru_ae [speed]            +0.465 | splits CI[+0.386,+0.533] p=9.66e-07 | episode CI[+0.414,+0.570] p=0.0001 Holm=0.0012 (fixed: +0.465, Holm 0.0012)

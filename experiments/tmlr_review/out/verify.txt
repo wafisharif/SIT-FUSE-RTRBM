@@ -1,0 +1,4 @@
+OK   reach speed canon R2 vs paper 0.790: independent 0.79000 vs reported 0.79000 (tol 0.0011)
+OK   c2 seed-42 validation subjects in some reported test set: independent 2.00000 vs reported 2.00000 (tol 0)
+
+FAILED CHECKS: none

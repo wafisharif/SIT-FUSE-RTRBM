@@ -1,0 +1,12 @@
+{
+ "synth:mlp_ae": 0.001,
+ "synth:gru_ae": 0.003,
+ "synth:lstm_ae": 0.003,
+ "synth:lstm_s2s": 0.001,
+ "synth:gru_pred": 0.001,
+ "real:mlp_ae": 0.001,
+ "real:gru_ae": 0.001,
+ "real:lstm_ae": 0.001,
+ "real:lstm_s2s": 0.001,
+ "real:gru_pred": 0.001
+}

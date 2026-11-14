@@ -1,0 +1,14 @@
+{
+ "enc": "pca_frame",
+ "seed": 8,
+ "K": 5,
+ "z_nmi_phase": 0.13354736176700643,
+ "z_nmi_speed": 0.0511370629255474,
+ "z_nmi_reach_trend": 0.022519652032243084,
+ "z_usage_te": 10.0,
+ "z_stability_ari": 0.10424372279499818,
+ "z_final_loss": -10.370877236771069,
+ "sup_acc_phase": 0.4121212121212121,
+ "sup_nmi_phase": 0.4223103236416216,
+ "seconds": 21.40488862991333
+}

@@ -1,0 +1,10 @@
+{
+ "model": "mlp_ae",
+ "seed": 2,
+ "inp": "P",
+ "train": "lt",
+ "n_train": 4000,
+ "n_val": 1600,
+ "lr": 0.001,
+ "val_mse_final": 1.1118314266204834
+}

@@ -16,10 +16,15 @@ logging.disable(logging.CRITICAL)
 matplotlib.use("Agg")
 
 
-DATA_DIR = "data/reach_fixed"
-OUT_DIR = "experiments/paper_figures"
+# Rerun on the pinned, momentum-biased-policy dataset (myosuite==2.12.2,
+# gymnasium==1.2.3, 80-dim observation) -- the old reach_fixed data this
+# script originally pointed at is the pre-pin, 78-dim, pure-random-policy
+# dataset and is stale relative to every other PLOS-track/TMLR-migration
+# result (same reasoning as ablation_rtdbn.py's DATA_DIR comment).
+DATA_DIR = "data/reach_fixed_biased_100"
+OUT_DIR = "experiments/fig1_biased_100"  # new dir, does not overwrite the old (stale-data) paper_figures/ artifacts
 SEQ_LEN = 20
-N_VISIBLE = 78
+N_VISIBLE = 80
 N_HIDDEN = 64
 BATCH_SIZE = 32
 WARMUP_EPOCHS = 15
@@ -28,6 +33,15 @@ EPOCHS = 30
 LR = 0.001
 SEED = 42
 os.makedirs(OUT_DIR, exist_ok=True)
+RESULT_PATH = os.path.join(OUT_DIR, "result.json")
+
+if os.path.exists(RESULT_PATH):
+    import json
+    import sys
+    with open(RESULT_PATH) as f:
+        print("[already complete]")
+        print(json.dumps(json.load(f), indent=2))
+    sys.exit(0)
 
 # Data
 all_files = sorted(glob.glob(os.path.join(DATA_DIR, "episode_*.npy")))
@@ -51,55 +65,135 @@ for fpath in train_files:
     std_scaler.partial_fit(np.load(fpath).astype(np.float32))
 
 
-def load_ds(files, seq_len, use_scaler=scaler):
-    all_data, all_targets = [], []
+def _window_single_trial(data, targets, seq_len):
+    # Windows within one episode only -- never spans two episodes, unlike
+    # init_from_array on a concatenated array (same fix as ablation_rtdbn.py
+    # and the Sept 6 boundary-windowing fix applied to cluster_analysis.py /
+    # train_reach_rtdbn.py / test_evaluation.py).
+    n_timesteps, n_features = data.shape
+    n_sequences = n_timesteps - seq_len + 1
+    sequences = np.zeros((n_sequences, seq_len, n_features), dtype=np.float32)
+    seq_targets = []
+    for i in range(n_sequences):
+        sequences[i] = data[i:i + seq_len]
+        seq_targets.append(targets[i + seq_len - 1])
+    return sequences, np.array(seq_targets)
+
+
+def load_ds(files, seq_len, use_scaler):
+    all_sequences, all_seq_targets = [], []
     for i, fpath in enumerate(files):
         ep = use_scaler.transform(np.load(fpath).astype(np.float32))
         targets = np.array([(i, t) for t in range(len(ep))])
-        all_data.append(ep)
-        all_targets.append(targets)
+        seqs, seq_targets = _window_single_trial(ep, targets, seq_len)
+        all_sequences.append(seqs)
+        all_seq_targets.append(seq_targets)
+    sequences = np.concatenate(all_sequences, axis=0)
+    seq_targets = np.concatenate(all_seq_targets, axis=0)
+    order = np.random.permutation(len(sequences))
+    sequences = sequences[order]
+    seq_targets = seq_targets[order]
     ds = SFTemporalDataset()
-    ds.init_from_array(
-        np.concatenate(all_data), np.concatenate(all_targets),
-        seq_len=seq_len, do_shuffle=True
-    )
+    ds.data_full = sequences
+    ds.targets_full = seq_targets
+    ds.seq_len = seq_len
+    ds.transform = None
     return ds
 
 
-train_ds = load_ds(train_files, SEQ_LEN)
+train_ds = load_ds(train_files, SEQ_LEN, use_scaler=scaler)
 train_ds_std = load_ds(train_files, SEQ_LEN, use_scaler=std_scaler)
 print(f"Train sequences: {len(train_ds)}")
 
-# Model 1: Bernoulli RTRBM
-print("\nTraining Bernoulli RTRBM...")
-torch.manual_seed(SEED)
-m1 = RTRBM(n_visible=N_VISIBLE, n_hidden=N_HIDDEN,
-           steps=1, learning_rate=LR, use_gpu=False)
-m1.fit(train_ds, batch_size=BATCH_SIZE, epochs=EPOCHS)
-bernoulli_history = m1.history["mse"].copy()
-print(f"  Final MSE: {bernoulli_history[-1]:.2f}")
+# ---- Checkpointed per EPOCH, resumable across sandbox wall-clock limits ----
+# Each model object (including its internal SGD optimizer state, since
+# Model.optimizer is a plain attribute pickled along with everything else) is
+# saved to its own file after every single epoch, so a run that gets killed
+# by the sandbox's ~163-178s wall-clock cap loses at most one epoch of work,
+# never a whole model's training.
+import time
+START = time.time()
+TIME_BUDGET_S = 140  # leave headroom under the sandbox's hard cap for save + exit
 
-# Model 2: Gaussian RTRBM
-print("\nTraining Gaussian RTRBM (fixed variance)...")
-torch.manual_seed(SEED)
-m2 = RTGaussianRBM(n_visible=N_VISIBLE, n_hidden=N_HIDDEN,
-                   steps=1, learning_rate=LR, use_gpu=False,
-                   normalize=True, input_normalize=False)
-m2.fit(train_ds, batch_size=BATCH_SIZE, epochs=EPOCHS)
-gaussian_history = m2.history["mse"].copy()
-print(f"  Final MSE: {gaussian_history[-1]:.2f}")
+MODEL_PATH = os.path.join(OUT_DIR, "_model_{name}.pt")
+HIST_PATH = os.path.join(OUT_DIR, "_history_{name}.json")
 
-# Model 3: VarianceGaussian RTRBM
-print("\nTraining RTVarianceGaussianRBM (learned variance)...")
-torch.manual_seed(SEED)
-m3 = RTVarianceGaussianRBM(n_visible=N_VISIBLE, n_hidden=N_HIDDEN,
-                           steps=1, learning_rate=LR, use_gpu=False)
-m3.sigma.requires_grad_(False)
-m3.fit(train_ds_std, batch_size=BATCH_SIZE, epochs=WARMUP_EPOCHS)
-m3.sigma.requires_grad_(True)
-m3.fit(train_ds_std, batch_size=BATCH_SIZE, epochs=FULL_EPOCHS)
-variance_history = m3.history["mse"].copy()
-print(f"  Final MSE: {variance_history[-1]:.2f}")
+
+def train_checkpointed(name, model_ctor, ds, total_epochs, sigma_unfreeze_at=None):
+    """Trains one model in 1-epoch increments, checkpointing after every
+    epoch. Safe to call repeatedly across separate process invocations --
+    picks up exactly where the last call left off."""
+    import json
+    mpath = MODEL_PATH.format(name=name)
+    hpath = HIST_PATH.format(name=name)
+
+    if os.path.exists(hpath):
+        with open(hpath) as f:
+            hist = json.load(f)
+        if hist["epoch"] >= total_epochs:
+            print(f"[skip] {name} already complete at epoch {hist['epoch']}/{total_epochs}, "
+                  f"final MSE {hist['mse'][-1]:.2f}")
+            return hist["mse"]
+        model = torch.load(mpath, map_location="cpu", weights_only=False)
+        start_epoch = hist["epoch"]
+        print(f"[resume] {name} at epoch {start_epoch}/{total_epochs}, "
+              f"last MSE {hist['mse'][-1]:.2f}")
+    else:
+        torch.manual_seed(SEED)
+        model = model_ctor()
+        hist = {"epoch": 0, "mse": []}
+        start_epoch = 0
+        print(f"[start] {name}")
+
+    for epoch in range(start_epoch, total_epochs):
+        if sigma_unfreeze_at is not None:
+            model.sigma.requires_grad_(epoch >= sigma_unfreeze_at)
+        model.fit(ds, batch_size=BATCH_SIZE, epochs=1)
+        hist["epoch"] = epoch + 1
+        hist["mse"].append(float(model.history["mse"][-1]))
+        torch.save(model, mpath)
+        with open(hpath, "w") as f:
+            json.dump(hist, f)
+        elapsed = time.time() - START
+        if elapsed > TIME_BUDGET_S and epoch + 1 < total_epochs:
+            print(f"  [checkpoint] {name} epoch {epoch+1}/{total_epochs} "
+                  f"(MSE {hist['mse'][-1]:.2f}), stopping for time budget "
+                  f"({elapsed:.0f}s elapsed)")
+            return None  # signal: not done yet, caller should stop
+    print(f"  {name} complete: final MSE {hist['mse'][-1]:.2f}")
+    return hist["mse"]
+
+
+bernoulli_history = train_checkpointed(
+    "bernoulli",
+    lambda: RTRBM(n_visible=N_VISIBLE, n_hidden=N_HIDDEN, steps=1,
+                  learning_rate=LR, use_gpu=False),
+    train_ds, EPOCHS)
+if bernoulli_history is None:
+    import sys
+    print("\n[stopping this run -- rerun the script to continue]")
+    sys.exit(0)
+
+gaussian_history = train_checkpointed(
+    "gaussian",
+    lambda: RTGaussianRBM(n_visible=N_VISIBLE, n_hidden=N_HIDDEN, steps=1,
+                          learning_rate=LR, use_gpu=False,
+                          normalize=True, input_normalize=False),
+    train_ds, EPOCHS)
+if gaussian_history is None:
+    import sys
+    print("\n[stopping this run -- rerun the script to continue]")
+    sys.exit(0)
+
+variance_history = train_checkpointed(
+    "variance",
+    lambda: RTVarianceGaussianRBM(n_visible=N_VISIBLE, n_hidden=N_HIDDEN,
+                                  steps=1, learning_rate=LR, use_gpu=False),
+    train_ds_std, EPOCHS, sigma_unfreeze_at=WARMUP_EPOCHS)
+if variance_history is None:
+    import sys
+    print("\n[stopping this run -- rerun the script to continue]")
+    sys.exit(0)
 
 # Plot: all three on one figure
 # NOTE: RTVarianceGaussianRBM (m3) now trains on StandardScaler-scaled data
@@ -150,3 +244,20 @@ print(f"\nSaved: {fpath}")
 print(f"\nFinal MSEs: Bernoulli={bernoulli_history[-1]:.2f}, "
       f"Gaussian={gaussian_history[-1]:.2f}, "
       f"VarianceGaussian={variance_history[-1]:.2f}")
+
+import json
+result = {
+    "data_dir": DATA_DIR,
+    "n_visible": N_VISIBLE,
+    "n_train_sequences": len(train_ds),
+    "bernoulli_first_mse": float(bernoulli_history[0]),
+    "bernoulli_final_mse": float(bernoulli_history[-1]),
+    "gaussian_first_mse": float(gaussian_history[0]),
+    "gaussian_final_mse": float(gaussian_history[-1]),
+    "variance_first_mse": float(variance_history[0]),
+    "variance_final_mse": float(variance_history[-1]),
+}
+with open(RESULT_PATH, "w") as f:
+    json.dump(result, f, indent=2)
+print(f"Saved: {RESULT_PATH}")
+print(json.dumps(result, indent=2))

@@ -1,0 +1,29 @@
+Input size and embedding dimension per model (embedding dimensions read from the stored arrays; windows T=30)
+
+Cohort 1: 66 channels x 30 frames = 1980 input values per window
+   canon_wp1  embedding dim   64  compression  30.9x  per-frame width: 64 hidden units/frame, time-mean
+   w0         embedding dim   64  compression  30.9x  per-frame width: 64 hidden units/frame, time-mean
+   pca_frame  embedding dim   64  compression  30.9x  per-frame width: 64 components/frame, time-mean
+   pca_win    embedding dim   64  compression  30.9x  per-frame width: none (flattened window, 64 components)
+   mlp_ae     embedding dim   64  compression  30.9x  per-frame width: 64 tanh code/frame, time-mean
+   gru_ae     embedding dim   64  compression  30.9x  per-frame width: 64 GRU state/frame, time-mean
+   stats      embedding dim  264  compression   7.5x  per-frame width: 4 statistics per channel
+   window PCA at matched widths (descriptive; split-level mean accuracy, lin / rf; mean fraction of window variance retained) and RTRBM (paper model) minus window PCA, subject-level (no multiplicity correction)
+   PCA window D= 64: lin 0.465  rf 0.515  var nan | RTRBM - PCAwin lin +0.051 [+0.013,+0.088] p=0.00976; rf +0.075 [+0.044,+0.105] p=2e-05
+   PCA window D= 66: lin 0.466  rf 0.512  var 0.927 | RTRBM - PCAwin lin +0.051 [+0.015,+0.086] p=0.00676; rf +0.082 [+0.051,+0.114] p=1e-05
+   PCA window D=264: lin 0.535  rf 0.542  var 0.995 | RTRBM - PCAwin lin -0.012 [-0.051,+0.028] p=0.576; rf +0.066 [+0.020,+0.119] p=0.00675
+   (Stats, 264 dims: lin 0.731 rf 0.649; RTRBM: lin 0.514 rf 0.577)
+
+Cohort 2: 18 channels x 30 frames = 540 input values per window
+   canon_wp1  embedding dim   64  compression   8.4x  per-frame width: 64 hidden units/frame, time-mean
+   w0         embedding dim   64  compression   8.4x  per-frame width: 64 hidden units/frame, time-mean
+   pca_frame  embedding dim   18  compression  30.0x  per-frame width: 18 components/frame, time-mean
+   pca_win    embedding dim   64  compression   8.4x  per-frame width: none (flattened window, 64 components)
+   mlp_ae     embedding dim   64  compression   8.4x  per-frame width: 64 tanh code/frame, time-mean
+   gru_ae     embedding dim   64  compression   8.4x  per-frame width: 64 GRU state/frame, time-mean
+   stats      embedding dim   72  compression   7.5x  per-frame width: 4 statistics per channel
+   window PCA at matched widths (descriptive; split-level mean accuracy, lin / rf; mean fraction of window variance retained) and RTRBM (paper model) minus window PCA, subject-level (no multiplicity correction)
+   PCA window D= 64: lin 0.455  rf 0.559  var nan | RTRBM - PCAwin lin +0.074 [+0.031,+0.123] p=0.0037; rf +0.037 [-0.002,+0.074] p=0.101
+   PCA window D= 18: lin 0.369  rf 0.537  var 0.905 | RTRBM - PCAwin lin +0.151 [+0.085,+0.217] p=0.00266; rf +0.063 [+0.025,+0.098] p=0.0154
+   PCA window D= 72: lin 0.451  rf 0.568  var 0.994 | RTRBM - PCAwin lin +0.078 [+0.036,+0.126] p=0.00183; rf +0.027 [-0.014,+0.064] p=0.222
+   (Stats, 72 dims: lin 0.567 rf 0.649; RTRBM: lin 0.529 rf 0.610)

@@ -1,0 +1,9 @@
+{
+ "model": "pca_frame",
+ "seed": 10,
+ "inp": "S",
+ "train": "all",
+ "n_train": 8000,
+ "n_val": 3200,
+ "val_mse_final": 2.5235362410835904e-11
+}

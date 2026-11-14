@@ -16,6 +16,14 @@ logger = logging.get_logger(__name__)
 class RTRBM(RBM):
     """Single-layer Bernoulli-Bernoulli RTRBM with a recurrent hidden-to-hidden weight."""
 
+    # Max gradient norm applied before each fit_subseries optimizer step; None (default, legacy behaviour) disables clipping.
+    grad_clip_norm = None
+
+    def _clip_gradients(self) -> None:
+        """Clips the global gradient norm to ``grad_clip_norm`` (no-op if None)."""
+        if self.grad_clip_norm is not None:
+            torch.nn.utils.clip_grad_norm_(self.parameters(), max_norm=self.grad_clip_norm)
+
     def __init__(
         self,
         n_visible: int = 128,
@@ -168,6 +176,7 @@ class RTRBM(RBM):
             h_prev, _ = self.hidden_sampling(v_t, h_prev)
 
         total_cost.backward()
+        self._clip_gradients()
         self.optimizer.step()
 
         return total_mse

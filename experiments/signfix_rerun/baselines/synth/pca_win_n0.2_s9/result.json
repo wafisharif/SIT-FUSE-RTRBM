@@ -1,0 +1,14 @@
+{
+ "model": "pca_win",
+ "seed": 9,
+ "dataset": "synth",
+ "lr": null,
+ "val_mse_final": 58.91070556640625,
+ "test_mse": 59.20513153076172,
+ "r2_median": 0.9631645083427429,
+ "r2_neg": 0,
+ "probe_direction_acc": 0.5012345679012346,
+ "probe_direction_train_acc": 0.5439153439153439,
+ "probe_cos_last_r2": 0.9998967598718568,
+ "probe_sin_last_r2": 0.9999260765821263
+}

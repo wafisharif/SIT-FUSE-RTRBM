@@ -1,0 +1,40 @@
+% ===== Table A (reach, W' learning-rate multiplier at base lr 1.0) =====
+$\mathbf{W}'=0$ & $538 \pm 31$ & $0.615 \pm 0.018$ & $0.174 \pm 0.018$ & $0.779 \pm 0.054$ & $0.376 \pm 0.043$ & $0.825 \pm 0.057$ \\
+$\mathbf{W}'$ ($\times0.01$, canonical) & $539 \pm 27$ & $0.608 \pm 0.012$ & $0.170 \pm 0.018$ & $0.786 \pm 0.044$ & $0.365 \pm 0.037$ & $0.790 \pm 0.088$ \\
+$\mathbf{W}'$ ($\times0.1$) & $563 \pm 34$ & $0.637 \pm 0.017$ & $0.166 \pm 0.014$ & $0.795 \pm 0.043$ & $0.382 \pm 0.038$ & $0.854 \pm 0.032$ \\
+$\mathbf{W}'$ ($\times1$) & $724 \pm 67$ & $0.582 \pm 0.034$ & $0.174 \pm 0.013$ & $0.785 \pm 0.057$ & $0.408 \pm 0.058$ & $0.838 \pm 0.040$ \\
+
+% ===== Table B (gait, W' multiplier; mean accuracy over ten splits) =====
+Cohort 1 & linear & 0.470 & 0.496 & -- & 0.514 \\
+Cohort 1 & random forest & 0.515 & 0.542 & -- & 0.577 \\
+Cohort 2 & linear & 0.518 & 0.554 & 0.479 & 0.529 \\
+Cohort 2 & random forest & 0.591 & 0.602 & 0.583 & 0.610 \\
+
+% ===== Table C (frame-shuffle diagnostic, gait): original -> shuffled accuracy (probe fit on original training embeddings); subject-level change with 95% CI =====
+Cohort 1 & RTRBM ($\mathbf{W}'$ $\times1$) & 0.0427 & 0.514$\to$0.511 & -0.000 [-0.005, +0.005] & 0.577$\to$0.573 & +0.001 [-0.009, +0.010] \\
+Cohort 1 & RTRBM ($\mathbf{W}'$ $\times0.01$) & 0.00201 & 0.496$\to$0.496 & +0.000 [-0.000, +0.001] & 0.542$\to$0.542 & +0.000 [-0.002, +0.002] \\
+Cohort 1 & RTRBM $\mathbf{W}'=0$ & 6.18e-08 & 0.470$\to$0.470 & +0.000 [+0.000, +0.000] & 0.515$\to$0.515 & -0.000 [-0.000, +0.000] \\
+Cohort 1 & GRU-AE & 0.0704 & 0.497$\to$0.496 & -0.001 [-0.009, +0.008] & 0.466$\to$0.464 & -0.002 [-0.006, +0.001] \\
+Cohort 1 & PCA window & 0.426 & 0.465$\to$0.471 & +0.006 [+0.002, +0.011] & 0.512$\to$0.463 & -0.041 [-0.062, -0.020] \\
+Cohort 2 & RTRBM ($\mathbf{W}'$ $\times1$) & 0.199 & 0.529$\to$0.465 & -0.060 [-0.096, -0.030] & 0.610$\to$0.511 & -0.087 [-0.120, -0.056] \\
+Cohort 2 & RTRBM ($\mathbf{W}'$ $\times0.01$) & 0.0159 & 0.554$\to$0.550 & -0.004 [-0.009, +0.000] & 0.602$\to$0.600 & -0.002 [-0.006, +0.002] \\
+Cohort 2 & RTRBM $\mathbf{W}'=0$ & 7.24e-08 & 0.517$\to$0.517 & +0.000 [+0.000, +0.000] & 0.591$\to$0.591 & +0.000 [+0.000, +0.000] \\
+Cohort 2 & GRU-AE & 0.0623 & 0.499$\to$0.436 & -0.066 [-0.117, -0.017] & 0.479$\to$0.478 & -0.001 [-0.004, +0.003] \\
+Cohort 2 & PCA window & 0.674 & 0.455$\to$0.429 & -0.024 [-0.048, +0.000] & 0.559$\to$0.411 & -0.142 [-0.175, -0.107] \\
+
+% ===== Table C2 (reach, T=20): probe R^2 original -> shuffled test windows =====
+RTRBM ($\mathbf{W}'$ $\times1$) & 0.135 & 0.785$\to$0.772 & 0.408$\to$0.384 & 0.838$\to$0.831 \\
+RTRBM ($\mathbf{W}'$ $\times0.01$) & 0.00536 & 0.786$\to$0.786 & 0.365$\to$0.365 & 0.790$\to$0.790 \\
+RTRBM $\mathbf{W}'=0$ & 6.9e-08 & 0.779$\to$0.779 & 0.376$\to$0.376 & 0.825$\to$0.825 \\
+GRU-AE & 0.0101 & 0.801$\to$0.800 & 0.531$\to$0.521 & 0.326$\to$0.323 \\
+PCA window & 0.423 & 0.808$\to$0.798 & 0.660$\to$0.341 & 0.329$\to$0.292 \\
+
+% ===== Table D (dimensions) =====
+% Cohort 1: 66 channels x 30 frames = 1980 values; dims {'canon_wp1': 64, 'w0': 64, 'pca_frame': 64, 'pca_win': 64, 'mlp_ae': 64, 'gru_ae': 64, 'stats': 264}
+% window PCA D=64: lin 0.465 rf 0.515 var nan
+% window PCA D=66: lin 0.466 rf 0.512 var 0.9268205046653748
+% window PCA D=264: lin 0.535 rf 0.542 var 0.9947186291217804
+% Cohort 2: 18 channels x 30 frames = 540 values; dims {'canon_wp1': 64, 'w0': 64, 'pca_frame': 18, 'pca_win': 64, 'mlp_ae': 64, 'gru_ae': 64, 'stats': 72}
+% window PCA D=64: lin 0.455 rf 0.559 var nan
+% window PCA D=18: lin 0.369 rf 0.537 var 0.905357402563095
+% window PCA D=72: lin 0.451 rf 0.568 var 0.9942867636680603

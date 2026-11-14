@@ -11,6 +11,8 @@ import learnergy.utils.exception as e
 from learnergy.core import Dataset, Model
 from learnergy.utils import logging
 
+from sit_fuse_rtrbm.temporal.rt_crbm_variance_gaussian_rbm import RTCRBMVarianceGaussianRBM
+from sit_fuse_rtrbm.temporal.rt_gated_variance_gaussian_rbm import RTGatedVarianceGaussianRBM
 from sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm import RTVarianceGaussianRBM
 
 logger = logging.get_logger(__name__)
@@ -19,6 +21,8 @@ logger = logging.get_logger(__name__)
 # Registry of supported RTRBM types, mirroring DBN's MODELS dict.
 RT_MODELS = {
     "variance_gaussian": RTVarianceGaussianRBM,
+    "gated_variance_gaussian": RTGatedVarianceGaussianRBM,
+    "crbm_variance_gaussian": RTCRBMVarianceGaussianRBM,
 }
 
 
@@ -175,6 +179,12 @@ class RTDBN(Model):
         carries no recurrent state). Reduces to the old single-layer
         delegation when n_layers == 1.
         """
+        if self.n_layers > 1 and any(isinstance(m, RTCRBMVarianceGaussianRBM) for m in self.models[:-1]):
+            raise e.ValueError(
+                "Multi-layer sampling is not supported when a lower layer is a CRBM variant "
+                "(its visible_sampling requires a history window)."
+            )
+
         with torch.no_grad():
             current = self.models[-1].sample(
                 n_samples=n_samples, n_steps=n_steps, gibbs_steps=gibbs_steps

@@ -1,0 +1,80 @@
+Study H results (pre-registered: notes/PREREGISTRATION_prediction_objective.md). Reach data, seeds 1-10, lr 0.3, LAM=1 for R1/N1.
+Complete runs per cell: R0=10, N0=10, R1=10, N1=10 ; diverged/missing seeds: {}
+
+Cell means +- sd (n seeds)
+  pred_skill         R0=0.095±0.019  N0=0.153±0.021  R1=0.501±0.016  N1=0.529±0.010
+  test_mse           R0=777.950±28.095  N0=747.662±27.471  R1=658.469±23.623  N1=657.008±25.061
+  probe_reach_trend  R0=0.403±0.048  N0=0.358±0.056  R1=0.407±0.037  N1=0.395±0.062
+  probe_vel_change   R0=0.460±0.045  N0=0.354±0.053  R1=0.359±0.059  N1=0.350±0.049
+  tv_sil             R0=0.168±0.005  N0=0.186±0.008  R1=0.135±0.004  N1=0.143±0.006
+  nmi_phase          R0=0.265±0.010  N0=0.252±0.014  R1=0.260±0.008  N1=0.264±0.009
+  r2_median          R0=0.581±0.019  N0=0.622±0.028  R1=0.547±0.025  N1=0.541±0.027
+  sigma_mean         R0=0.605±0.002  N0=0.600±0.006  R1=0.581±0.003  N1=0.589±0.005
+
+Reference predictors on the same test windows (t>=5; identical across cells, from R1 runs): ref_mean_skill=0.000, ref_persistence_skill=0.614, ref_ar1_ridge_skill=0.697, ref_ar5_ridge_skill=0.702
+  R1 pred_skill minus persistence (paired): {'n': 10, 'mean': -0.1128, 'p': 0.0, 'lo': -0.1165, 'hi': -0.1091}
+  N1 pred_skill minus persistence (paired): {'n': 10, 'mean': -0.0848, 'p': 0.0, 'lo': -0.0906, 'hi': -0.0789}
+
+PREDICTION FAMILY (pred_skill), Holm over 3
+  H-H1 R1-N1               mean=-0.0279 CI[-0.0327,-0.0232] p=1.624e-06 n=10 holm=3.248e-06 CLAIM(one-sided >0)=False
+  H-H2 R1-R0               mean=+0.4057 CI[+0.3866,+0.4239] p=1.532e-11 n=10 holm=4.595e-11 CLAIM(one-sided >0)=True
+  H-H3 (R1-N1)-(R0-N0)     mean=+0.0303 CI[+0.0119,+0.0437] p=0.007052 n=10 holm=0.007052 CLAIM(one-sided >0)=True
+  (two-sided p-values; direction of each effect given by the sign of the mean. H-H1 claim requires mean>0, Holm<.05, CI>0.)
+
+CLUSTERING FAMILY, R1-N1 on order-sensitive probe R2, Holm over 2
+  H-H4 probe_reach_trend    mean=+0.0115 CI[-0.0163,+0.0399] p=0.4691 n=10 holm=0.8811 CLAIM=False
+  H-H4 probe_vel_change     mean=+0.0089 CI[-0.0122,+0.0293] p=0.4405 n=10 holm=0.8811 CLAIM=False
+
+SECONDARY (no claims, unadjusted): R1-N1 and R1-R0 and R0-N0 on all metrics
+  pred_skill         R1-N1 mean=-0.0279 CI[-0.0327,-0.0232] p=1.624e-06 n=10
+                     R1-R0 mean=+0.4057 CI[+0.3866,+0.4239] p=1.532e-11 n=10
+                     R0-N0 mean=-0.0582 CI[-0.0698,-0.0419] p=3.849e-05 n=10
+  test_mse           R1-N1 mean=+1.4616 CI[-4.7578,+7.8654] p=0.6767 n=10
+                     R1-R0 mean=-119.4807 CI[-131.4559,-107.9469] p=1.407e-08 n=10
+                     R0-N0 mean=+30.2881 CI[+20.3079,+40.1186] p=0.0003423 n=10
+  tv_sil             R1-N1 mean=-0.0083 CI[-0.0117,-0.0049] p=0.001586 n=10
+                     R1-R0 mean=-0.0336 CI[-0.0364,-0.0309] p=3.518e-09 n=10
+                     R0-N0 mean=-0.0172 CI[-0.0240,-0.0109] p=0.0009788 n=10
+  nmi_phase          R1-N1 mean=-0.0039 CI[-0.0074,-0.0010] p=0.05595 n=10
+                     R1-R0 mean=-0.0045 CI[-0.0092,+0.0011] p=0.1477 n=10
+                     R0-N0 mean=+0.0129 CI[+0.0057,+0.0206] p=0.01097 n=10
+  r2_median          R1-N1 mean=+0.0061 CI[-0.0024,+0.0133] p=0.1903 n=10
+                     R1-R0 mean=-0.0344 CI[-0.0504,-0.0174] p=0.003628 n=10
+                     R0-N0 mean=-0.0403 CI[-0.0615,-0.0196] p=0.005724 n=10
+  probe_phase        R1-N1 mean=-0.0098 CI[-0.0220,+0.0015] p=0.1545 n=10
+                     R1-R0 mean=-0.0079 CI[-0.0164,+0.0002] p=0.1157 n=10
+                     R0-N0 mean=+0.0040 CI[-0.0077,+0.0167] p=0.5606 n=10
+  probe_reach_mean   R1-N1 mean=-0.0104 CI[-0.0187,-0.0029] p=0.03655 n=10
+                     R1-R0 mean=-0.0079 CI[-0.0158,+0.0004] p=0.102 n=10
+                     R0-N0 mean=+0.0040 CI[-0.0013,+0.0107] p=0.2485 n=10
+  probe_reach_trend  R1-N1 mean=+0.0115 CI[-0.0163,+0.0399] p=0.4691 n=10
+                     R1-R0 mean=+0.0043 CI[-0.0248,+0.0326] p=0.7922 n=10
+                     R0-N0 mean=+0.0444 CI[+0.0005,+0.0938] p=0.1115 n=10
+  probe_speed        R1-N1 mean=+0.1053 CI[+0.0236,+0.1930] p=0.04554 n=10
+                     R1-R0 mean=-0.3499 CI[-0.4180,-0.2826] p=4.541e-06 n=10
+                     R0-N0 mean=+0.3967 CI[+0.3596,+0.4332] p=8.52e-09 n=10
+  probe_vel_change   R1-N1 mean=+0.0089 CI[-0.0122,+0.0293] p=0.4405 n=10
+                     R1-R0 mean=-0.1015 CI[-0.1283,-0.0754] p=5.527e-05 n=10
+                     R0-N0 mean=+0.1058 CI[+0.0793,+0.1317] p=3.817e-05 n=10
+  probe_vel_dir      R1-N1 mean=-0.0474 CI[-0.0739,-0.0226] p=0.007669 n=10
+                     R1-R0 mean=+0.0164 CI[-0.0053,+0.0378] p=0.1896 n=10
+                     R0-N0 mean=-0.0200 CI[-0.0448,+0.0054] p=0.1714 n=10
+  probe_qvel_last    R1-N1 mean=-0.0224 CI[-0.0363,-0.0084] p=0.01458 n=10
+                     R1-R0 mean=-0.0080 CI[-0.0228,+0.0080] p=0.3565 n=10
+                     R0-N0 mean=+0.0060 CI[-0.0041,+0.0171] p=0.3209 n=10
+
+REPLICATION CHECK: R0 vs Study F canon_wp1 (lr 0.3), same seeds (expected near-identical; differences = RNG/implementation path)
+  test_mse           R0 mean=777.950  F1 mean=775.521  mean|diff|=4.854
+  pred_skill         R0 mean=0.095  F1 mean=0.092  mean|diff|=0.008
+  probe_reach_trend  R0 mean=0.403  F1 mean=0.416  mean|diff|=0.030
+  tv_sil             R0 mean=0.168  F1 mean=0.168  mean|diff|=0.005
+
+SENSITIVITY LAM (report only; seeds 1-5; LAM=0 and 1 are the main-study runs on the same seeds). Cells: pred_skill | tv_sil | probe_speed | probe_vel_change
+  LAM=0    R(n=5): 0.105|0.168|0.847|0.452   N(n=5): 0.158|0.185|0.443|0.353
+            R-N pred_skill per seed: -0.055, -0.076, -0.070, -0.069, +0.007  (R<N in 4/5 seeds)
+  LAM=0.1  R(n=5): 0.343|0.167|0.800|0.433   N(n=5): 0.379|0.177|0.519|0.401
+            R-N pred_skill per seed: -0.033, -0.014, -0.044, -0.048, -0.042  (R<N in 5/5 seeds)
+  LAM=1    R(n=5): 0.499|0.134|0.497|0.352   N(n=5): 0.527|0.144|0.379|0.335
+            R-N pred_skill per seed: -0.015, -0.025, -0.042, -0.030, -0.032  (R<N in 5/5 seeds)
+  LAM=10   R(n=5): 0.568|0.099|0.375|0.348   N(n=5): 0.615|0.122|0.399|0.386
+            R-N pred_skill per seed: -0.049, -0.038, -0.053, -0.050, -0.049  (R<N in 5/5 seeds)

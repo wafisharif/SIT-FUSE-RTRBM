@@ -1,0 +1,70 @@
+MODEL=canon_wp1 SEED=11 LR_OVERRIDE=0.1 experiments/signfix_rerun/imu_run.py
+MODEL=w0 SEED=11 LR_OVERRIDE=0.1 experiments/signfix_rerun/imu_run.py
+MODEL=canon SEED=11 LR_OVERRIDE=0.1 experiments/signfix_rerun/imu_run.py
+MODEL=pca_frame SEED=11 experiments/signfix_rerun/imu_run.py
+MODEL=pca_win SEED=11 experiments/signfix_rerun/imu_run.py
+MODEL=mlp_ae SEED=11 experiments/signfix_rerun/imu_run.py
+MODEL=gru_ae SEED=11 experiments/signfix_rerun/imu_run.py
+MODEL=canon_wp1 SEED=12 LR_OVERRIDE=0.1 experiments/signfix_rerun/imu_run.py
+MODEL=w0 SEED=12 LR_OVERRIDE=0.1 experiments/signfix_rerun/imu_run.py
+MODEL=canon SEED=12 LR_OVERRIDE=0.1 experiments/signfix_rerun/imu_run.py
+MODEL=pca_frame SEED=12 experiments/signfix_rerun/imu_run.py
+MODEL=pca_win SEED=12 experiments/signfix_rerun/imu_run.py
+MODEL=mlp_ae SEED=12 experiments/signfix_rerun/imu_run.py
+MODEL=gru_ae SEED=12 experiments/signfix_rerun/imu_run.py
+MODEL=canon_wp1 SEED=13 LR_OVERRIDE=0.1 experiments/signfix_rerun/imu_run.py
+MODEL=w0 SEED=13 LR_OVERRIDE=0.1 experiments/signfix_rerun/imu_run.py
+MODEL=canon SEED=13 LR_OVERRIDE=0.1 experiments/signfix_rerun/imu_run.py
+MODEL=pca_frame SEED=13 experiments/signfix_rerun/imu_run.py
+MODEL=pca_win SEED=13 experiments/signfix_rerun/imu_run.py
+MODEL=mlp_ae SEED=13 experiments/signfix_rerun/imu_run.py
+MODEL=gru_ae SEED=13 experiments/signfix_rerun/imu_run.py
+MODEL=canon_wp1 SEED=14 LR_OVERRIDE=0.1 experiments/signfix_rerun/imu_run.py
+MODEL=w0 SEED=14 LR_OVERRIDE=0.1 experiments/signfix_rerun/imu_run.py
+MODEL=canon SEED=14 LR_OVERRIDE=0.1 experiments/signfix_rerun/imu_run.py
+MODEL=pca_frame SEED=14 experiments/signfix_rerun/imu_run.py
+MODEL=pca_win SEED=14 experiments/signfix_rerun/imu_run.py
+MODEL=mlp_ae SEED=14 experiments/signfix_rerun/imu_run.py
+MODEL=gru_ae SEED=14 experiments/signfix_rerun/imu_run.py
+MODEL=canon_wp1 SEED=15 LR_OVERRIDE=0.1 experiments/signfix_rerun/imu_run.py
+MODEL=w0 SEED=15 LR_OVERRIDE=0.1 experiments/signfix_rerun/imu_run.py
+MODEL=canon SEED=15 LR_OVERRIDE=0.1 experiments/signfix_rerun/imu_run.py
+MODEL=pca_frame SEED=15 experiments/signfix_rerun/imu_run.py
+MODEL=pca_win SEED=15 experiments/signfix_rerun/imu_run.py
+MODEL=mlp_ae SEED=15 experiments/signfix_rerun/imu_run.py
+MODEL=gru_ae SEED=15 experiments/signfix_rerun/imu_run.py
+MODEL=canon_wp1 SEED=16 LR_OVERRIDE=0.1 experiments/signfix_rerun/imu_run.py
+MODEL=w0 SEED=16 LR_OVERRIDE=0.1 experiments/signfix_rerun/imu_run.py
+MODEL=canon SEED=16 LR_OVERRIDE=0.1 experiments/signfix_rerun/imu_run.py
+MODEL=pca_frame SEED=16 experiments/signfix_rerun/imu_run.py
+MODEL=pca_win SEED=16 experiments/signfix_rerun/imu_run.py
+MODEL=mlp_ae SEED=16 experiments/signfix_rerun/imu_run.py
+MODEL=gru_ae SEED=16 experiments/signfix_rerun/imu_run.py
+MODEL=canon_wp1 SEED=17 LR_OVERRIDE=0.1 experiments/signfix_rerun/imu_run.py
+MODEL=w0 SEED=17 LR_OVERRIDE=0.1 experiments/signfix_rerun/imu_run.py
+MODEL=canon SEED=17 LR_OVERRIDE=0.1 experiments/signfix_rerun/imu_run.py
+MODEL=pca_frame SEED=17 experiments/signfix_rerun/imu_run.py
+MODEL=pca_win SEED=17 experiments/signfix_rerun/imu_run.py
+MODEL=mlp_ae SEED=17 experiments/signfix_rerun/imu_run.py
+MODEL=gru_ae SEED=17 experiments/signfix_rerun/imu_run.py
+MODEL=canon_wp1 SEED=18 LR_OVERRIDE=0.1 experiments/signfix_rerun/imu_run.py
+MODEL=w0 SEED=18 LR_OVERRIDE=0.1 experiments/signfix_rerun/imu_run.py
+MODEL=canon SEED=18 LR_OVERRIDE=0.1 experiments/signfix_rerun/imu_run.py
+MODEL=pca_frame SEED=18 experiments/signfix_rerun/imu_run.py
+MODEL=pca_win SEED=18 experiments/signfix_rerun/imu_run.py
+MODEL=mlp_ae SEED=18 experiments/signfix_rerun/imu_run.py
+MODEL=gru_ae SEED=18 experiments/signfix_rerun/imu_run.py
+MODEL=canon_wp1 SEED=19 LR_OVERRIDE=0.1 experiments/signfix_rerun/imu_run.py
+MODEL=w0 SEED=19 LR_OVERRIDE=0.1 experiments/signfix_rerun/imu_run.py
+MODEL=canon SEED=19 LR_OVERRIDE=0.1 experiments/signfix_rerun/imu_run.py
+MODEL=pca_frame SEED=19 experiments/signfix_rerun/imu_run.py
+MODEL=pca_win SEED=19 experiments/signfix_rerun/imu_run.py
+MODEL=mlp_ae SEED=19 experiments/signfix_rerun/imu_run.py
+MODEL=gru_ae SEED=19 experiments/signfix_rerun/imu_run.py
+MODEL=canon_wp1 SEED=20 LR_OVERRIDE=0.1 experiments/signfix_rerun/imu_run.py
+MODEL=w0 SEED=20 LR_OVERRIDE=0.1 experiments/signfix_rerun/imu_run.py
+MODEL=canon SEED=20 LR_OVERRIDE=0.1 experiments/signfix_rerun/imu_run.py
+MODEL=pca_frame SEED=20 experiments/signfix_rerun/imu_run.py
+MODEL=pca_win SEED=20 experiments/signfix_rerun/imu_run.py
+MODEL=mlp_ae SEED=20 experiments/signfix_rerun/imu_run.py
+MODEL=gru_ae SEED=20 experiments/signfix_rerun/imu_run.py

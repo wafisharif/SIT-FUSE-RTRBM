@@ -1,0 +1,5 @@
+MODEL=gru_pred SEED=11 KEEP=1 experiments/signfix_rerun/baseline_run.py
+MODEL=gru_pred SEED=12 KEEP=1 experiments/signfix_rerun/baseline_run.py
+MODEL=gru_pred SEED=13 KEEP=1 experiments/signfix_rerun/baseline_run.py
+MODEL=gru_pred SEED=14 KEEP=1 experiments/signfix_rerun/baseline_run.py
+MODEL=gru_pred SEED=15 KEEP=1 experiments/signfix_rerun/baseline_run.py

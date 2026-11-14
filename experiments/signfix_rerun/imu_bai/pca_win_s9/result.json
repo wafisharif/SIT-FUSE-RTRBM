@@ -1,0 +1,12 @@
+{
+ "model": "pca_win",
+ "seed": 9,
+ "n_train": 25841,
+ "n_val": 5116,
+ "n_test": 5139,
+ "lr": null,
+ "val_mse_final": 7.14583683013916,
+ "test_mse": 6.525623798370361,
+ "r2_median": 0.9881856441497803,
+ "r2_neg": 0
+}

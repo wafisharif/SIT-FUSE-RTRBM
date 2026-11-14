@@ -1,0 +1,1 @@
+{"model": "full03", "seed": 1, "mask": "", "diverged": true, "epoch": 0, "error": "Expected p_in >= 0 && p_in <= 1 to be true, but got false.  (Could this error message be improved?  If so, please report"}

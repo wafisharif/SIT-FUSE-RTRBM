@@ -1,0 +1,12 @@
+{
+ "model": "pca_frame",
+ "seed": 4,
+ "n_train": 14554,
+ "n_val": 2880,
+ "n_test": 2662,
+ "lr": null,
+ "val_mse_final": 1.0717258192016743e-06,
+ "test_mse": 5.011519533582032e-06,
+ "r2_median": 1.0,
+ "r2_neg": 0
+}

@@ -1,0 +1,7 @@
+{
+ "model": "gru_clf",
+ "seed": 4,
+ "dataset": "synth",
+ "noise": 0.5,
+ "probe_direction_acc": 1.0
+}

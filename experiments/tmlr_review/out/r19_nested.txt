@@ -1,0 +1,82 @@
+====================================================================================================
+Cohort 1 (splits 11-20)
+  RTRBM x0.01 selected lr counts {0.1: 6, 0.3: 4}; mean final val MSE by lr 0.1: 1295, 0.3: 1320
+      per split: s11->0.1 s12->0.3 s13->0.1 s14->0.3 s15->0.1 s16->0.1 s17->0.1 s18->0.3 s19->0.3 s20->0.1
+  RTRBM W'=0  selected lr counts {0.1: 7, 0.3: 3}; mean final val MSE by lr 0.1: 1293, 0.3: 1319
+      per split: s11->0.3 s12->0.1 s13->0.1 s14->0.3 s15->0.1 s16->0.1 s17->0.1 s18->0.1 s19->0.1 s20->0.3
+  MLP-AE      selected lr counts {0.001: 10, 0.003: 0}; mean final val MSE by lr 0.001: 85.66, 0.003: 119.1
+      per split: s11->0.001 s12->0.001 s13->0.001 s14->0.001 s15->0.001 s16->0.001 s17->0.001 s18->0.001 s19->0.001 s20->0.001
+  GRU-AE      selected lr counts {0.001: 10, 0.003: 0}; mean final val MSE by lr 0.001: 66.69, 0.003: 100.3
+      per split: s11->0.001 s12->0.001 s13->0.001 s14->0.001 s15->0.001 s16->0.001 s17->0.001 s18->0.001 s19->0.001 s20->0.001
+
+  split-level mean accuracy, fixed protocol (paper lr) -> per-split selected lr
+    RTRBM x0.01 lin fixed 0.496  selected 0.506
+    RTRBM x0.01 rf  fixed 0.542  selected 0.559
+    RTRBM W'=0  lin fixed 0.470  selected 0.498
+    RTRBM W'=0  rf  fixed 0.515  selected 0.531
+    MLP-AE      lin fixed 0.503  selected 0.503
+    MLP-AE      rf  fixed 0.463  selected 0.463
+    GRU-AE      lin fixed 0.497  selected 0.497
+    GRU-AE      rf  fixed 0.466  selected 0.466
+
+  (i) selected RTRBM minus learned baselines, probe lin (Holm over 4)
+     RTRBM - PCA frame            subject-level +0.008 CI[-0.025,+0.042] perm p=0.6561 Holm=1
+     RTRBM - PCA window           subject-level +0.037 CI[+0.003,+0.069] perm p=0.03266 Holm=0.1306
+     RTRBM - MLP-AE               subject-level +0.006 CI[-0.023,+0.037] perm p=0.6885 Holm=1
+     RTRBM - GRU-AE               subject-level +0.012 CI[-0.020,+0.045] perm p=0.4822 Holm=1
+
+  (i) selected RTRBM minus learned baselines, probe rf (Holm over 4)
+     RTRBM - PCA frame            subject-level +0.112 CI[+0.088,+0.137] perm p=1e-05 Holm=4e-05
+     RTRBM - PCA window           subject-level +0.057 CI[+0.034,+0.081] perm p=3e-05 Holm=4e-05
+     RTRBM - MLP-AE               subject-level +0.096 CI[+0.070,+0.122] perm p=1e-05 Holm=4e-05
+     RTRBM - GRU-AE               subject-level +0.096 CI[+0.068,+0.124] perm p=1e-05 Holm=4e-05
+
+  (ii) selected RTRBM minus selected W'=0 (Holm over 2 probes)
+     RTRBM - W'=0 [lin]           subject-level +0.011 CI[-0.014,+0.038] perm p=0.401 Holm=0.401
+     RTRBM - W'=0 [rf]            subject-level +0.029 CI[+0.002,+0.054] perm p=0.03902 Holm=0.07804
+
+  (iii) Stats minus selected RTRBM (Holm shown over this cohort's 2 probes; paper-level over 4 cells below)
+     Stats - RTRBM [lin]          subject-level +0.217 CI[+0.163,+0.269] perm p=1e-05 Holm=2e-05
+     Stats - RTRBM [rf]           subject-level +0.098 CI[+0.059,+0.136] perm p=2e-05 Holm=2e-05
+====================================================================================================
+Cohort 2 (splits 1-10)
+  RTRBM x0.01 selected lr counts {0.03: 2, 0.1: 7, 0.3: 1}; mean final val MSE by lr 0.03: 118.2, 0.1: 115.9, 0.3: 122.8
+      per split: s1->0.1 s2->0.1 s3->0.1 s4->0.1 s5->0.1 s6->0.1 s7->0.03 s8->0.1 s9->0.03 s10->0.3
+  RTRBM W'=0  selected lr counts {0.03: 3, 0.1: 5, 0.3: 2}; mean final val MSE by lr 0.03: 120.5, 0.1: 118.1, 0.3: 123.5
+      per split: s1->0.1 s2->0.1 s3->0.3 s4->0.1 s5->0.1 s6->0.03 s7->0.03 s8->0.03 s9->0.3 s10->0.1
+  MLP-AE      selected lr counts {0.001: 10, 0.003: 0}; mean final val MSE by lr 0.001: 0.2032, 0.003: 0.3797
+      per split: s1->0.001 s2->0.001 s3->0.001 s4->0.001 s5->0.001 s6->0.001 s7->0.001 s8->0.001 s9->0.001 s10->0.001
+  GRU-AE      selected lr counts {0.001: 9, 0.003: 1}; mean final val MSE by lr 0.001: 0.1039, 0.003: 0.1478
+      per split: s1->0.001 s2->0.001 s3->0.001 s4->0.001 s5->0.001 s6->0.001 s7->0.003 s8->0.001 s9->0.001 s10->0.001
+
+  split-level mean accuracy, fixed protocol (paper lr) -> per-split selected lr
+    RTRBM x0.01 lin fixed 0.554  selected 0.484
+    RTRBM x0.01 rf  fixed 0.602  selected 0.566
+    RTRBM W'=0  lin fixed 0.518  selected 0.506
+    RTRBM W'=0  rf  fixed 0.591  selected 0.579
+    MLP-AE      lin fixed 0.445  selected 0.445
+    MLP-AE      rf  fixed 0.498  selected 0.498
+    GRU-AE      lin fixed 0.499  selected 0.504
+    GRU-AE      rf  fixed 0.479  selected 0.481
+
+  (i) selected RTRBM minus learned baselines, probe lin (Holm over 4)
+     RTRBM - PCA frame            subject-level +0.044 CI[-0.001,+0.084] perm p=0.0848 Holm=0.3392
+     RTRBM - PCA window           subject-level +0.024 CI[-0.032,+0.067] perm p=0.4007 Holm=0.8015
+     RTRBM - MLP-AE               subject-level +0.034 CI[-0.012,+0.073] perm p=0.1791 Holm=0.5374
+     RTRBM - GRU-AE               subject-level -0.024 CI[-0.101,+0.046] perm p=0.5827 Holm=0.8015
+
+  (i) selected RTRBM minus learned baselines, probe rf (Holm over 4)
+     RTRBM - PCA frame            subject-level +0.161 CI[+0.106,+0.220] perm p=0.00092 Holm=0.00368
+     RTRBM - PCA window           subject-level +0.008 CI[-0.045,+0.059] perm p=0.7827 Holm=0.7827
+     RTRBM - MLP-AE               subject-level +0.079 CI[+0.024,+0.133] perm p=0.02581 Holm=0.05162
+     RTRBM - GRU-AE               subject-level +0.091 CI[+0.040,+0.148] perm p=0.00644 Holm=0.01932
+
+  (ii) selected RTRBM minus selected W'=0 (Holm over 2 probes)
+     RTRBM - W'=0 [lin]           subject-level -0.034 CI[-0.091,+0.015] perm p=0.3028 Holm=0.6055
+     RTRBM - W'=0 [rf]            subject-level -0.009 CI[-0.037,+0.016] perm p=0.5953 Holm=0.6055
+
+  (iii) Stats minus selected RTRBM (Holm shown over this cohort's 2 probes; paper-level over 4 cells below)
+     Stats - RTRBM [lin]          subject-level +0.089 CI[+0.030,+0.159] perm p=0.02149 Holm=0.02149
+     Stats - RTRBM [rf]           subject-level +0.102 CI[+0.046,+0.165] perm p=0.00578 Holm=0.01156
+
+(iii) Stats minus selected RTRBM, Holm over the four cohort x probe cells: c1-lin: p=1e-05 Holm=4e-05, c1-rf: p=2e-05 Holm=6e-05, c2-lin: p=0.02149 Holm=0.02149, c2-rf: p=0.00578 Holm=0.01156

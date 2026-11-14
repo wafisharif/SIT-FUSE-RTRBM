@@ -1,0 +1,12 @@
+{
+ "model": "canon",
+ "seed": 11,
+ "inp": "P",
+ "train": "all",
+ "n_train": 8000,
+ "n_val": 3200,
+ "lr": 0.3,
+ "train_mse_final": 136.69041442871094,
+ "val_mse_final": 1311.202392578125,
+ "sigma_mean": 0.4509926736354828
+}

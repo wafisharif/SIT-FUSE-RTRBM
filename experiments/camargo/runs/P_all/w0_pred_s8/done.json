@@ -1,0 +1,12 @@
+{
+ "model": "w0_pred",
+ "seed": 8,
+ "inp": "P",
+ "train": "all",
+ "n_train": 8000,
+ "n_val": 3200,
+ "lr": 0.3,
+ "train_mse_final": 109.00655364990234,
+ "val_mse_final": 175.8161163330078,
+ "sigma_mean": 0.5525469183921814
+}

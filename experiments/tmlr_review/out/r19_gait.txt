@@ -1,0 +1,94 @@
+====================================================================================================
+Cohort 1 (splits 11-20)
+  split-level accuracy, mean (SD over splits):
+    RTRBM (x0.01)  linear 0.496 (0.035)   RF 0.542 (0.025)
+    W'=0           linear 0.470 (0.040)   RF 0.515 (0.033)
+    PCA frame      linear 0.504 (0.051)   RF 0.456 (0.023)
+    PCA window     linear 0.465 (0.033)   RF 0.515 (0.026)
+    MLP-AE         linear 0.503 (0.031)   RF 0.463 (0.048)
+    GRU-AE         linear 0.497 (0.035)   RF 0.466 (0.039)
+    Stats          linear 0.731 (0.050)   RF 0.649 (0.050)
+    RTRBM (x1)     linear 0.514 (0.047)   RF 0.577 (0.048)
+  subject-level accuracy, mean (SD over subjects):
+    RTRBM (x0.01)  linear 0.512 (0.128)   RF 0.554 (0.114)   n=48
+    W'=0           linear 0.477 (0.139)   RF 0.528 (0.111)   n=48
+    PCA frame      linear 0.509 (0.158)   RF 0.460 (0.104)   n=48
+    PCA window     linear 0.480 (0.152)   RF 0.514 (0.113)   n=48
+    MLP-AE         linear 0.511 (0.151)   RF 0.476 (0.130)   n=48
+    GRU-AE         linear 0.505 (0.153)   RF 0.475 (0.116)   n=48
+    Stats          linear 0.734 (0.182)   RF 0.669 (0.155)   n=48
+    RTRBM (x1)     linear 0.531 (0.148)   RF 0.589 (0.128)   n=48
+  [fixed x0.01] (i) lin canon - PCA frame  +0.002 CI[-0.030,+0.036] perm p=0.9017 Holm=1 | split-level -0.008 [-0.036,+0.021]
+  [fixed x0.01] (i) lin canon - PCA window +0.031 CI[-0.004,+0.065] perm p=0.08586 Holm=0.3434 | split-level +0.031 [-0.003,+0.065]
+  [fixed x0.01] (i) lin canon - MLP-AE     +0.001 CI[-0.030,+0.033] perm p=0.9747 Holm=1 | split-level -0.007 [-0.041,+0.028]
+  [fixed x0.01] (i) lin canon - GRU-AE     +0.006 CI[-0.026,+0.040] perm p=0.7232 Holm=1 | split-level -0.000 [-0.033,+0.034]
+  [fixed x0.01] (i) rf  canon - PCA frame  +0.094 CI[+0.067,+0.122] perm p=1e-05 Holm=4e-05 | split-level +0.086 [+0.062,+0.110]
+  [fixed x0.01] (i) rf  canon - PCA window +0.039 CI[+0.015,+0.063] perm p=0.00285 Holm=0.00285 | split-level +0.026 [+0.002,+0.051]
+  [fixed x0.01] (i) rf  canon - MLP-AE     +0.078 CI[+0.050,+0.106] perm p=1e-05 Holm=4e-05 | split-level +0.079 [+0.053,+0.105]
+  [fixed x0.01] (i) rf  canon - GRU-AE     +0.078 CI[+0.049,+0.108] perm p=2e-05 Holm=4e-05 | split-level +0.075 [+0.047,+0.104]
+  [fixed x0.01] (ii) lin canon - W'=0 +0.035 CI[+0.012,+0.058] perm p=0.0051 Holm=0.0102
+  [fixed x0.01] (ii) rf  canon - W'=0 +0.025 CI[+0.006,+0.044] perm p=0.01404 Holm=0.01404
+  label-free multiplier selection by validation MSE, per split: s11->0.01 s12->0.01 s13->0.01 s14->1.0 s15->0.01 s16->0.01 s17->0.01 s18->0.01 s19->1.0 s20->0.01   counts {0.01: 8, 1.0: 2}
+    selected-multiplier RTRBM split-level mean lin: 0.496
+    selected-multiplier RTRBM split-level mean rf: 0.546
+  [per-split multiplier] (i) lin canon - PCA frame  +0.001 CI[-0.034,+0.036] perm p=0.9762 Holm=1 | split-level -0.008 [-0.037,+0.022]
+  [per-split multiplier] (i) lin canon - PCA window +0.030 CI[-0.004,+0.062] perm p=0.09245 Holm=0.3698 | split-level +0.031 [+0.001,+0.062]
+  [per-split multiplier] (i) lin canon - MLP-AE     -0.001 CI[-0.033,+0.032] perm p=0.9503 Holm=1 | split-level -0.007 [-0.040,+0.027]
+  [per-split multiplier] (i) lin canon - GRU-AE     +0.005 CI[-0.031,+0.040] perm p=0.8092 Holm=1 | split-level -0.000 [-0.033,+0.035]
+  [per-split multiplier] (i) rf  canon - PCA frame  +0.101 CI[+0.074,+0.127] perm p=1e-05 Holm=4e-05 | split-level +0.091 [+0.066,+0.114]
+  [per-split multiplier] (i) rf  canon - PCA window +0.046 CI[+0.022,+0.069] perm p=0.00053 Holm=0.00053 | split-level +0.031 [+0.007,+0.055]
+  [per-split multiplier] (i) rf  canon - MLP-AE     +0.085 CI[+0.056,+0.113] perm p=1e-05 Holm=4e-05 | split-level +0.084 [+0.058,+0.108]
+  [per-split multiplier] (i) rf  canon - GRU-AE     +0.085 CI[+0.059,+0.112] perm p=1e-05 Holm=4e-05 | split-level +0.080 [+0.054,+0.106]
+  [per-split multiplier] (ii) lin canon - W'=0 +0.033 CI[+0.009,+0.059] perm p=0.01254 Holm=0.01254
+  [per-split multiplier] (ii) rf  canon - W'=0 +0.032 CI[+0.013,+0.051] perm p=0.00229 Holm=0.00458
+====================================================================================================
+Cohort 2 (splits 1-10)
+  split-level accuracy, mean (SD over splits):
+    RTRBM (x0.01)  linear 0.554 (0.085)   RF 0.602 (0.090)
+    W'=0           linear 0.518 (0.066)   RF 0.591 (0.115)
+    PCA frame      linear 0.437 (0.077)   RF 0.413 (0.079)
+    PCA window     linear 0.455 (0.080)   RF 0.559 (0.073)
+    MLP-AE         linear 0.445 (0.085)   RF 0.498 (0.103)
+    GRU-AE         linear 0.499 (0.093)   RF 0.479 (0.077)
+    Stats          linear 0.567 (0.080)   RF 0.649 (0.070)
+    RTRBM (x1)     linear 0.529 (0.072)   RF 0.610 (0.088)
+  subject-level accuracy, mean (SD over subjects):
+    RTRBM (x0.01)  linear 0.557 (0.117)   RF 0.588 (0.135)   n=11
+    W'=0           linear 0.523 (0.122)   RF 0.587 (0.134)   n=11
+    PCA frame      linear 0.427 (0.104)   RF 0.400 (0.107)   n=11
+    PCA window     linear 0.447 (0.108)   RF 0.554 (0.107)   n=11
+    MLP-AE         linear 0.438 (0.104)   RF 0.482 (0.120)   n=11
+    GRU-AE         linear 0.493 (0.133)   RF 0.469 (0.105)   n=11
+    Stats          linear 0.561 (0.126)   RF 0.664 (0.163)   n=11
+    RTRBM (x1)     linear 0.522 (0.097)   RF 0.591 (0.152)   n=11
+  [fixed x0.01] (i) lin canon - PCA frame  +0.130 CI[+0.090,+0.174] perm p=0.00092 Holm=0.00368 | split-level +0.117 [+0.086,+0.159]
+  [fixed x0.01] (i) lin canon - PCA window +0.110 CI[+0.068,+0.160] perm p=0.00092 Holm=0.00368 | split-level +0.099 [+0.070,+0.135]
+  [fixed x0.01] (i) lin canon - MLP-AE     +0.119 CI[+0.077,+0.170] perm p=0.00092 Holm=0.00368 | split-level +0.108 [+0.081,+0.144]
+  [fixed x0.01] (i) lin canon - GRU-AE     +0.065 CI[+0.016,+0.117] perm p=0.03713 Holm=0.03713 | split-level +0.054 [+0.019,+0.096]
+  [fixed x0.01] (i) rf  canon - PCA frame  +0.187 CI[+0.148,+0.226] perm p=0.00092 Holm=0.00368 | split-level +0.189 [+0.135,+0.239]
+  [fixed x0.01] (i) rf  canon - PCA window +0.034 CI[+0.001,+0.067] perm p=0.1001 Holm=0.1001 | split-level +0.043 [+0.009,+0.075]
+  [fixed x0.01] (i) rf  canon - MLP-AE     +0.105 CI[+0.062,+0.144] perm p=0.00275 Holm=0.0055 | split-level +0.104 [+0.064,+0.144]
+  [fixed x0.01] (i) rf  canon - GRU-AE     +0.119 CI[+0.079,+0.159] perm p=0.00092 Holm=0.00368 | split-level +0.123 [+0.069,+0.174]
+  [fixed x0.01] (ii) lin canon - W'=0 +0.035 CI[-0.022,+0.099] perm p=0.3368 Holm=0.6735
+  [fixed x0.01] (ii) rf  canon - W'=0 +0.001 CI[-0.028,+0.025] perm p=0.9538 Holm=0.9538
+  label-free multiplier selection by validation MSE, per split: s1->0.1 s2->1.0 s3->1.0 s4->0.1 s5->1.0 s6->1.0 s7->1.0 s8->1.0 s9->1.0 s10->1.0   counts {0.01: 0, 0.1: 2, 1.0: 8}
+    selected-multiplier RTRBM split-level mean lin: 0.511
+    selected-multiplier RTRBM split-level mean rf: 0.604
+  [per-split multiplier] (i) lin canon - PCA frame  +0.072 CI[+0.027,+0.122] perm p=0.01426 Holm=0.05704 | split-level +0.074 [+0.030,+0.123]
+  [per-split multiplier] (i) lin canon - PCA window +0.052 CI[-0.001,+0.107] perm p=0.1023 Holm=0.2047 | split-level +0.056 [+0.011,+0.100]
+  [per-split multiplier] (i) lin canon - MLP-AE     +0.062 CI[+0.022,+0.101] perm p=0.01736 Holm=0.05704 | split-level +0.065 [+0.031,+0.101]
+  [per-split multiplier] (i) lin canon - GRU-AE     +0.007 CI[-0.062,+0.070] perm p=0.8373 Holm=0.8373 | split-level +0.011 [-0.048,+0.069]
+  [per-split multiplier] (i) rf  canon - PCA frame  +0.185 CI[+0.137,+0.235] perm p=0.00092 Holm=0.00368 | split-level +0.191 [+0.136,+0.247]
+  [per-split multiplier] (i) rf  canon - PCA window +0.031 CI[-0.007,+0.068] perm p=0.1515 Holm=0.1515 | split-level +0.045 [+0.014,+0.074]
+  [per-split multiplier] (i) rf  canon - MLP-AE     +0.103 CI[+0.060,+0.143] perm p=0.00275 Holm=0.0055 | split-level +0.107 [+0.066,+0.148]
+  [per-split multiplier] (i) rf  canon - GRU-AE     +0.116 CI[+0.078,+0.156] perm p=0.00092 Holm=0.00368 | split-level +0.125 [+0.076,+0.172]
+  [per-split multiplier] (ii) lin canon - W'=0 -0.023 CI[-0.087,+0.021] perm p=0.6323 Holm=1
+  [per-split multiplier] (ii) rf  canon - W'=0 -0.002 CI[-0.042,+0.038] perm p=0.9158 Holm=1
+  [fixed] (iii) c1 lin Stats - canon +0.223 CI[+0.168,+0.276] perm p=1e-05 Holm(4 cells)=4e-05
+  [fixed] (iii) c1 rf  Stats - canon +0.116 CI[+0.077,+0.153] perm p=1e-05 Holm(4 cells)=4e-05
+  [fixed] (iii) c2 lin Stats - canon +0.004 CI[-0.049,+0.045] perm p=0.9061 Holm(4 cells)=0.9061
+  [fixed] (iii) c2 rf  Stats - canon +0.076 CI[-0.005,+0.146] perm p=0.09533 Holm(4 cells)=0.1907
+  [mult_selected] (iii) c1 lin Stats - canon +0.224 CI[+0.168,+0.280] perm p=1e-05 Holm(4 cells)=4e-05
+  [mult_selected] (iii) c1 rf  Stats - canon +0.109 CI[+0.073,+0.143] perm p=1e-05 Holm(4 cells)=4e-05
+  [mult_selected] (iii) c2 lin Stats - canon +0.061 CI[-0.014,+0.138] perm p=0.1486 Holm(4 cells)=0.1654
+  [mult_selected] (iii) c2 rf  Stats - canon +0.079 CI[+0.000,+0.152] perm p=0.08268 Holm(4 cells)=0.1654

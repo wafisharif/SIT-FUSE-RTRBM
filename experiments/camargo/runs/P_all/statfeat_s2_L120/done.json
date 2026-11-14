@@ -1,0 +1,8 @@
+{
+ "model": "statfeat",
+ "seed": 2,
+ "inp": "P",
+ "train": "all",
+ "n_train": 2000,
+ "n_val": 800
+}

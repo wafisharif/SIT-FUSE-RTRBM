@@ -1,0 +1,8 @@
+Cohort 1: 57 subjects, 167 recordings, sampling rate {60.0} Hz, speeds ['0.5', '0.75', '1']
+  all non-overlapping T=30 windows: 20096; class shares 0.5: 0.342, 0.75: 0.329, 1: 0.329
+  windows per split (mean, range): train 14468 [14317-14561], validation 2813 [2655-2880], test 2815 [2655-2899]
+  test-set class shares, mean over splits (classes in speed order): [0.343, 0.328, 0.328], min share in any split 0.316
+Cohort 2: 14 subjects, 42 recordings, sampling rate {60.0} Hz, speeds ['0.7', '1.0', '1.3']
+  all non-overlapping T=30 windows: 36096; class shares 0.7: 0.335, 1.0: 0.333, 1.3: 0.332
+  windows per split (mean, range): train 25764 [25692-25841], validation 5174 [5116-5256], test 5159 [5117-5222]
+  test-set class shares, mean over splits (classes in speed order): [0.333, 0.334, 0.333], min share in any split 0.332

@@ -1,0 +1,58 @@
+{
+  "config": "CRBM-style autoregressive memory (RTCRBMVarianceGaussianRBM, order=5)",
+  "n_visible": 80,
+  "n_hidden": 64,
+  "seq_len": 20,
+  "order": 5,
+  "first_mse": 1493.99658203125,
+  "final_mse": 1106.2794189453125,
+  "n_trainval_sequences": 11220,
+  "n_test_sequences": 1980,
+  "trainval_silhouette": 0.34698912501335144,
+  "trainval_entropy": 0.9532603458466433,
+  "trainval_n_clusters_used": 10,
+  "trainval_min_cluster_size": 451,
+  "trainval_max_cluster_size": 2051,
+  "pca_var_ratio": [
+    0.7056418657302856,
+    0.1715301126241684
+  ],
+  "test_silhouette": 0.3406485319137573,
+  "test_entropy": 0.8762631862726048,
+  "test_n_clusters_used": 10,
+  "test_reconstruction_mse_aggregate": 1116.0289306640625,
+  "median_channel_r2": 0.030285924673080444,
+  "n_channels_r2_negative": 25,
+  "by_group": {
+    "qpos": {
+      "mean_mse": 0.39971721172332764,
+      "median_r2": 0.6388148069381714,
+      "min_r2": -0.0008913278579711914,
+      "n_r2_negative": 1
+    },
+    "qvel": {
+      "mean_mse": 0.5846412777900696,
+      "median_r2": 0.45578157901763916,
+      "min_r2": 0.005936741828918457,
+      "n_r2_negative": 0
+    },
+    "tip_pos": {
+      "mean_mse": 0.46205219626426697,
+      "median_r2": 0.21755081415176392,
+      "min_r2": 0.18463826179504395,
+      "n_r2_negative": 0
+    },
+    "reach_err": {
+      "mean_mse": 0.4651952087879181,
+      "median_r2": 0.22381550073623657,
+      "min_r2": 0.17986279726028442,
+      "n_r2_negative": 0
+    },
+    "act": {
+      "mean_mse": 0.9803686738014221,
+      "median_r2": -0.010319650173187256,
+      "min_r2": -0.06573820114135742,
+      "n_r2_negative": 24
+    }
+  }
+}

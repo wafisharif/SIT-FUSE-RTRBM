@@ -1,0 +1,68 @@
+====================================================================================================
+Reach (episodes), splits 1-10: 100 units; seed-42 train 70, val 15, test 15
+  seed-42 validation units that are a test unit in at least one reported split: 14 of 15
+  seed-42 training units that are a test unit in at least one reported split:   60 of 70
+  units used for tuning (seed-42 train or val) that appear in some reported test set: 74 of 85; units in some reported test set in total: 85
+  per split: test units | in seed-42 validation | in seed-42 training | seen by the tuning runs (train or val)
+     s1:  15 |  4 |  10 |  14 of 15 (93%)
+     s2:  15 |  2 |  12 |  14 of 15 (93%)
+     s3:  15 |  2 |  10 |  12 of 15 (80%)
+     s4:  15 |  4 |  10 |  14 of 15 (93%)
+     s5:  15 |  0 |  15 |  15 of 15 (100%)
+     s6:  15 |  5 |   9 |  14 of 15 (93%)
+     s7:  15 |  3 |   9 |  12 of 15 (80%)
+     s8:  15 |  3 |  10 |  13 of 15 (87%)
+     s9:  15 |  1 |  10 |  11 of 15 (73%)
+     s10:  15 |  1 |  14 |  15 of 15 (100%)
+  mean over splits: 2.50 test units in the seed-42 validation set (validation set size 15); 89% of test units were in the tuning train or validation data
+====================================================================================================
+Cohort 1 (subjects), splits 11-20 (reported): 57 units; seed-42 train 41, val 8, test 8
+  seed-42 validation units that are a test unit in at least one reported split: 6 of 8
+  seed-42 training units that are a test unit in at least one reported split:   35 of 41
+  units used for tuning (seed-42 train or val) that appear in some reported test set: 41 of 49; units in some reported test set in total: 48
+  per split: test units | in seed-42 validation | in seed-42 training | seen by the tuning runs (train or val)
+     s11:   8 |  0 |   7 |   7 of 8 (88%)
+     s12:   8 |  0 |   7 |   7 of 8 (88%)
+     s13:   8 |  3 |   4 |   7 of 8 (88%)
+     s14:   8 |  1 |   3 |   4 of 8 (50%)
+     s15:   8 |  0 |   6 |   6 of 8 (75%)
+     s16:   8 |  1 |   6 |   7 of 8 (88%)
+     s17:   8 |  1 |   7 |   8 of 8 (100%)
+     s18:   8 |  1 |   6 |   7 of 8 (88%)
+     s19:   8 |  2 |   6 |   8 of 8 (100%)
+     s20:   8 |  1 |   5 |   6 of 8 (75%)
+  mean over splits: 1.00 test units in the seed-42 validation set (validation set size 8); 84% of test units were in the tuning train or validation data
+====================================================================================================
+Cohort 1 (subjects), splits 1-10 (exploration, not reported): 57 units; seed-42 train 41, val 8, test 8
+  seed-42 validation units that are a test unit in at least one reported split: 7 of 8
+  seed-42 training units that are a test unit in at least one reported split:   29 of 41
+  units used for tuning (seed-42 train or val) that appear in some reported test set: 36 of 49; units in some reported test set in total: 41
+  per split: test units | in seed-42 validation | in seed-42 training | seen by the tuning runs (train or val)
+     s1:   8 |  0 |   8 |   8 of 8 (100%)
+     s2:   8 |  2 |   6 |   8 of 8 (100%)
+     s3:   8 |  1 |   6 |   7 of 8 (88%)
+     s4:   8 |  2 |   6 |   8 of 8 (100%)
+     s5:   8 |  1 |   5 |   6 of 8 (75%)
+     s6:   8 |  2 |   4 |   6 of 8 (75%)
+     s7:   8 |  2 |   5 |   7 of 8 (88%)
+     s8:   8 |  0 |   7 |   7 of 8 (88%)
+     s9:   8 |  1 |   6 |   7 of 8 (88%)
+     s10:   8 |  0 |   7 |   7 of 8 (88%)
+  mean over splits: 1.10 test units in the seed-42 validation set (validation set size 8); 89% of test units were in the tuning train or validation data
+====================================================================================================
+Cohort 2 (subjects), splits 1-10: 14 units; seed-42 train 10, val 2, test 2
+  seed-42 validation units that are a test unit in at least one reported split: 2 of 2
+  seed-42 training units that are a test unit in at least one reported split:   7 of 10
+  units used for tuning (seed-42 train or val) that appear in some reported test set: 9 of 12; units in some reported test set in total: 11
+  per split: test units | in seed-42 validation | in seed-42 training | seen by the tuning runs (train or val)
+     s1:   2 |  0 |   2 |   2 of 2 (100%)
+     s2:   2 |  0 |   2 |   2 of 2 (100%)
+     s3:   2 |  1 |   1 |   2 of 2 (100%)
+     s4:   2 |  2 |   0 |   2 of 2 (100%)
+     s5:   2 |  0 |   0 |   0 of 2 (0%)
+     s6:   2 |  1 |   1 |   2 of 2 (100%)
+     s7:   2 |  0 |   2 |   2 of 2 (100%)
+     s8:   2 |  0 |   1 |   1 of 2 (50%)
+     s9:   2 |  0 |   2 |   2 of 2 (100%)
+     s10:   2 |  0 |   2 |   2 of 2 (100%)
+  mean over splits: 0.40 test units in the seed-42 validation set (validation set size 2); 85% of test units were in the tuning train or validation data

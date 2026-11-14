@@ -1,0 +1,36 @@
+{
+ "enc": "canon",
+ "seed": 10,
+ "epochs": 30,
+ "n_train": 9240,
+ "n_test": 1980,
+ "z_nmi_phase": 0.25167667113550163,
+ "z_nmi_speed": 0.1386137185902864,
+ "z_nmi_reach_trend": 0.059526272085758884,
+ "z_usage_te": 10.0,
+ "z_usage_tr": 10.0,
+ "z_stability_ari": 0.30090861747485914,
+ "z_final_loss": -10.613503068376165,
+ "z_nmi_phase_per_head": [
+  0.24747212115823475,
+  0.25588122111276845
+ ],
+ "z_km_nmi_phase": 0.28054281042681445,
+ "z_km_nmi_speed": 0.19419177335307747,
+ "z_km_nmi_reach_trend": 0.07984790977671664,
+ "raw_nmi_phase": 0.2825426357423958,
+ "raw_nmi_speed": 0.12063370902571309,
+ "raw_nmi_reach_trend": 0.06654074771622474,
+ "raw_usage_te": 10.0,
+ "raw_usage_tr": 10.0,
+ "raw_stability_ari": 0.42258884218842074,
+ "raw_final_loss": -10.58533965180077,
+ "raw_nmi_phase_per_head": [
+  0.28849657434446074,
+  0.2765886971403309
+ ],
+ "raw_km_nmi_phase": 0.32289277745137623,
+ "raw_km_nmi_speed": 0.15742009520010605,
+ "raw_km_nmi_reach_trend": 0.07282908157630819,
+ "seconds": 44.53439140319824
+}

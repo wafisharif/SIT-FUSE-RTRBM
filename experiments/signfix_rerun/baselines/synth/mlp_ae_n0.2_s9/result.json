@@ -1,0 +1,15 @@
+{
+ "model": "mlp_ae",
+ "seed": 9,
+ "dataset": "synth",
+ "lr": 0.001,
+ "val_mse_final": 12.966925621032715,
+ "train_loss_final": 0.007246977202280351,
+ "test_mse": 12.897923469543457,
+ "r2_median": 0.9923849701881409,
+ "r2_neg": 0,
+ "probe_direction_acc": 0.5111111111111111,
+ "probe_direction_train_acc": 0.6835978835978836,
+ "probe_cos_last_r2": 0.9589790489174285,
+ "probe_sin_last_r2": 0.9607240587723227
+}

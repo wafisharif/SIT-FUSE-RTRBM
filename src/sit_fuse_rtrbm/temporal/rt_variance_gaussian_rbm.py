@@ -13,7 +13,23 @@ logger = logging.get_logger(__name__)
 
 
 class RTVarianceGaussianRBM(RTRBM):
-    """RTRBM with a learnable per-feature sigma, following VarianceGaussianRBM."""
+    """RTRBM with a learnable per-feature sigma, following VarianceGaussianRBM.
+
+    ``negative_particle`` selects the CD negative particle: "sample" (default;
+    a draw from N(mean, sigma^2), as in upstream learnergy's corrected
+    VarianceGaussianRBM) or "mean" (legacy mean-field reconstruction, which
+    lets sigma drift upward because the negative phase has no noise term).
+    Training MSE is always computed on the mean reconstruction.
+    """
+
+    negative_particle = "sample"
+    # Max gradient norm applied before each optimizer step; None disables clipping.
+    grad_clip_norm = 1.0
+
+    def _clip_gradients(self) -> None:
+        """Clips the global gradient norm to ``grad_clip_norm`` (no-op if None)."""
+        if self.grad_clip_norm is not None:
+            torch.nn.utils.clip_grad_norm_(self.parameters(), max_norm=self.grad_clip_norm)
 
     def __init__(
         self,
@@ -89,7 +105,7 @@ class RTVarianceGaussianRBM(RTRBM):
         else:
             sigma = self.sigma
 
-        states = torch.normal(activations, torch.pow(sigma, 2))
+        states = torch.normal(activations, sigma)
 
         return states, activations
 
@@ -110,14 +126,14 @@ class RTVarianceGaussianRBM(RTRBM):
             torch.div(torch.pow(samples - self.a, 2), 2 * sigma_sq), dim=1
         )
 
-        energy = -v - h
+        energy = v - h
 
         return energy
 
     def gibbs_sampling(
         self, v: torch.Tensor, h_prev: torch.Tensor
     ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
-        """Gibbs sampling using mean-field activations, not noisy samples (Hinton & Salakhutdinov, 2006)."""
+        """Gibbs sampling for one timestep; the negative particle is a sample or the mean per ``negative_particle``."""
         pos_hidden_probs, pos_hidden_states = self.hidden_sampling(v, h_prev)
         neg_hidden_states = pos_hidden_states
 
@@ -125,16 +141,18 @@ class RTVarianceGaussianRBM(RTRBM):
             visible_states, visible_activations = self.visible_sampling(
                 neg_hidden_states, True
             )
+            neg_v = visible_states if self.negative_particle == "sample" else visible_activations
             neg_hidden_probs, neg_hidden_states = self.hidden_sampling(
-                visible_activations, h_prev, True
+                neg_v, h_prev, True
             )
+        self._last_visible_mean = visible_activations.detach()
 
         return (
             pos_hidden_probs,
             pos_hidden_states,
             neg_hidden_probs,
             neg_hidden_states,
-            visible_activations,
+            neg_v,
         )
 
     def fit_subseries(self, sequence: torch.Tensor) -> torch.Tensor:
@@ -149,11 +167,12 @@ class RTVarianceGaussianRBM(RTRBM):
 
         for t in range(seq_len):
             v_t = sequence[:, t, :]
-            _, _, _, _, visible_activations = self.gibbs_sampling(v_t, h_prev)
-            visible_activations = visible_activations.detach()
+            _, _, _, _, neg_v = self.gibbs_sampling(v_t, h_prev)
+            neg_v = neg_v.detach()
+            visible_activations = self._last_visible_mean
 
             cost_t = torch.mean(self.energy(v_t, h_prev)) - torch.mean(
-                self.energy(visible_activations, h_prev)
+                self.energy(neg_v, h_prev)
             )
             total_cost = total_cost + cost_t
 
@@ -169,7 +188,7 @@ class RTVarianceGaussianRBM(RTRBM):
         total_cost.backward()
 
         # Gradient clipping for GRBM stability (Melchior et al. 2017).
-        torch.nn.utils.clip_grad_norm_(self.parameters(), max_norm=1.0)
+        self._clip_gradients()
 
         self.optimizer.step()
 
@@ -249,25 +268,11 @@ class RTVarianceGaussianRBM(RTRBM):
     ) -> torch.Tensor:
         """Generates new sequences (see RTRBM.sample() for the full algorithm).
 
-        Overridden for two reasons specific to this class:
-
-        1. visible_sampling() here returns (states, activations) -- states
-           first, the noisy N(mean, sigma^2) draw, with activations (the
-           mean) second. This is the OPPOSITE tuple order from
-           RTRBM/RTGaussianRBM's (probs_or_mean, sample) convention, so
-           the generic base-class loop (which unpacks the second element
-           as "the sample") cannot be reused as-is here without silently
-           picking up the deterministic mean instead of the actual draw.
-        2. Even accounting for the ordering, gibbs_sampling() (used for CD
-           training) deliberately feeds the mean-field `visible_activations`
-           back into hidden_sampling rather than the noisy state, for the
-           same gradient-variance reason documented in RTGaussianRBM's
-           gibbs_sampling. For *generation* that convention is wrong for
-           the same reason given there: it would collapse the burn-in
-           chain toward the mean and never actually exercise the learned
-           per-feature sigma this class exists to model. So this loop uses
-           the real stochastic draw (the first element of visible_sampling's
-           return) at every iteration, not the mean.
+        Overridden because visible_sampling() here returns (states,
+        activations) -- the noisy N(mean, sigma^2) draw first, the mean
+        second -- the opposite tuple order from RTRBM/RTGaussianRBM, so the
+        base-class loop would silently use the deterministic mean. This loop
+        uses the stochastic draw at every Gibbs iteration.
         """
         with torch.no_grad():
             h_prev = self.h0.unsqueeze(0).expand(n_samples, -1)

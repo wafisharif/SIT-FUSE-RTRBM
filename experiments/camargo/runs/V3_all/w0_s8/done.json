@@ -1,0 +1,12 @@
+{
+ "model": "w0",
+ "seed": 8,
+ "inp": "V3",
+ "train": "all",
+ "n_train": 8000,
+ "n_val": 3200,
+ "lr": 0.3,
+ "train_mse_final": 124.43846893310547,
+ "val_mse_final": 175.29165649414062,
+ "sigma_mean": 0.4900779128074646
+}

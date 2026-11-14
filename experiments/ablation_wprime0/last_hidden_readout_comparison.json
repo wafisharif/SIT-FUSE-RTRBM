@@ -1,0 +1,34 @@
+{
+  "canonical": {
+    "name": "CANONICAL (W' free, recurrent)",
+    "readout": "last_hidden_state (h_T)",
+    "trainval_silhouette": 0.28852880001068115,
+    "trainval_entropy": 0.9902421174178535,
+    "trainval_n_clusters_used": 10,
+    "trainval_min_cluster_size": 626,
+    "trainval_max_cluster_size": 1513,
+    "pca_var_ratio": [
+      0.4807503819465637,
+      0.43516969680786133
+    ],
+    "test_silhouette": 0.2838645875453949,
+    "test_entropy": 0.9617808403045378,
+    "test_n_clusters_used": 10
+  },
+  "wprime0": {
+    "name": "W'=0 (non-recurrent)",
+    "readout": "last_hidden_state (h_T)",
+    "trainval_silhouette": 0.2905122935771942,
+    "trainval_entropy": 0.9879631924362686,
+    "trainval_n_clusters_used": 10,
+    "trainval_min_cluster_size": 605,
+    "trainval_max_cluster_size": 1585,
+    "pca_var_ratio": [
+      0.47817203402519226,
+      0.4379841685295105
+    ],
+    "test_silhouette": 0.28159186244010925,
+    "test_entropy": 0.9579979249198141,
+    "test_n_clusters_used": 10
+  }
+}

@@ -1,0 +1,6 @@
+Canonical RTRBM real data: learning-rate selection by validation MSE on three fresh seeds (101,102,103; different splits from the 10 evaluation seeds)
+lr    val_mse per seed                 mean   test_mse per seed
+0.3  [728.3, 801.3, 801.8]    777.2  [755.8, 796.7, 767.0]
+1    [511.1, 583.9, 580.8]    558.6  [512.8, 572.9, 541.2]
+3    [636.3, 771.3, 1249.6]    885.7  [645.2, 743.7, 1170.7]
+selected by mean val MSE: 1 (round-1 selection on seed 42 was lr=1)

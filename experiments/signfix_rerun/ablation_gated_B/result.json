@@ -1,0 +1,57 @@
+{
+  "config": "Gated recurrence (RTGatedVarianceGaussianRBM, output-gate LSTM cell replacing W'h_prev)",
+  "n_visible": 80,
+  "n_hidden": 64,
+  "seq_len": 20,
+  "first_mse": 1519.006591796875,
+  "final_mse": 1117.7337646484375,
+  "n_trainval_sequences": 11220,
+  "n_test_sequences": 1980,
+  "trainval_silhouette": 0.34148022532463074,
+  "trainval_entropy": 0.9644781681557848,
+  "trainval_n_clusters_used": 10,
+  "trainval_min_cluster_size": 514,
+  "trainval_max_cluster_size": 1959,
+  "pca_var_ratio": [
+    0.7366936802864075,
+    0.23686006665229797
+  ],
+  "test_silhouette": 0.3359644412994385,
+  "test_entropy": 0.9068319176376675,
+  "test_n_clusters_used": 10,
+  "test_reconstruction_mse_aggregate": 1103.27880859375,
+  "median_channel_r2": 0.026065349578857422,
+  "n_channels_r2_negative": 28,
+  "by_group": {
+    "qpos": {
+      "mean_mse": 0.3694622814655304,
+      "median_r2": 0.8462461233139038,
+      "min_r2": -0.026931405067443848,
+      "n_r2_negative": 2
+    },
+    "qvel": {
+      "mean_mse": 0.5059576034545898,
+      "median_r2": 0.6094460487365723,
+      "min_r2": 0.00029772520065307617,
+      "n_r2_negative": 0
+    },
+    "tip_pos": {
+      "mean_mse": 0.7059440016746521,
+      "median_r2": 0.1449359655380249,
+      "min_r2": 0.10547536611557007,
+      "n_r2_negative": 0
+    },
+    "reach_err": {
+      "mean_mse": 0.7054411768913269,
+      "median_r2": 0.14629971981048584,
+      "min_r2": 0.10846412181854248,
+      "n_r2_negative": 0
+    },
+    "act": {
+      "mean_mse": 0.9829819798469543,
+      "median_r2": -0.00775378942489624,
+      "min_r2": -0.08286380767822266,
+      "n_r2_negative": 26
+    }
+  }
+}

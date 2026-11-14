@@ -1,0 +1,15 @@
+MODEL=canon SEED=42 LR_OVERRIDE=0.03 OUTSUF=_lr0.03 experiments/signfix_rerun/imu_run.py
+MODEL=canon SEED=42 LR_OVERRIDE=0.01 OUTSUF=_lr0.01 experiments/signfix_rerun/imu_run.py
+MODEL=canon SEED=42 LR_OVERRIDE=0.1 OUTSUF=_lr0.1 experiments/signfix_rerun/imu_run.py
+MODEL=pca_frame SEED=1 experiments/signfix_rerun/imu_run.py
+MODEL=pca_win SEED=1 experiments/signfix_rerun/imu_run.py
+MODEL=mlp_ae SEED=1 experiments/signfix_rerun/imu_run.py
+MODEL=gru_ae SEED=1 experiments/signfix_rerun/imu_run.py
+MODEL=pca_frame SEED=2 experiments/signfix_rerun/imu_run.py
+MODEL=pca_win SEED=2 experiments/signfix_rerun/imu_run.py
+MODEL=mlp_ae SEED=2 experiments/signfix_rerun/imu_run.py
+MODEL=gru_ae SEED=2 experiments/signfix_rerun/imu_run.py
+MODEL=pca_frame SEED=3 experiments/signfix_rerun/imu_run.py
+MODEL=pca_win SEED=3 experiments/signfix_rerun/imu_run.py
+MODEL=mlp_ae SEED=3 experiments/signfix_rerun/imu_run.py
+MODEL=gru_ae SEED=3 experiments/signfix_rerun/imu_run.py

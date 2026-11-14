@@ -1,0 +1,12 @@
+{
+  "seq_len": 20,
+  "n_hidden": 128,
+  "final_mse": 1179.1839599609375,
+  "first_mse": 1517.563232421875,
+  "silhouette": 0.3604904115200043,
+  "n_clusters_used": 10,
+  "normalized_entropy": 0.9666291057717985,
+  "min_cluster_size": 664,
+  "max_cluster_size": 2348,
+  "n_sequences": 11220
+}

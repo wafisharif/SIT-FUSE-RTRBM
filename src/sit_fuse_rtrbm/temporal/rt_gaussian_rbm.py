@@ -12,7 +12,22 @@ logger = logging.get_logger(__name__)
 
 
 class RTGaussianRBM(RTRBM):
-    """RTRBM with Gaussian (continuous) visible units instead of Bernoulli."""
+    """RTRBM with Gaussian (continuous) visible units instead of Bernoulli (fixed unit variance).
+
+    ``negative_particle``: "mean" (default, legacy) uses the mean-field
+    reconstruction as the CD negative particle; "sample" uses a draw from
+    N(mean, 1), matching RTVarianceGaussianRBM's default. Training MSE is
+    always computed on the mean reconstruction.
+    """
+
+    negative_particle = "mean"
+    # Max gradient norm applied before each optimizer step; None disables clipping.
+    grad_clip_norm = 1.0
+
+    def _clip_gradients(self) -> None:
+        """Clips the global gradient norm to ``grad_clip_norm`` (no-op if None)."""
+        if self.grad_clip_norm is not None:
+            torch.nn.utils.clip_grad_norm_(self.parameters(), max_norm=self.grad_clip_norm)
 
     def __init__(
         self,
@@ -107,17 +122,23 @@ class RTGaussianRBM(RTRBM):
             visible_probs, visible_states = self.visible_sampling(
                 neg_hidden_states, True
             )
+            neg_v = (
+                visible_states + torch.randn_like(visible_states)
+                if self.negative_particle == "sample"
+                else visible_states
+            )
 
             neg_hidden_probs, neg_hidden_states = self.hidden_sampling(
-                visible_states, h_prev, True
+                neg_v, h_prev, True
             )
+        self._last_visible_mean = visible_states.detach()
 
         return (
             pos_hidden_probs,
             pos_hidden_states,
             neg_hidden_probs,
             neg_hidden_states,
-            visible_states,
+            neg_v,
         )
 
     def hidden_sampling(
@@ -161,11 +182,12 @@ class RTGaussianRBM(RTRBM):
 
         for t in range(seq_len):
             v_t = sequence[:, t, :]
-            _, _, _, _, visible_states = self.gibbs_sampling(v_t, h_prev)
-            visible_states = visible_states.detach()
+            _, _, _, _, neg_v = self.gibbs_sampling(v_t, h_prev)
+            neg_v = neg_v.detach()
+            visible_states = self._last_visible_mean
 
             cost_t = torch.mean(self.energy(v_t, h_prev)) - torch.mean(
-                self.energy(visible_states, h_prev)
+                self.energy(neg_v, h_prev)
             )
             total_cost = total_cost + cost_t
 
@@ -180,7 +202,7 @@ class RTGaussianRBM(RTRBM):
 
         total_cost.backward()
 
-        torch.nn.utils.clip_grad_norm_(self.parameters(), max_norm=1.0)
+        self._clip_gradients()
 
         self.optimizer.step()
 

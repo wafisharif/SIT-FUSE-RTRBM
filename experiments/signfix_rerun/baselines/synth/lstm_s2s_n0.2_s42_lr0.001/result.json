@@ -1,0 +1,15 @@
+{
+ "model": "lstm_s2s",
+ "seed": 42,
+ "dataset": "synth",
+ "lr": 0.001,
+ "val_mse_final": 63.032535552978516,
+ "train_loss_final": 0.03918530182975732,
+ "test_mse": 63.165225982666016,
+ "r2_median": 0.9606085419654846,
+ "r2_neg": 0,
+ "probe_direction_acc": 1.0,
+ "probe_direction_train_acc": 1.0,
+ "probe_cos_last_r2": 0.9996265788768675,
+ "probe_sin_last_r2": 0.9996155107487371
+}

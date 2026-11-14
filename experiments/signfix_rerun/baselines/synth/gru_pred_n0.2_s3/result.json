@@ -1,0 +1,22 @@
+{
+ "model": "gru_pred",
+ "seed": 3,
+ "dataset": "synth",
+ "lr": 0.001,
+ "val_mse_final": 150.1664276123047,
+ "train_loss_final": 0.09181469021720833,
+ "test_mse": 149.51800537109375,
+ "r2_median": 0.9064526557922363,
+ "r2_neg": 0,
+ "probe_direction_acc": 1.0,
+ "probe_direction_train_acc": 1.0,
+ "probe_cos_last_r2": 0.9666202592717972,
+ "probe_sin_last_r2": 0.9698426705822314,
+ "pred_mse": 0.03952831029891968,
+ "pred_mse_zero": 1.0004364252090454,
+ "pred_skill": 0.9604889333266129,
+ "ref_mean_skill": 0.0,
+ "ref_persistence_skill": 0.8066919238408587,
+ "ref_ar1_ridge_skill": 0.8425796110682343,
+ "ref_ar5_ridge_skill": 0.9583415105021061
+}

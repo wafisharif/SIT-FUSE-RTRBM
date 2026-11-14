@@ -1,0 +1,15 @@
+{
+ "model": "gru_ae",
+ "seed": 3,
+ "dataset": "synth",
+ "lr": 0.003,
+ "val_mse_final": 13.091778755187988,
+ "train_loss_final": 0.00744420465531895,
+ "test_mse": 12.872797012329102,
+ "r2_median": 0.9920649528503418,
+ "r2_neg": 0,
+ "probe_direction_acc": 0.5234567901234568,
+ "probe_direction_train_acc": 0.7317460317460317,
+ "probe_cos_last_r2": 0.9595457159775371,
+ "probe_sin_last_r2": 0.960464275976149
+}

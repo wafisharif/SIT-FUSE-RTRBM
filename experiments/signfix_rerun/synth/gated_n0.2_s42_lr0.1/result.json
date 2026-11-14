@@ -1,0 +1,22 @@
+{
+ "model": "gated",
+ "seed": 42,
+ "noise": 0.2,
+ "cfg": {
+  "cls": "RTGatedVarianceGaussianRBM",
+  "lr": 0.1,
+  "wpm": 1.0
+ },
+ "train_mse_final": 62.712154388427734,
+ "val_mse_final": 63.55677795410156,
+ "sigma_mean": 0.20193636417388916,
+ "test_mse": 63.57411193847656,
+ "probe_direction_acc": 0.6987654320987654,
+ "probe_direction_train_acc": 0.7982363315696649,
+ "probe_cos_last_r2": 0.9620668859888671,
+ "probe_sin_last_r2": 0.963038194985508,
+ "ref_mean_skill": 0.0,
+ "ref_persistence_skill": 0.8065248273936588,
+ "ref_ar1_ridge_skill": 0.8467796488682956,
+ "ref_ar5_ridge_skill": 0.9579890533870032
+}

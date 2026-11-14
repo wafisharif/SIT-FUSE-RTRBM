@@ -1,0 +1,40 @@
+FRAME_SHUF_TRAIN=1 MODEL=canon SEED=11 LR_OVERRIDE=0.1 OUTSUF=_ftshuf experiments/tmlr_review/rv_gait_train.py
+FRAME_SHUF_TRAIN=1 MODEL=canon SEED=12 LR_OVERRIDE=0.1 OUTSUF=_ftshuf experiments/tmlr_review/rv_gait_train.py
+FRAME_SHUF_TRAIN=1 MODEL=canon SEED=13 LR_OVERRIDE=0.1 OUTSUF=_ftshuf experiments/tmlr_review/rv_gait_train.py
+FRAME_SHUF_TRAIN=1 MODEL=canon SEED=14 LR_OVERRIDE=0.1 OUTSUF=_ftshuf experiments/tmlr_review/rv_gait_train.py
+FRAME_SHUF_TRAIN=1 MODEL=canon SEED=15 LR_OVERRIDE=0.1 OUTSUF=_ftshuf experiments/tmlr_review/rv_gait_train.py
+FRAME_SHUF_TRAIN=1 MODEL=canon SEED=16 LR_OVERRIDE=0.1 OUTSUF=_ftshuf experiments/tmlr_review/rv_gait_train.py
+FRAME_SHUF_TRAIN=1 MODEL=canon SEED=17 LR_OVERRIDE=0.1 OUTSUF=_ftshuf experiments/tmlr_review/rv_gait_train.py
+FRAME_SHUF_TRAIN=1 MODEL=canon SEED=18 LR_OVERRIDE=0.1 OUTSUF=_ftshuf experiments/tmlr_review/rv_gait_train.py
+FRAME_SHUF_TRAIN=1 MODEL=canon SEED=19 LR_OVERRIDE=0.1 OUTSUF=_ftshuf experiments/tmlr_review/rv_gait_train.py
+FRAME_SHUF_TRAIN=1 MODEL=canon SEED=20 LR_OVERRIDE=0.1 OUTSUF=_ftshuf experiments/tmlr_review/rv_gait_train.py
+MODEL=canon SEED=11 LR_OVERRIDE=0.3 OUTSUF=_lr0.3 experiments/tmlr_review/rv_gait_train.py
+MODEL=canon SEED=12 LR_OVERRIDE=0.3 OUTSUF=_lr0.3 experiments/tmlr_review/rv_gait_train.py
+MODEL=canon SEED=13 LR_OVERRIDE=0.3 OUTSUF=_lr0.3 experiments/tmlr_review/rv_gait_train.py
+MODEL=canon SEED=14 LR_OVERRIDE=0.3 OUTSUF=_lr0.3 experiments/tmlr_review/rv_gait_train.py
+MODEL=canon SEED=15 LR_OVERRIDE=0.3 OUTSUF=_lr0.3 experiments/tmlr_review/rv_gait_train.py
+MODEL=canon SEED=16 LR_OVERRIDE=0.3 OUTSUF=_lr0.3 experiments/tmlr_review/rv_gait_train.py
+MODEL=canon SEED=17 LR_OVERRIDE=0.3 OUTSUF=_lr0.3 experiments/tmlr_review/rv_gait_train.py
+MODEL=canon SEED=18 LR_OVERRIDE=0.3 OUTSUF=_lr0.3 experiments/tmlr_review/rv_gait_train.py
+MODEL=canon SEED=19 LR_OVERRIDE=0.3 OUTSUF=_lr0.3 experiments/tmlr_review/rv_gait_train.py
+MODEL=canon SEED=20 LR_OVERRIDE=0.3 OUTSUF=_lr0.3 experiments/tmlr_review/rv_gait_train.py
+DATASET=bailey2021_npy MODEL=canon SEED=1 LR_OVERRIDE=0.1 OUTSUF=_lr0.1 experiments/tmlr_review/rv_gait_train.py
+DATASET=bailey2021_npy MODEL=canon SEED=2 LR_OVERRIDE=0.1 OUTSUF=_lr0.1 experiments/tmlr_review/rv_gait_train.py
+DATASET=bailey2021_npy MODEL=canon SEED=3 LR_OVERRIDE=0.1 OUTSUF=_lr0.1 experiments/tmlr_review/rv_gait_train.py
+DATASET=bailey2021_npy MODEL=canon SEED=4 LR_OVERRIDE=0.1 OUTSUF=_lr0.1 experiments/tmlr_review/rv_gait_train.py
+DATASET=bailey2021_npy MODEL=canon SEED=5 LR_OVERRIDE=0.1 OUTSUF=_lr0.1 experiments/tmlr_review/rv_gait_train.py
+DATASET=bailey2021_npy MODEL=canon SEED=6 LR_OVERRIDE=0.1 OUTSUF=_lr0.1 experiments/tmlr_review/rv_gait_train.py
+DATASET=bailey2021_npy MODEL=canon SEED=7 LR_OVERRIDE=0.1 OUTSUF=_lr0.1 experiments/tmlr_review/rv_gait_train.py
+DATASET=bailey2021_npy MODEL=canon SEED=8 LR_OVERRIDE=0.1 OUTSUF=_lr0.1 experiments/tmlr_review/rv_gait_train.py
+DATASET=bailey2021_npy MODEL=canon SEED=9 LR_OVERRIDE=0.1 OUTSUF=_lr0.1 experiments/tmlr_review/rv_gait_train.py
+DATASET=bailey2021_npy MODEL=canon SEED=10 LR_OVERRIDE=0.1 OUTSUF=_lr0.1 experiments/tmlr_review/rv_gait_train.py
+DATASET=bailey2021_npy MODEL=canon SEED=1 LR_OVERRIDE=0.03 OUTSUF=_lr0.03 experiments/tmlr_review/rv_gait_train.py
+DATASET=bailey2021_npy MODEL=canon SEED=2 LR_OVERRIDE=0.03 OUTSUF=_lr0.03 experiments/tmlr_review/rv_gait_train.py
+DATASET=bailey2021_npy MODEL=canon SEED=3 LR_OVERRIDE=0.03 OUTSUF=_lr0.03 experiments/tmlr_review/rv_gait_train.py
+DATASET=bailey2021_npy MODEL=canon SEED=4 LR_OVERRIDE=0.03 OUTSUF=_lr0.03 experiments/tmlr_review/rv_gait_train.py
+DATASET=bailey2021_npy MODEL=canon SEED=5 LR_OVERRIDE=0.03 OUTSUF=_lr0.03 experiments/tmlr_review/rv_gait_train.py
+DATASET=bailey2021_npy MODEL=canon SEED=6 LR_OVERRIDE=0.03 OUTSUF=_lr0.03 experiments/tmlr_review/rv_gait_train.py
+DATASET=bailey2021_npy MODEL=canon SEED=7 LR_OVERRIDE=0.03 OUTSUF=_lr0.03 experiments/tmlr_review/rv_gait_train.py
+DATASET=bailey2021_npy MODEL=canon SEED=8 LR_OVERRIDE=0.03 OUTSUF=_lr0.03 experiments/tmlr_review/rv_gait_train.py
+DATASET=bailey2021_npy MODEL=canon SEED=9 LR_OVERRIDE=0.03 OUTSUF=_lr0.03 experiments/tmlr_review/rv_gait_train.py
+DATASET=bailey2021_npy MODEL=canon SEED=10 LR_OVERRIDE=0.03 OUTSUF=_lr0.03 experiments/tmlr_review/rv_gait_train.py

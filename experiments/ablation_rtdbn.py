@@ -28,7 +28,8 @@ matplotlib.use("Agg")
 # episodes on disk. reach_fixed_biased_100 has exactly 100 episodes at
 # (151, 80), confirmed before wiring this in.
 DATA_DIR = "data/reach_fixed_biased_100"
-OUT_DIR = "experiments/ablation_biased_100"  # new dir -- does not overwrite the old (stale-data) ablation_*.csv/png artifacts already in experiments/ablation/
+# new dir -- does not overwrite the old (stale-data) ablation_*.csv/png artifacts already in experiments/ablation/
+OUT_DIR = "experiments/ablation_biased_100"
 N_VISIBLE = 80
 N_CLUSTERS = 10
 BATCH_SIZE = 32
@@ -167,7 +168,7 @@ def run_config(seq_len, n_hidden, run_id):
     # Requires at least 2 clusters and fewer samples than n_samples-1
     if n_clusters_used > 1:
         sil = silhouette_score(emb_np, assignments,
-                               sample_size=min(1000, len(emb_np)))
+                               sample_size=min(5000, len(emb_np)), random_state=SEED)
     else:
         sil = -1.0  # degenerate: all in one cluster
 

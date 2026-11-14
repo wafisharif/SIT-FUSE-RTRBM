@@ -1,0 +1,5 @@
+MODEL=canon_wp1 SEED=6 experiments/signfix_rerun/seed_run.py
+MODEL=canon_wp1 SEED=7 experiments/signfix_rerun/seed_run.py
+MODEL=canon_wp1 SEED=8 experiments/signfix_rerun/seed_run.py
+MODEL=canon_wp1 SEED=9 experiments/signfix_rerun/seed_run.py
+MODEL=canon_wp1 SEED=10 experiments/signfix_rerun/seed_run.py

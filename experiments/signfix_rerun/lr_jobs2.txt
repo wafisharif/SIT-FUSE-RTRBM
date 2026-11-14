@@ -1,0 +1,5 @@
+MODEL=canon_wp1 SEED=42 NOISE=0.2 LR_OVERRIDE=0.01 OUTSUF=_lr0.01 experiments/signfix_rerun/synth_run.py
+MODEL=canon_wp1 SEED=42 NOISE=0.2 LR_OVERRIDE=0.03 OUTSUF=_lr0.03 experiments/signfix_rerun/synth_run.py
+MODEL=canon_wp1 SEED=42 NOISE=0.2 LR_OVERRIDE=0.1 OUTSUF=_lr0.1 experiments/signfix_rerun/synth_run.py
+MODEL=canon_wp1 SEED=42 NOISE=0.2 LR_OVERRIDE=0.3 OUTSUF=_lr0.3 experiments/signfix_rerun/synth_run.py
+MODEL=crbm SEED=42 NOISE=0.2 LR_OVERRIDE=0.01 OUTSUF=_lr0.01 experiments/signfix_rerun/synth_run.py

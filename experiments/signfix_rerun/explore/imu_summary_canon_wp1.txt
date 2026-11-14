@@ -1,0 +1,33 @@
+IMU real-data exploration (subject-level split, unseen test subjects; seeds 1-10, mean over seeds). Chance accuracy = 0.333 (3 speeds).
+model         n  recon R2  speed acc(lin)  macroF1  acc, 3 subj/class  speed acc(RF)
+canon        10     0.390           0.491    0.481              0.378          0.541
+w0           10     0.395           0.495    0.485              0.381          0.523
+canon_wp1    10     0.381           0.529    0.516              0.403          0.592
+pca_frame    10     1.000           0.509    0.498              0.387          0.462
+pca_win      10     0.838           0.483    0.463              0.388          0.513
+mlp_ae       10     0.955           0.506    0.490              0.386          0.472
+gru_ae       10     0.945           0.508    0.491              0.388          0.460
+
+Paired by seed, canon_wp1 minus X on speed acc (linear); bootstrap 95% CI; Holm over 6
+   canon_wp1 - canon      n=10 d=+0.038 CI[+0.017,+0.057] holm_p=0.047
+   canon_wp1 - w0         n=10 d=+0.034 CI[+0.004,+0.069] holm_p=0.37
+   canon_wp1 - pca_frame  n=10 d=+0.020 CI[-0.013,+0.054] holm_p=0.919
+   canon_wp1 - pca_win    n=10 d=+0.046 CI[+0.005,+0.081] holm_p=0.288
+   canon_wp1 - mlp_ae     n=10 d=+0.023 CI[-0.020,+0.068] holm_p=0.919
+   canon_wp1 - gru_ae     n=10 d=+0.021 CI[-0.021,+0.063] holm_p=0.919
+
+Paired by seed, canon_wp1 minus X on speed acc, 3 subj/class; bootstrap 95% CI; Holm over 6
+   canon_wp1 - canon      n=10 d=+0.025 CI[+0.015,+0.036] holm_p=0.00922
+   canon_wp1 - w0         n=10 d=+0.022 CI[+0.006,+0.039] holm_p=0.185
+   canon_wp1 - pca_frame  n=10 d=+0.017 CI[+0.002,+0.031] holm_p=0.185
+   canon_wp1 - pca_win    n=10 d=+0.015 CI[+0.002,+0.030] holm_p=0.185
+   canon_wp1 - mlp_ae     n=10 d=+0.017 CI[+0.004,+0.031] holm_p=0.185
+   canon_wp1 - gru_ae     n=10 d=+0.015 CI[+0.003,+0.030] holm_p=0.185
+
+Paired by seed, canon_wp1 minus X on speed acc (RF); bootstrap 95% CI; Holm over 6
+   canon_wp1 - canon      n=10 d=+0.051 CI[+0.029,+0.079] holm_p=0.00403
+   canon_wp1 - w0         n=10 d=+0.070 CI[+0.049,+0.090] holm_p=0.000469
+   canon_wp1 - pca_frame  n=10 d=+0.130 CI[+0.102,+0.156] holm_p=2.95e-05
+   canon_wp1 - pca_win    n=10 d=+0.079 CI[+0.053,+0.100] holm_p=0.000469
+   canon_wp1 - mlp_ae     n=10 d=+0.120 CI[+0.098,+0.140] holm_p=1.28e-05
+   canon_wp1 - gru_ae     n=10 d=+0.132 CI[+0.110,+0.156] holm_p=1.28e-05

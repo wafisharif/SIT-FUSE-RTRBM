@@ -1,0 +1,28 @@
+====================================================================================================
+Cohort 1 (splits 11-20, lr 0.1)
+  split-level mean accuracy: canon(0.01) 0.496/0.542; canon_wp1(1.0) 0.514/0.577; W'=0 0.470/0.515   (lin/rf)
+  model minus W'=0, subject-level (Holm over 4)
+     x0.01  [lin] +0.035 CI[+0.012,+0.058] perm p=0.0051 Holm=0.0102 | positive in 67% of 48 subjects
+     x0.01  [rf ] +0.025 CI[+0.006,+0.044] perm p=0.01404 Holm=0.01404 | positive in 60% of 48 subjects
+     x1.0   [lin] +0.055 CI[+0.024,+0.085] perm p=0.00134 Holm=0.00402 | positive in 69% of 48 subjects
+     x1.0   [rf ] +0.061 CI[+0.033,+0.089] perm p=0.00011 Holm=0.00044 | positive in 71% of 48 subjects
+  differences between multipliers (model A minus model B), subject-level
+     x1.0 - x0.01 [lin] +0.020 CI[-0.016,+0.056] perm p=0.2872
+     x1.0 - x0.01 [rf ] +0.035 CI[+0.008,+0.064] perm p=0.01862
+====================================================================================================
+Cohort 2 (splits 1-10, lr 0.3)
+  split-level mean accuracy: canon(0.01) 0.554/0.602; canon_wp01(0.1) 0.479/0.583; canon_wp1(1.0) 0.529/0.610; W'=0 0.518/0.591   (lin/rf)
+  model minus W'=0, subject-level (Holm over 6)
+     x0.01  [lin] +0.035 CI[-0.022,+0.099] perm p=0.3368 Holm=1 | positive in 64% of 11 subjects
+     x0.01  [rf ] +0.001 CI[-0.028,+0.025] perm p=0.9538 Holm=1 | positive in 64% of 11 subjects
+     x0.1   [lin] -0.051 CI[-0.116,+0.001] perm p=0.1305 Holm=0.7829 | positive in 36% of 11 subjects
+     x0.1   [rf ] -0.015 CI[-0.047,+0.016] perm p=0.3996 Holm=1 | positive in 45% of 11 subjects
+     x1.0   [lin] -0.001 CI[-0.048,+0.037] perm p=0.9637 Holm=1 | positive in 55% of 11 subjects
+     x1.0   [rf ] +0.004 CI[-0.033,+0.041] perm p=0.851 Holm=1 | positive in 64% of 11 subjects
+  differences between multipliers (model A minus model B), subject-level
+     x1.0 - x0.01 [lin] -0.036 CI[-0.083,+0.008] perm p=0.1714
+     x1.0 - x0.01 [rf ] +0.003 CI[-0.028,+0.032] perm p=0.8525
+     x0.1 - x0.01 [lin] -0.086 CI[-0.141,-0.033] perm p=0.01657
+     x0.1 - x0.01 [rf ] -0.016 CI[-0.036,+0.004] perm p=0.1788
+     x1.0 - x0.1 [lin] +0.050 CI[+0.022,+0.078] perm p=0.01048
+     x1.0 - x0.1 [rf ] +0.019 CI[-0.018,+0.057] perm p=0.3746

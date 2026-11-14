@@ -1,0 +1,11 @@
+{
+  "data_dir": "data/reach_fixed_biased_100",
+  "n_visible": 80,
+  "n_train_sequences": 9240,
+  "bernoulli_first_mse": 390.93145751953125,
+  "bernoulli_final_mse": 347.9632568359375,
+  "gaussian_first_mse": 1590.1690673828125,
+  "gaussian_final_mse": 1072.2978515625,
+  "variance_first_mse": 1519.231201171875,
+  "variance_final_mse": 1118.4769287109375
+}

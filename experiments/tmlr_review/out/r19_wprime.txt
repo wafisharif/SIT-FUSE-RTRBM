@@ -1,0 +1,19 @@
+====================================================================================================
+Reach (test windows, T=20)
+  W'=0               ||W'||_F   0.000 (SD 0.000)  ||W'||_2  0.000  ||W||_F  16.059 | recurrent/data input ratio: median 0.0000 [IQR 0.0000-0.0000], mean 0.0000
+  x0.01 (canonical)  ||W'||_F   1.986 (SD 0.030)  ||W'||_2  0.813  ||W||_F  15.842 | recurrent/data input ratio: median 0.0171 [IQR 0.0145-0.0199], mean 0.0173
+  x0.1               ||W'||_F  16.446 (SD 0.222)  ||W'||_2  6.692  ||W||_F  14.636 | recurrent/data input ratio: median 0.1539 [IQR 0.1288-0.1814], mean 0.1565
+  x1                 ||W'||_F  56.292 (SD 0.336)  ||W'||_2 28.592  ||W||_F  12.772 | recurrent/data input ratio: median 0.6724 [IQR 0.5216-0.8546], mean 0.7014
+====================================================================================================
+Gait cohort 1 (splits 11-20, T=30)
+  W'=0               ||W'||_F   0.000 (SD 0.000)  ||W'||_2  0.000  ||W||_F  10.918 | recurrent/data input ratio: median 0.0000 [IQR 0.0000-0.0000], mean 0.0000
+  x0.01 (canonical)  ||W'||_F   1.019 (SD 0.044)  ||W'||_2  0.596  ||W||_F  11.043 | recurrent/data input ratio: median 0.0397 [IQR 0.0319-0.0486], mean 0.0407
+  x1                 ||W'||_F  29.969 (SD 0.508)  ||W'||_2 19.138  ||W||_F  15.022 | recurrent/data input ratio: median 1.0215 [IQR 0.7578-1.3490], mean 1.0821
+====================================================================================================
+Gait cohort 2 (splits 1-10, T=30)
+  W'=0               ||W'||_F   0.000 (SD 0.000)  ||W'||_2  0.000  ||W||_F   5.169 | recurrent/data input ratio: median 0.0000 [IQR 0.0000-0.0000], mean 0.0000
+  x0.01 (canonical)  ||W'||_F   3.491 (SD 0.166)  ||W'||_2  2.450  ||W||_F   4.988 | recurrent/data input ratio: median 0.0689 [IQR 0.0527-0.0847], mean 0.0713
+  x0.1               ||W'||_F  16.428 (SD 0.472)  ||W'||_2  7.621  ||W||_F   4.751 | recurrent/data input ratio: median 0.4587 [IQR 0.3815-0.5355], mean 0.4707
+  x1                 ||W'||_F  46.737 (SD 0.700)  ||W'||_2 19.164  ||W||_F   5.142 | recurrent/data input ratio: median 1.1260 [IQR 0.9495-1.3259], mean 1.1794
+
+[Gate] max |rebuilt hidden probabilities - m.forward()| = 0.00e+00 (must be < 1e-5); W'=0 models have ||W'|| = 0 exactly (asserted)

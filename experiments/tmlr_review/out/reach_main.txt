@@ -1,0 +1,95 @@
+episodes that appear in at least one test set: 85 of 100
+
+[Gate] probe R^2 means over the 10 splits recomputed from float32 embeddings vs the paper (Tables 3 and baselines)
+   canon      phase: 0.786 (paper 0.786)  reach_trend: 0.365 (paper 0.365)  speed: 0.790 (paper 0.790)
+   w0         phase: 0.779 (paper 0.779)  reach_trend: 0.376 (paper 0.376)  speed: 0.825 (paper 0.825)
+   pca_win    phase: 0.808 (paper 0.808)  reach_trend: 0.660 (paper 0.660)  speed: 0.329 (paper 0.329)
+   pca_frame  phase: 0.805 (paper 0.805)  reach_trend: 0.540 (paper 0.540)  speed: 0.345 (paper 0.345)
+   mlp_ae     phase: 0.803 (paper 0.803)  reach_trend: 0.531 (paper 0.531)  speed: 0.327 (paper 0.327)
+   gru_ae     phase: 0.801 (paper 0.801)  reach_trend: 0.531 (paper 0.531)  speed: 0.326 (paper 0.326)
+   cells not matching to 3 decimals: 0 of 18 (a window-pooled R^2 per split is used here; the stored value is the same quantity)
+
+[R3] canonical RTRBM (W' x0.01) minus W'=0: episode-level uncertainty (Holm over 3 probes)
+   canon - W'=0 [phase]                         +0.008 | over splits CI[-0.012,+0.028] p=0.497 | episode-cluster CI[-0.005,+0.021] p=0.241  Holm(episode)=0.483
+   canon - W'=0 [reach_trend]                   -0.011 | over splits CI[-0.039,+0.017] p=0.491 | episode-cluster CI[-0.036,+0.013] p=0.374  Holm(episode)=0.483
+   canon - W'=0 [speed]                         -0.034 | over splits CI[-0.085,+0.004] p=0.201 | episode-cluster CI[-0.065,-0.008] p=0.0103  Holm(episode)=0.0309
+
+[R3] canonical RTRBM minus learned baselines (Holm over 4 baselines x 3 probes = 12)
+   canon - pca_win [phase]                      -0.022 | over splits CI[-0.040,-0.003] p=0.0564 | episode-cluster CI[-0.048,+0.004] p=0.0961  Holm(episode)=0.384 Holm(splits)=0.226
+   canon - pca_win [reach_trend]                -0.295 | over splits CI[-0.327,-0.264] p=3.12e-08 | episode-cluster CI[-0.337,-0.253] p=0.0001  Holm(episode)=0.0012 Holm(splits)=3.74e-07
+   canon - pca_win [speed]                      +0.462 | over splits CI[+0.392,+0.525] p=4.68e-07 | episode-cluster CI[+0.414,+0.559] p=0.0001  Holm(episode)=0.0012 Holm(splits)=4.68e-06
+   canon - pca_frame [phase]                    -0.019 | over splits CI[-0.037,+0.000] p=0.0916 | episode-cluster CI[-0.043,+0.005] p=0.124  Holm(episode)=0.384 Holm(splits)=0.275
+   canon - pca_frame [reach_trend]              -0.175 | over splits CI[-0.213,-0.142] p=9.85e-06 | episode-cluster CI[-0.219,-0.129] p=0.0001  Holm(episode)=0.0012 Holm(splits)=6.9e-05
+   canon - pca_frame [speed]                    +0.446 | over splits CI[+0.381,+0.504] p=3.15e-07 | episode-cluster CI[+0.401,+0.534] p=0.0001  Holm(episode)=0.0012 Holm(splits)=3.46e-06
+   canon - mlp_ae [phase]                       -0.016 | over splits CI[-0.034,+0.001] p=0.115 | episode-cluster CI[-0.040,+0.007] p=0.17  Holm(episode)=0.384 Holm(splits)=0.275
+   canon - mlp_ae [reach_trend]                 -0.166 | over splits CI[-0.205,-0.132] p=1.89e-05 | episode-cluster CI[-0.207,-0.122] p=0.0001  Holm(episode)=0.0012 Holm(splits)=0.000114
+   canon - mlp_ae [speed]                       +0.464 | over splits CI[+0.389,+0.530] p=7.23e-07 | episode-cluster CI[+0.418,+0.559] p=0.0001  Holm(episode)=0.0012 Holm(splits)=6.51e-06
+   canon - gru_ae [phase]                       -0.014 | over splits CI[-0.030,+0.002] p=0.139 | episode-cluster CI[-0.037,+0.008] p=0.224  Holm(episode)=0.384 Holm(splits)=0.275
+   canon - gru_ae [reach_trend]                 -0.166 | over splits CI[-0.205,-0.130] p=2.25e-05 | episode-cluster CI[-0.210,-0.120] p=0.0001  Holm(episode)=0.0012 Holm(splits)=0.000114
+   canon - gru_ae [speed]                       +0.465 | over splits CI[+0.386,+0.533] p=9.66e-07 | episode-cluster CI[+0.414,+0.570] p=0.0001  Holm(episode)=0.0012 Holm(splits)=7.73e-06
+
+[R6] W' learning-rate multiplier (base lr 1.0): model minus W'=0 at the same base lr; Holm over 3 multipliers x 3 probes = 9 (episode-cluster p)
+   x0.01  - W'=0 [phase]                        +0.008 | over splits CI[-0.012,+0.028] p=0.497 | episode-cluster CI[-0.005,+0.021] p=0.241  Holm(episode)=1 Holm(splits)=1
+   x0.01  - W'=0 [reach_trend]                  -0.011 | over splits CI[-0.039,+0.017] p=0.491 | episode-cluster CI[-0.036,+0.013] p=0.374  Holm(episode)=1 Holm(splits)=1
+   x0.01  - W'=0 [speed]                        -0.034 | over splits CI[-0.085,+0.004] p=0.201 | episode-cluster CI[-0.065,-0.008] p=0.0103  Holm(episode)=0.0824 Holm(splits)=1
+   x0.1   - W'=0 [phase]                        +0.017 | over splits CI[+0.004,+0.030] p=0.0402 | episode-cluster CI[+0.001,+0.033] p=0.0345  Holm(episode)=0.242 Holm(splits)=0.362
+   x0.1   - W'=0 [reach_trend]                  +0.006 | over splits CI[-0.016,+0.028] p=0.601 | episode-cluster CI[-0.026,+0.036] p=0.697  Holm(episode)=1 Holm(splits)=1
+   x0.1   - W'=0 [speed]                        +0.029 | over splits CI[-0.004,+0.063] p=0.137 | episode-cluster CI[+0.010,+0.054] p=0.0035  Holm(episode)=0.0315 Holm(splits)=0.961
+   x1.0   - W'=0 [phase]                        +0.006 | over splits CI[-0.004,+0.016] p=0.286 | episode-cluster CI[-0.018,+0.029] p=0.599  Holm(episode)=1 Holm(splits)=1
+   x1.0   - W'=0 [reach_trend]                  +0.032 | over splits CI[+0.005,+0.061] p=0.067 | episode-cluster CI[+0.002,+0.063] p=0.0405  Holm(episode)=0.243 Holm(splits)=0.536
+   x1.0   - W'=0 [speed]                        +0.013 | over splits CI[-0.024,+0.060] p=0.562 | episode-cluster CI[-0.008,+0.038] p=0.225  Holm(episode)=1 Holm(splits)=1
+   differences between multipliers (episode-cluster):
+   canon_wp1 - canon [phase]                    -0.002 | over splits CI[-0.024,+0.019] p=0.88 | episode-cluster CI[-0.022,+0.016] p=0.882  
+   canon_wp1 - canon_wp01 [phase]               -0.011 | over splits CI[-0.028,+0.007] p=0.304 | episode-cluster CI[-0.028,+0.006] p=0.21  
+   canon_wp01 - canon [phase]                   +0.009 | over splits CI[-0.009,+0.027] p=0.401 | episode-cluster CI[-0.004,+0.021] p=0.181  
+   canon_wp1 - canon [reach_trend]              +0.043 | over splits CI[+0.003,+0.085] p=0.0915 | episode-cluster CI[+0.011,+0.075] p=0.0105  
+   canon_wp1 - canon_wp01 [reach_trend]         +0.026 | over splits CI[-0.001,+0.054] p=0.12 | episode-cluster CI[-0.006,+0.060] p=0.118  
+   canon_wp01 - canon [reach_trend]             +0.017 | over splits CI[-0.010,+0.045] p=0.267 | episode-cluster CI[-0.018,+0.051] p=0.334  
+   canon_wp1 - canon [speed]                    +0.048 | over splits CI[-0.016,+0.115] p=0.213 | episode-cluster CI[+0.015,+0.092] p=0.0037  
+   canon_wp1 - canon_wp01 [speed]               -0.016 | over splits CI[-0.052,+0.017] p=0.416 | episode-cluster CI[-0.035,-0.000] p=0.0473  
+   canon_wp01 - canon [speed]                   +0.063 | over splits CI[+0.025,+0.106] p=0.0198 | episode-cluster CI[+0.036,+0.105] p=0.0001  
+
+[R6 secondary] base lr 0.3: multiplier 1 minus W'=0 (no Holm)
+   canon_wp1@0.3 - w0@0.3 [phase]               +0.007 | over splits CI[-0.004,+0.017] p=0.229 | episode-cluster CI[-0.011,+0.025] p=0.407  
+   canon_wp1@0.3 - w0@0.3 [reach_trend]         +0.032 | over splits CI[-0.021,+0.084] p=0.3 | episode-cluster CI[+0.001,+0.065] p=0.0437  
+   canon_wp1@0.3 - w0@0.3 [speed]               +0.054 | over splits CI[+0.030,+0.076] p=0.00212 | episode-cluster CI[+0.030,+0.085] p=0.0003  
+
+[R6] seed-level metrics of Table 3 for each multiplier (mean over 10 splits; from result.json)
+   W'=0 (lr1)         test MSE   538.2  median R2 0.615  test silhouette 0.174  sigma 0.582
+   x0.01 (canonical)  test MSE   539.5  median R2 0.608  test silhouette 0.170  sigma 0.580
+   x0.1               test MSE   562.7  median R2 0.637  test silhouette 0.166  sigma 0.578
+   x1.0               test MSE   724.3  median R2 0.582  test silhouette 0.174  sigma 0.608
+
+[R5] frame-shuffle diagnostic, reach (T=20): R^2 on shuffled test windows minus original; (a) probe fit on original embeddings, (b) probe refit on shuffled windows
+   relative embedding change (mean over splits) and mean R^2:
+   canon_wp1        rel.change     0.135 | phase 0.785->0.772(a),0.779(b) | reach_trend 0.408->0.384(a),0.397(b) | speed 0.838->0.831(a),0.836(b)
+   canon_wp01       rel.change    0.0472 | phase 0.795->0.793(a),0.793(b) | reach_trend 0.382->0.380(a),0.383(b) | speed 0.854->0.851(a),0.853(b)
+   canon            rel.change   0.00536 | phase 0.786->0.786(a),0.786(b) | reach_trend 0.365->0.365(a),0.365(b) | speed 0.790->0.790(a),0.791(b)
+   w0               rel.change   6.9e-08 | phase 0.779->0.779(a),0.779(b) | reach_trend 0.376->0.376(a),0.376(b) | speed 0.825->0.825(a),0.825(b)
+   canon_wp1@lr0.3  rel.change     0.063 | phase 0.806->0.803(a),0.805(b) | reach_trend 0.416->0.410(a),0.411(b) | speed 0.833->0.830(a),0.834(b)
+   w0@lr0.3         rel.change  7.05e-08 | phase 0.799->0.799(a),0.799(b) | reach_trend 0.384->0.384(a),0.384(b) | speed 0.779->0.779(a),0.779(b)
+   gru_ae           rel.change    0.0101 | phase 0.801->0.800(a),0.800(b) | reach_trend 0.531->0.521(a),0.528(b) | speed 0.326->0.323(a),0.325(b)
+   pca_win          rel.change     0.423 | phase 0.808->0.798(a),0.800(b) | reach_trend 0.660->0.341(a),0.414(b) | speed 0.329->0.292(a),0.311(b)
+   mlp_ae           rel.change  8.55e-08 | phase 0.803->0.803(a),0.803(b) | reach_trend 0.531->0.531(a),0.531(b) | speed 0.327->0.327(a),0.327(b)
+   pca_frame        rel.change  1.02e-07 | phase 0.805->0.805(a),0.805(b) | reach_trend 0.540->0.540(a),0.540(b) | speed 0.345->0.345(a),0.345(b)
+   pre-registered D1/D2 (shuffled minus original, Holm over 2 models x 3 probes = 6, episode-cluster p):
+   canon_wp1: shuffled - original [phase]       -0.012 | over splits CI[-0.016,-0.008] p=0.000293 | episode-cluster CI[-0.019,-0.005] p=0.0007  Holm=0.0035
+   canon_wp1: shuffled - original [reach_trend] -0.024 | over splits CI[-0.032,-0.017] p=0.000254 | episode-cluster CI[-0.035,-0.013] p=0.0001  Holm=0.0006
+   canon_wp1: shuffled - original [speed]       -0.007 | over splits CI[-0.010,-0.004] p=0.00231 | episode-cluster CI[-0.013,-0.002] p=0.0079  Holm=0.0316
+   canon: shuffled - original [phase]           -0.000 | over splits CI[-0.001,-0.000] p=0.00927 | episode-cluster CI[-0.001,+0.000] p=0.0543  Holm=0.163
+   canon: shuffled - original [reach_trend]     +0.000 | over splits CI[-0.000,+0.000] p=0.323 | episode-cluster CI[-0.000,+0.001] p=0.459  Holm=0.918
+   canon: shuffled - original [speed]           +0.000 | over splits CI[-0.001,+0.001] p=0.953 | episode-cluster CI[-0.000,+0.001] p=0.867  Holm=0.918
+   other models (descriptive):
+   canon_wp01: shuffled - original [phase]      -0.002 | over splits CI[-0.004,-0.001] p=0.0223 | episode-cluster CI[-0.005,+0.000] p=0.103  
+   canon_wp01: shuffled - original [reach_trend] -0.003 | over splits CI[-0.006,+0.001] p=0.165 | episode-cluster CI[-0.007,+0.002] p=0.275  
+   canon_wp01: shuffled - original [speed]      -0.003 | over splits CI[-0.005,-0.002] p=0.00967 | episode-cluster CI[-0.006,-0.000] p=0.0301  
+   canon_wp1@lr0.3: shuffled - original [phase] -0.003 | over splits CI[-0.005,-0.001] p=0.0246 | episode-cluster CI[-0.005,-0.000] p=0.0171  
+   canon_wp1@lr0.3: shuffled - original [reach_trend] -0.005 | over splits CI[-0.012,+0.002] p=0.223 | episode-cluster CI[-0.013,+0.002] p=0.155  
+   canon_wp1@lr0.3: shuffled - original [speed] -0.003 | over splits CI[-0.005,+0.000] p=0.129 | episode-cluster CI[-0.006,+0.000] p=0.0979  
+   gru_ae: shuffled - original [phase]          -0.001 | over splits CI[-0.002,-0.001] p=0.00226 | episode-cluster CI[-0.002,-0.000] p=0.0051  
+   gru_ae: shuffled - original [reach_trend]    -0.010 | over splits CI[-0.015,-0.006] p=0.0024 | episode-cluster CI[-0.013,-0.008] p=0.0001  
+   gru_ae: shuffled - original [speed]          -0.003 | over splits CI[-0.008,+0.002] p=0.322 | episode-cluster CI[-0.007,+0.002] p=0.238  
+   pca_win: shuffled - original [phase]         -0.010 | over splits CI[-0.012,-0.009] p=2.63e-06 | episode-cluster CI[-0.014,-0.006] p=0.0001  
+   pca_win: shuffled - original [reach_trend]   -0.319 | over splits CI[-0.340,-0.298] p=3.98e-10 | episode-cluster CI[-0.341,-0.293] p=0.0001  
+   pca_win: shuffled - original [speed]         -0.037 | over splits CI[-0.047,-0.026] p=0.000124 | episode-cluster CI[-0.055,-0.024] p=0.0001  
+[Gate] order-invariant models (W'=0, MLP-AE, frame PCA): max relative embedding change under shuffling 1.0e-07 (must be < 1e-5)

@@ -1,0 +1,3 @@
+n runs 98
+spearman(tv_sil, median test R2) = SignificanceResult(statistic=-0.5844793400021676, pvalue=2.640835594893251e-10)
+spearman(tv_sil, phase probe R2) = SignificanceResult(statistic=0.005387347066286682, pvalue=0.9580122852780132)

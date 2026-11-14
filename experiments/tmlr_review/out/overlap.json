@@ -1,0 +1,278 @@
+{
+ "Reach (episodes), splits 1-10": {
+  "n": 100,
+  "val_in_some_test": 14,
+  "n_val": 15,
+  "train_in_some_test": 60,
+  "n_train": 70,
+  "per_split": [
+   {
+    "split": 1,
+    "n_test": 15,
+    "in_val": 4,
+    "in_train": 10
+   },
+   {
+    "split": 2,
+    "n_test": 15,
+    "in_val": 2,
+    "in_train": 12
+   },
+   {
+    "split": 3,
+    "n_test": 15,
+    "in_val": 2,
+    "in_train": 10
+   },
+   {
+    "split": 4,
+    "n_test": 15,
+    "in_val": 4,
+    "in_train": 10
+   },
+   {
+    "split": 5,
+    "n_test": 15,
+    "in_val": 0,
+    "in_train": 15
+   },
+   {
+    "split": 6,
+    "n_test": 15,
+    "in_val": 5,
+    "in_train": 9
+   },
+   {
+    "split": 7,
+    "n_test": 15,
+    "in_val": 3,
+    "in_train": 9
+   },
+   {
+    "split": 8,
+    "n_test": 15,
+    "in_val": 3,
+    "in_train": 10
+   },
+   {
+    "split": 9,
+    "n_test": 15,
+    "in_val": 1,
+    "in_train": 10
+   },
+   {
+    "split": 10,
+    "n_test": 15,
+    "in_val": 1,
+    "in_train": 14
+   }
+  ]
+ },
+ "Cohort 1 (subjects), splits 11-20 (reported)": {
+  "n": 57,
+  "val_in_some_test": 6,
+  "n_val": 8,
+  "train_in_some_test": 35,
+  "n_train": 41,
+  "per_split": [
+   {
+    "split": 11,
+    "n_test": 8,
+    "in_val": 0,
+    "in_train": 7
+   },
+   {
+    "split": 12,
+    "n_test": 8,
+    "in_val": 0,
+    "in_train": 7
+   },
+   {
+    "split": 13,
+    "n_test": 8,
+    "in_val": 3,
+    "in_train": 4
+   },
+   {
+    "split": 14,
+    "n_test": 8,
+    "in_val": 1,
+    "in_train": 3
+   },
+   {
+    "split": 15,
+    "n_test": 8,
+    "in_val": 0,
+    "in_train": 6
+   },
+   {
+    "split": 16,
+    "n_test": 8,
+    "in_val": 1,
+    "in_train": 6
+   },
+   {
+    "split": 17,
+    "n_test": 8,
+    "in_val": 1,
+    "in_train": 7
+   },
+   {
+    "split": 18,
+    "n_test": 8,
+    "in_val": 1,
+    "in_train": 6
+   },
+   {
+    "split": 19,
+    "n_test": 8,
+    "in_val": 2,
+    "in_train": 6
+   },
+   {
+    "split": 20,
+    "n_test": 8,
+    "in_val": 1,
+    "in_train": 5
+   }
+  ]
+ },
+ "Cohort 1 (subjects), splits 1-10 (exploration, not reported)": {
+  "n": 57,
+  "val_in_some_test": 7,
+  "n_val": 8,
+  "train_in_some_test": 29,
+  "n_train": 41,
+  "per_split": [
+   {
+    "split": 1,
+    "n_test": 8,
+    "in_val": 0,
+    "in_train": 8
+   },
+   {
+    "split": 2,
+    "n_test": 8,
+    "in_val": 2,
+    "in_train": 6
+   },
+   {
+    "split": 3,
+    "n_test": 8,
+    "in_val": 1,
+    "in_train": 6
+   },
+   {
+    "split": 4,
+    "n_test": 8,
+    "in_val": 2,
+    "in_train": 6
+   },
+   {
+    "split": 5,
+    "n_test": 8,
+    "in_val": 1,
+    "in_train": 5
+   },
+   {
+    "split": 6,
+    "n_test": 8,
+    "in_val": 2,
+    "in_train": 4
+   },
+   {
+    "split": 7,
+    "n_test": 8,
+    "in_val": 2,
+    "in_train": 5
+   },
+   {
+    "split": 8,
+    "n_test": 8,
+    "in_val": 0,
+    "in_train": 7
+   },
+   {
+    "split": 9,
+    "n_test": 8,
+    "in_val": 1,
+    "in_train": 6
+   },
+   {
+    "split": 10,
+    "n_test": 8,
+    "in_val": 0,
+    "in_train": 7
+   }
+  ]
+ },
+ "Cohort 2 (subjects), splits 1-10": {
+  "n": 14,
+  "val_in_some_test": 2,
+  "n_val": 2,
+  "train_in_some_test": 7,
+  "n_train": 10,
+  "per_split": [
+   {
+    "split": 1,
+    "n_test": 2,
+    "in_val": 0,
+    "in_train": 2
+   },
+   {
+    "split": 2,
+    "n_test": 2,
+    "in_val": 0,
+    "in_train": 2
+   },
+   {
+    "split": 3,
+    "n_test": 2,
+    "in_val": 1,
+    "in_train": 1
+   },
+   {
+    "split": 4,
+    "n_test": 2,
+    "in_val": 2,
+    "in_train": 0
+   },
+   {
+    "split": 5,
+    "n_test": 2,
+    "in_val": 0,
+    "in_train": 0
+   },
+   {
+    "split": 6,
+    "n_test": 2,
+    "in_val": 1,
+    "in_train": 1
+   },
+   {
+    "split": 7,
+    "n_test": 2,
+    "in_val": 0,
+    "in_train": 2
+   },
+   {
+    "split": 8,
+    "n_test": 2,
+    "in_val": 0,
+    "in_train": 1
+   },
+   {
+    "split": 9,
+    "n_test": 2,
+    "in_val": 0,
+    "in_train": 2
+   },
+   {
+    "split": 10,
+    "n_test": 2,
+    "in_val": 0,
+    "in_train": 2
+   }
+  ]
+ }
+}

@@ -1,0 +1,518 @@
+\documentclass[10pt]{article}
+\usepackage{tmlr}
+%\usepackage[accepted]{tmlr}
+%\usepackage[preprint]{tmlr}
+
+\input{math_commands.tex}
+
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning}
+
+\title{Recurrent Temporal Restricted Boltzmann Machines for Self-Supervised Representation Learning and Clustering of Biomechanical Movement Sequences}
+
+\author{\name Anonymous Authors}
+
+\newcommand{\fix}{\marginpar{FIX}}
+\newcommand{\new}{\marginpar{NEW}}
+
+\def\month{MM}
+\def\year{YYYY}
+\def\openreview{\url{https://openreview.net/forum?id=XXXX}}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+In this study, we create a framework for learning representations of biomechanical movement sequences without labeled data. Most self-supervised methods treat each observation frame independently, discarding the temporal dependencies that separate a trajectory from a group of unordered snapshots. We build on the Recurrent Temporal Restricted Boltzmann Machine (RTRBM) \citep{sutskever2008recurrent}, an extension of the standard Restricted Boltzmann Machine (RBM) with a learned hidden-to-hidden recurrent connection that carries information across time steps without supervision, and we extend it with Gaussian visible units and a learned per-feature variance to handle continuous-valued signals that biomechanical recordings produce. Stacking RTRBM layers and mean-pooling the resulting hidden states over time yields a Recurrent Temporal Deep Belief Network (RTDBN) that turns a movement window into a single fixed-length embedding suitable for downstream clustering. On simulated musculoskeletal reaching trajectories from MyoSuite, clustering these embeddings partitions the reaching movement into interpretable, temporally-structured groups organized around progress toward the target, without those groups being specified during training, and the resulting cluster structure generalizes to held-out episodes with almost no quality loss. An ablation study characterizes how window length and embedding dimensionality affect this structure. A direct test of the recurrent connection shows it measurably changes the learned representation without improving downstream clustering under this task's fully-observed dynamics, a result we connect to classical control theory; testing alternative memory mechanisms against this baseline, a CRBM-style history-conditioned variant recovers a consistent ~20\% improvement in clustering separation. All code is released as open-source extensions of an existing energy-based modeling library and an unsupervised segmentation pipeline.
+\end{abstract}
+
+\section{Introduction}
+
+Biomechanical time series are high-dimensional, continuous, and inherently sequential. As features like joint kinematics and contact forces evolve in ways that reflect an underlying motor plan, significant information in a movement is spread across time. Therefore, treating each observation as an independent sample takes away that structure and reduces a movement to simply a set of disconnected snapshots.
+
+The typical fix for this has been supervision, by training a classifier to predict movement phases, pathology scores, or task labels from annotated recordings \citep{altimemy2022deeplearningmovement}. However, exhaustively hand-labeling recordings is costly, and the labels rarely transfer across domains. Meanwhile, unsupervised methods that can directly find temporal structure from raw data shift the process from manually producing labels to interpreting the structure a model finds, heavily easing the process. This motivates the use of unsupervised methods here, though the practical benefit for any specific downstream task remains to be demonstrated.
+
+Restricted Boltzmann Machines (RBMs) are undirected energy-based models used in unsupervised representation learning \citep{hinton2006fast}; stacking them into Deep Belief Networks (DBNs) trained layer-by-layer helps to pull out abstract features \citep{hinton2006fast}. Feeding these hidden representations into downstream clustering is the approach SIT-FUSE \citep{lahaye2021sitfuse} takes for self-supervised segmentation of remote sensing imagery; the code released here is a sequence-aware extension of that pipeline, and biomechanical reaching trajectories are the controlled setting we use to validate it. We do not run any remote-sensing experiments in this paper; extending temporal modeling to that domain is future work. Every standard RBM processes each input frame by itself. Nothing conditions the hidden state at time $t$ on what the model saw at $t{-}1$, so no temporal context ever carries forward. But a downstream time-aware system needs a per-frame representation as input, so the pipeline can feed spatial and spatiotemporal questions.
+
+The Recurrent Temporal Restricted Boltzmann Machine \citep{sutskever2008recurrent} closes that gap (Figure~\ref{fig:architectures}). It augments the RBM with a learned hidden-to-hidden weight matrix $\mathbf{W}'$ that carries mean-field hidden probabilities forward in time, modulating the hidden bias at each step. Instead of modeling independent frames, it defines a generative distribution over whole sequences, and the original paper showed it outperforming a non-recurrent Boltzmann machine baseline on motion-capture and synthetic video benchmarks distinct from the biomechanical setting studied here \citep{sutskever2008recurrent}. Even so, it had not been applied to biomechanical signals before, for mainly practical reasons. The original formulation assumes binary visible units, which doesn't fit continuous joint angles and muscle activations. Extending it to Gaussian visible units with learned per-feature variance needs a specific training schedule to avoid divergence \citep{cho2011improved}. And connecting the resulting temporal representations to a downstream clustering step calls for unaddressed architectural decisions.
+
+A related model, the RNN-RBM \citep{boulanger2012modeling}, conditions each RBM in the sequence on the hidden state of an RNN instead of a direct hidden-to-hidden connection. This gives it more expressive power, but also makes it harder to train and require separate optimization of the RNN and RBM components. The RTRBM's recurrent weight matrix is a simpler inductive bias, and it also suits the short-window sequence modeling we do here, as the temporal context fits inside a fixed 20-step window.
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+    >=Latex,
+    vis/.style={circle, draw, minimum size=9mm, fill=blue!12, inner sep=0pt, font=\tiny},
+    hid/.style={circle, draw, minimum size=9mm, fill=orange!20, inner sep=0pt, font=\tiny},
+    rnn/.style={circle, draw, minimum size=9mm, fill=green!18, inner sep=0pt, font=\tiny},
+    lbl/.style={font=\scriptsize},
+    panel/.style={font=\small}
+]
+
+% ---- Panel (a): RBM ----
+\begin{scope}
+\node[hid] (a-h) at (0,1.1) {$h$};
+\node[vis] (a-v) at (0,0) {$v$};
+\draw[<->] (a-v) -- node[right, lbl] {$W$} (a-h);
+\node[panel] at (0,-0.9) {(a) RBM};
+\end{scope}
+
+% ---- Panel (b): RTRBM ----
+\begin{scope}[xshift=4.4cm]
+\node[hid] (b-h1) at (0,1.1) {$h_{t-1}$};
+\node[vis] (b-v1) at (0,0) {$v_{t-1}$};
+\node[hid] (b-h2) at (2.1,1.1) {$h_{t}$};
+\node[vis] (b-v2) at (2.1,0) {$v_{t}$};
+\node[hid] (b-h3) at (4.2,1.1) {$h_{t+1}$};
+\node[vis] (b-v3) at (4.2,0) {$v_{t+1}$};
+
+\draw[<->] (b-v1) -- node[left, lbl] {$W$} (b-h1);
+\draw[<->] (b-v2) -- node[left, lbl] {$W$} (b-h2);
+\draw[<->] (b-v3) -- node[left, lbl] {$W$} (b-h3);
+
+\draw[->, thick, red!70!black] (b-h1) -- node[above, lbl] {$W'$} (b-h2);
+\draw[->, thick, red!70!black] (b-h2) -- node[above, lbl] {$W'$} (b-h3);
+
+\node[panel] at (2.1,-0.9) {(b) RTRBM (this work)};
+\end{scope}
+
+% ---- Panel (c): RNN-RBM ----
+\begin{scope}[xshift=11.6cm]
+\node[hid] (c-h1) at (0,1.1) {$h_{t-1}$};
+\node[vis] (c-v1) at (0,0) {$v_{t-1}$};
+\node[rnn] (c-r1) at (0,2.5) {$r_{t-1}$};
+
+\node[hid] (c-h2) at (2.4,1.1) {$h_{t}$};
+\node[vis] (c-v2) at (2.4,0) {$v_{t}$};
+\node[rnn] (c-r2) at (2.4,2.5) {$r_{t}$};
+
+\node[hid] (c-h3) at (4.8,1.1) {$h_{t+1}$};
+\node[vis] (c-v3) at (4.8,0) {$v_{t+1}$};
+\node[rnn] (c-r3) at (4.8,2.5) {$r_{t+1}$};
+
+\draw[<->] (c-v1) -- node[left, lbl] {$W$} (c-h1);
+\draw[<->] (c-v2) -- node[left, lbl] {$W$} (c-h2);
+\draw[<->] (c-v3) -- node[left, lbl] {$W$} (c-h3);
+
+\draw[->, thick, teal!70!black] (c-r1) -- (c-r2);
+\draw[->, thick, teal!70!black] (c-r2) -- (c-r3);
+
+\draw[->, thick, teal!70!black] (c-v1) to[bend right=18] (c-r1);
+\draw[->, thick, teal!70!black] (c-v2) to[bend right=18] (c-r2);
+\draw[->, thick, teal!70!black] (c-v3) to[bend right=18] (c-r3);
+
+\draw[->, thick, teal!70!black] (c-r1) -- (c-h2);
+\draw[->, thick, teal!70!black] (c-r2) -- (c-h3);
+
+\node[panel] at (2.4,-0.9) {(c) RNN-RBM};
+\end{scope}
+
+\end{tikzpicture}%
+}
+\caption{Three ways to add memory to an RBM. (a) A standard RBM has no temporal connection; each frame is modeled independently. (b) The RTRBM used in this work reuses its own hidden units as the recurrent signal: $h_{t-1}$ sets the hidden bias at $t$ through a single learned weight matrix $W'$ (red). (c) The RNN-RBM keeps a separate recurrent state $r_t$, updated from the current frame and the previous $r$, which then sets the RBM's bias one step ahead (teal): more expressive, but with a second set of parameters to train and coordinate.}
+\label{fig:architectures}
+\end{figure}
+
+This paper closes the gaps above. We implement the Bernoulli RTRBM, derive two Gaussian-Bernoulli extensions, and introduce the RTDBN, which produces fixed-length sequence embeddings from stacked RTRBM layers. We then validate our system on reaching trajectories from MyoSuite \citep{myosuite2022} and study how sequence length and hidden dimensionality affect clustering quality. Our specific contributions are:
+
+\begin{enumerate}
+\item We extend the RTRBM to continuous, multi-channel biomechanical signals with Gaussian visible units and a learned per-feature variance, and show that a two-phase training schedule where we freeze the variance parameters before unfreezing them is what makes this extension trainable; naive joint training diverges, and fixed variance collapses to flat-line reconstructions on low-variance channels.
+\item We introduce the Recurrent Temporal Deep Belief Network (RTDBN), which turns a movement window into a single fixed-length embedding through temporal mean pooling, making standard downstream clustering methods applicable to sequence data.
+\item We show that preserving trial boundaries during sliding-window sequence extraction (never letting a window span two separate recordings) is necessary for multi-trial biomechanical datasets, where naive concatenation across trials would otherwise introduce artificial discontinuities into the training signal.
+\item We show that clustering these embeddings without supervision recovers interpretable movement phases, and that this cluster structure generalizes to held-out episodes with nearly no loss in quality.
+\item We directly test whether the recurrent connection is functionally necessary via a controlled $\mathbf{W}'=0$ ablation, and find that although it demonstrably changes the per-timestep representation, this does not translate into improved clustering under this task's fully-observed dynamics.
+\item We test two alternative memory mechanisms: an LSTM-style gated recurrence and a CRBM-style history-conditioned hidden bias. We compare these against the $\mathbf{W}'=0$ baseline and find that CRBM-style conditioning gives a consistent clustering improvement at a reconstruction cost, while gating gives a mixed result. We also report a negative result from attempting to restore the CRBM's full dynamic-visible-bias formulation.
+\end{enumerate}
+
+To be precise about what is new here versus inherited: the RTRBM itself is Sutskever et al.'s (2008) formulation, and the Gaussian-visible, learned-variance parameterization follows Cho et al.'s (2011) work; we did not invent either of them ourselves. Instead, what this paper contributes is a practical, stable PyTorch implementation of Gaussian-visible RTRBMs for continuous multichannel sequences (Contribution 1), a variance warmup-and-clamp training protocol that we found empirically necessary to avoid divergence on this data (Contribution 1), a mean-pooled sequence-embedding extension (RTDBN) that integrates this encoder into a modular unsupervised segmentation pipeline (Contribution 2), a boundary-safe windowing scheme for multi-trial data (Contribution 3), and an empirical characterization that determines if the resulting embeddings can recover significant movement structure and also generalize to held-out episodes (Contribution 4).
+
+\section{Methods}
+
+\subsection{Restricted Boltzmann Machines}
+
+An RBM defines a joint distribution over visible units $\mathbf{v} \in \mathbb{R}^{n_v}$ and binary hidden units $\mathbf{h} \in \{0,1\}^{n_h}$ through the energy:
+\begin{equation}
+E(\mathbf{v}, \mathbf{h}) =
+-\mathbf{v}^{\top}\mathbf{a}
+- \mathbf{h}^{\top}\mathbf{b}
+- \mathbf{h}^{\top}\mathbf{W}\mathbf{v}
+\label{eq:rbm_energy}
+\end{equation}
+where $\mathbf{a}$, $\mathbf{b}$ are bias vectors and $\mathbf{W}$ is the weight matrix. The bipartite structure makes block Gibbs sampling tractable, and parameters are learned by Contrastive Divergence \citep{hinton2002training}, which runs a $k$-step Gibbs chain from a data point to approximate the model expectation.
+
+\subsection{The Recurrent Temporal RBM}
+
+The RTRBM \citep{sutskever2008recurrent} adds a recurrent weight matrix $\mathbf{W}' \in \mathbb{R}^{n_h \times n_h}$ and a learned initial hidden state $\mathbf{h}_0$. For a sequence $\{\mathbf{v}_1, \ldots, \mathbf{v}_T\}$, the hidden bias at step $t$ becomes:
+\begin{equation}
+\tilde{\mathbf{b}}_t = \mathbf{b} + \mathbf{W}'\hat{\mathbf{h}}_{t-1}
+\label{eq:rtrbm_bias}
+\end{equation}
+where $\hat{\mathbf{h}}_{t-1}$ are the mean-field hidden probabilities from the previous step. Passing binary samples instead would inject noise into the recurrent signal and destabilize learning \citep{sutskever2008recurrent}. The per-step conditionals are:
+\begin{align}
+p(h_{t,j} = 1 \mid \mathbf{v}_t, \hat{\mathbf{h}}_{t-1}) &=
+\sigma\!\left(\tilde{b}_{t,j} + \sum_i W_{ji}\,v_{t,i}\right)
+\label{eq:rtrbm_hidden} \\[4pt]
+p(v_{t,i} \mid \mathbf{h}_t) &=
+\sigma\!\left(a_i + \sum_j W_{ij}\,h_{t,j}\right)
+\quad \text{(Bernoulli)}
+\label{eq:rtrbm_visible}
+\end{align}
+
+\subsection{Gaussian Visible Units and Learned Variance}
+
+Binary visible outputs do not fit continuous biomechanical signals. Swapping the Bernoulli layer for Gaussian units changes the energy to:
+\begin{equation}
+E(\mathbf{v}, \mathbf{h}) =
+\sum_i \frac{(v_i - a_i)^2}{2\sigma_i^2}
+- \sum_j \tilde{b}_{t,j}\,h_j
+- \sum_{i,j} \frac{W_{ij}\,v_i\,h_j}{\sigma_i^2}
+\label{eq:gaussian_energy}
+\end{equation}
+with visible conditional $p(v_i \mid \mathbf{h}) = \mathcal{N}(a_i + \sum_j W_{ij} h_j,\; \sigma_i^2)$ and hidden conditional:
+\begin{equation}
+p(h_j = 1 \mid \mathbf{v}) =
+\sigma\!\left(\tilde{b}_j +
+\sum_i \frac{W_{ij}\,v_i}{\sigma_i^2}\right)
+\label{eq:gaussian_hidden}
+\end{equation}
+Setting $\sigma_i = 1$ for every $i$ breaks down on biomechanical data: features with a small natural range get mapped to near-zero after per-batch normalization, and the model settles on predicting the normalization mean instead of tracking the signal. In practice, this shows up as flat-line reconstruction on low-variance channels no matter how long training runs. Making $\boldsymbol{\sigma}$ a learnable per-feature parameter fixes this; each channel's output scale adapts to its own variance. This is the parameterization from \citet{cho2011improved}, which we call RTVarianceGaussianRBM.
+
+The energy function above and its gradients follow the standard Gaussian-Bernoulli RBM formulation \citep{cho2011improved} directly; we do not modify the mathematical formulation of the model. What we contribute in this section is empirical: the specific training protocol (two-phase variance warmup, gradient clipping, $\sigma$ clamping) needed to make this formulation trainable on our data, detailed in \S2.4.
+
+\subsection{Training RTVarianceGaussianRBM}
+
+Learning $\boldsymbol{\sigma}$ jointly with the other parameters from epoch 1 diverges. \citet{cho2011improved} show that the variance parameters and the weight matrix interactions amplify early instabilities, so we follow their two-phase schedule: freeze $\boldsymbol{\sigma}$ for 15 epochs while $\mathbf{W}$, $\mathbf{W}'$, $\mathbf{a}$, $\mathbf{b}$, and $\mathbf{h}_0$ stabilize, then unfreeze it for 15 more. We also clip gradients (max norm $= 1.0$), pass mean-field visible values through the Gibbs loop, and clamp $\sigma_i \in [0.1, 10.0]$ after every optimizer step, which keeps the negative phase from exploding.
+
+$\boldsymbol{\sigma}$ is optimized directly as a standard deviation (not a log-variance reparameterization) and clamped to $[0.1, 10.0]$ after every optimizer step. $\mathbf{W}$ and $\mathbf{W}'$ are initialized from $\mathcal{N}(0, 0.01^2)$; all bias vectors ($\mathbf{a}$, $\mathbf{b}$, $\mathbf{h}_0$) are initialized to zero; $\boldsymbol{\sigma}$ is initialized to $\mathbf{1}$. We use plain SGD (no momentum, no weight decay, no learning-rate schedule) at a fixed learning rate of $0.001$, batch size 32, gradient norm clipped to $1.0$, on CPU. All experiments use a single fixed random seed (42) for data splitting, weight initialization, and $k$-means initialization; we do not currently report variance across seeds.
+
+CD-1 is performed independently at each timestep, conditioned on the previous step's mean-field hidden probability $\hat{\mathbf{h}}_{t-1}$ (not a sample) --- this is the negative-phase temporal-dependence approximation: the recurrent chain only ever sees the model's own mean-field belief at the point where it crosses timesteps. Within a single timestep's Gibbs step, the visible unit is sampled from its Gaussian conditional and replaced by its conditional mean; only the mean propagates forward (into the negative-phase energy term and the reconstruction-quality metric), and it is detached before the cost is formed, so gradients never flow back through the sampling step itself: the standard CD stop-gradient trick.
+
+\begin{verbatim}
+Algorithm: CD-1 training step for RTVarianceGaussianRBM, one window
+Input: window v_{1..T} in R^{T x n_v}, previous states h_0
+  h_prev <- h_0 (broadcast to batch)
+  total_cost <- 0
+  for t = 1 to T:
+    // positive phase (teacher-forced on real data)
+    pos_probs, pos_states <- hidden_sampling(v_t, h_prev)
+    // negative phase (CD-1, one Gibbs step)
+    neg_h <- pos_states
+    v_recon, v_recon_mean <- visible_sampling(neg_h)      // v_recon ~ N(Wh+a, sigma^2), discarded
+    neg_probs, neg_h <- hidden_sampling(v_recon_mean, h_prev)
+    v_recon_mean <- detach(v_recon_mean)                   // stop-gradient, standard CD estimator
+    cost_t <- energy(v_t, h_prev) - energy(v_recon_mean, h_prev)
+    total_cost <- total_cost + cost_t
+    // advance recurrent state using REAL data (teacher forcing), not reconstruction
+    h_prev <- hidden_sampling(v_t, h_prev).probs
+  total_cost.backward()
+  clip_grad_norm(params, max_norm=1.0)
+  optimizer.step()
+  sigma <- clamp(sigma, 0.1, 10.0)
+\end{verbatim}
+
+\subsection{Training Procedure}
+
+For each batch of sequences with shape $(\text{batch}, T, n_v)$:
+\begin{enumerate}
+\item Expand $\mathbf{h}_0$ to initialize $\hat{\mathbf{h}}_0$ across the batch.
+\item For $t = 1, \ldots, T$: run CD-1 on $\mathbf{v}_t$ and $\hat{\mathbf{h}}_{t-1}$, accumulating cost without resetting the computation graph.
+\item After all $T$ steps, backpropagate through the accumulated cost using backpropagation through time (BPTT), propagating gradients through the $\hat{\mathbf{h}}_{t-1}$ chain.
+\item Update all parameters in one optimizer step.
+\end{enumerate}
+We train on overlapping windows of length $T$ with stride 1 to keep BPTT tractable and yield more training samples to work with.
+
+\subsection{Recurrent Temporal Deep Belief Network}
+
+The RTDBN stacks RTRBM layers using greedy layer-wise pretraining \citep{hinton2006fast}. After the final layer, we collapse the temporal hidden states into a single embedding per window by mean pooling (Figure~\ref{fig:pipeline}):
+\begin{equation}
+\mathbf{e} = \frac{1}{T}\sum_{t=1}^T \hat{\mathbf{h}}_t
+\label{eq:mean_pool}
+\end{equation}
+Since each $\hat{\mathbf{h}}_t$ depends on every previous state through the recurrent chain, that mean pulls information from across the whole window. All experiments here use a single RTRBM layer; stacking more is implemented but unnecessary at this data scale.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+    >=Latex,
+    seqnode/.style={circle, draw, minimum size=6mm, fill=blue!12, inner sep=0pt, font=\tiny},
+    box/.style={draw, rounded corners, minimum height=9mm, minimum width=20mm, align=center, font=\scriptsize, fill=orange!12},
+    embnode/.style={rectangle, draw, minimum height=9mm, minimum width=9mm, fill=purple!12, font=\tiny},
+    lbl/.style={font=\scriptsize}
+]
+
+\node[seqnode] (v1) at (0,0) {$v_1$};
+\node[seqnode] (v2) at (0.9,0) {$v_2$};
+\node at (1.65,0) {\scriptsize $\cdots$};
+\node[seqnode] (vT) at (2.4,0) {$v_T$};
+\node[lbl, above=1mm of v1, anchor=south west, xshift=-2mm] {input window, length $T$};
+
+\node[box, minimum width=32mm] (rtrbm) at (1.2,-1.6) {RTRBM layer\\ $h_t \gets W, W', h_{t-1}$};
+\draw[->] (v1) -- (rtrbm.north -| v1);
+\draw[->] (v2) -- (rtrbm.north -| v2);
+\draw[->] (vT) -- (rtrbm.north -| vT);
+
+\node[seqnode, fill=orange!25] (h1) at (0,-3.2) {$h_1$};
+\node[seqnode, fill=orange!25] (h2) at (0.9,-3.2) {$h_2$};
+\node at (1.65,-3.2) {\scriptsize $\cdots$};
+\node[seqnode, fill=orange!25] (hT) at (2.4,-3.2) {$h_T$};
+\draw[->] (rtrbm.south -| h1) -- (h1);
+\draw[->] (rtrbm.south -| h2) -- (h2);
+\draw[->] (rtrbm.south -| hT) -- (hT);
+
+\node[box, minimum width=32mm, fill=teal!12] (pool) at (1.2,-4.8) {mean pool over $t$\\ $\mathbf{e} = \frac{1}{T}\sum_t \hat{\mathbf{h}}_t$};
+\draw[->] (h1) -- (pool.north -| h1);
+\draw[->] (h2) -- (pool.north -| h2);
+\draw[->] (hT) -- (pool.north -| hT);
+
+\node[embnode, minimum width=14mm, minimum height=7mm] (emb) at (1.2,-6.2) {$\mathbf{e} \in \mathbb{R}^{64}$};
+\draw[->] (pool) -- (emb);
+
+\node[box, minimum width=32mm, fill=green!12] (km) at (1.2,-7.6) {$k$-means, $k = 10$};
+\draw[->] (emb) -- (km);
+
+\node[lbl] (out) at (1.2,-8.7) {movement-phase cluster};
+\draw[->] (km) -- (out);
+
+\end{tikzpicture}
+\caption{The full RTDBN pipeline for a single window of length $T$: each frame $v_t$ passes through the RTRBM layer, whose recurrent connection carries information from preceding frames; the resulting hidden sequence is mean-pooled into one embedding per window, which $k$-means then assigns to a movement-phase cluster.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Clustering}
+
+We cluster the embeddings $\{\mathbf{e}_i\}$ with $k$-means ($k = 10$, 20 random restarts), instead of the Invariant Information Clustering (IIC) loss \citep{ji2019invariant} that SIT-FUSE's full pipeline normally uses. IIC is often trained with the encoder and clustering head optimized jointly. We use $k$-means as a deliberately decoupled clustering readout, separate from encoder training; SIT-FUSE used $k$-means before adopting IIC.
+
+We also report silhouette score \citep{rousseeuw1987silhouettes}, which measures how much closer each point is to its own centroid than to the nearest other centroid (range $[-1, 1]$), and normalized cluster entropy:
+\begin{equation}
+H_{\text{norm}} = -\frac{1}{\log k}\sum_{c=1}^k
+\frac{n_c}{N}\log\frac{n_c}{N}
+\label{eq:entropy}
+\end{equation}
+$H_{\text{norm}} = 1$ is uniform cluster sizes; $H_{\text{norm}} = 0$ is complete collapse.
+
+\subsection{Data}
+
+We generate reaching data from the \texttt{myoArmReachFixed-v0} environment in MyoSuite \citep{myosuite2022}, which uses MuJoCo (Multi-Joint dynamics with Contact) \citep{todorov2012mujoco} to simulate a physiological upper-limb model on a fixed-target reaching task. We pin the simulation stack to \texttt{myosuite==2.12.2} and \texttt{gymnasium==1.2.3}. Under this configuration, we let 100 episodes run for 151 steps each, with an 80-dimensional observation vector: joint positions (20), joint velocities (20), reach-site position (3), reach error (displacement between target and reach site) (3), and muscle activations (34).
+
+Actions are drawn from a momentum-biased random policy. At each timestep, an action is drawn from a Gaussian centered on a slowly-adapting drift vector; if the previous step reduced the distance to the target, the drift vector is nudged toward the action that produced the improvement, but if not, it decays back toward zero. We adopt this untrained, random policy because it leaves the reach-related observation channels uncorrelated with anything else in the episode, since the arm under pure random actions never systematically approaches the target; the momentum-biased policy gives those channels signal without the confound of task-directed behavior into the data.
+
+We partition into 70 training, 15 validation, and 15 test set episodes, so overlapping windows from the same episode do not cross a split boundary. A StandardScaler (zero-mean, unit-variance per channel) is fit on training episodes and applied to validation and test data at inference time.
+
+\subsection{Temporal Dataset Handling}
+
+We extend SIT-FUSE's data pipeline to handle multi-trial biomechanical recordings. A causal sliding window of length $T$ is applied within each episode before pooling. The pipeline accepts a pre-fitted sklearn scaler and drops windows containing fill values (the $-999999$ sentinel used throughout SIT-FUSE).
+
+\section{Results}
+
+\subsection{Model Comparison}
+
+We run three RTRBM variants at $n_v = 80$, $n_h = 64$, CD-1, $T = 20$, for 30 epochs, changing the visible unit parameterization.
+
+RTVarianceGaussianRBM fixes both problems, as MSE drops from 1519.23 to 1118.48 over 30 epochs. Reconstruction quality is not uniform across channels: joint kinematics (positions and velocities, 40 of 80 channels) reconstruct well (median per-channel $R^2$ of 0.77 and 0.58 respectively on held-out test data), while the 34 muscle-activation channels are reconstructed near chance (median $R^2 = 0.004$, with 12 channels below the predict-the-mean baseline). We further discuss this in \S4 (Figure~\ref{fig:mse_comparison}).
+
+\begin{figure}[h]
+\begin{center}
+\includegraphics[width=\linewidth]{fig1_training_mse_comparison.png}
+\end{center}
+\caption{Final MSE: Bernoulli (blue) 347.96, fixed-variance Gaussian (red) 1072.30, RTVarianceGaussianRBM (green) 1118.48. Lower aggregate MSE here does not mean a better reconstruction: Bernoulli's binary output is a poor match for continuous kinematic signals, and the fixed-variance Gaussian's lower MSE comes from collapsing low-variance channels to flat lines near their mean rather than reconstructing them. RTVarianceGaussianRBM is the only variant that avoids the other two failure modes (binary output, flat-line collapse), but its own reconstruction is uneven across channel groups --- see \S4 for a per-channel breakdown showing joint kinematics reconstruct well while muscle-activation channels do not. The dashed line marks epoch 15, when $\sigma$ is unfrozen.}
+\label{fig:mse_comparison}
+\end{figure}
+
+\subsection{RTDBN Embeddings and Movement Clustering}
+
+Applying the single-layer RTDBN ($n_h = 64$, $k = 10$) to embeddings from the frozen encoder gives 11{,}220 windows split across 10 populated clusters (675 to 1{,}813 sequences each), with normalized entropy 0.976 and a silhouette score of 0.290.
+
+Moreover, PCA on the 64-dimensional embeddings puts 56.3\% of the variance on the first principal component (Figure~\ref{fig:pca}).
+
+\begin{figure}[h]
+\begin{center}
+\includegraphics[width=0.9\linewidth]{fig2_pca.png}
+\end{center}
+\caption{PCA of 64-dimensional RTDBN embeddings for 11{,}220 windows, colored by $k$-means cluster ($k = 10$). PC1 accounts for 56.3\% of variance.}
+\label{fig:pca}
+\end{figure}
+
+Looking at representative windows from the three largest clusters shows a consistent kinematic reading that is organized around reach progress. One cluster (n = 1{,}813) sits at moderate distance from the target and is steadily closing it (mean reach-error norm 0.449 m, falling by 0.094 m in the window versus a population mean of 0.372 m); a second (n = 1{,}710) is already near the target and largely static (mean reach-error norm 0.254 m, falling by only 0.021 m, and the lowest mean muscle-activation norm of the three at 1.467); and a third (n = 1{,}417) is the farthest from the target and closing fastest (mean reach-error norm 0.529 m, falling by 0.115 m, with the highest joint-speed and muscle-activation norms of the three). (Figure~\ref{fig:cluster_examples}).
+
+All 10 clusters show the same reach-progress organization; a more in-depth breakdown is provided in the appendix (Figure~\ref{fig:cluster_supplement}, Table~\ref{tab:cluster_all10}).
+
+\begin{figure}[h]
+\begin{center}
+\includegraphics[width=\linewidth]{fig3_cluster_examples.png}
+\end{center}
+\caption{Five example windows from each of the three largest clusters (rows), cluster sizes 1{,}813, 1{,}710, and 1{,}417, across four observation-derived channels (columns): reach-error norm, joint-speed norm, muscle-activation norm, and tip displacement from the start of the window. Thin lines are individual windows, while the bold line is the per-cell mean.}
+\label{fig:cluster_examples}
+\end{figure}
+
+\subsection{Test Split Generalization}
+
+We apply the trained encoder and $k$-means centroids from the training split to the 15 held-out test episodes, which played no role in training or hyperparameter selection. The split yields 1{,}980 windows, with reconstruction MSE at 1100.9 compared to 1118.48 on training; test reconstruction is actually about 1.6\% lower than training, which is consistent with no overfitting. All 10 clusters stay populated, the normalized entropy is 0.952, and silhouette score is 0.290 on training and validation. This indicates stable clustering under an episode-disjoint split within our simulation setting.
+
+\subsection{Ablation Study}
+
+We vary $T \in \{10, 20, 30, 40\}$ (with $n_h = 64$ fixed) and $n_h \in \{32, 64, 128\}$ (with $T = 20$ fixed), measuring reconstruction MSE, silhouette score, and normalized entropy (Table~\ref{tab:ablation}).
+
+\begin{table}[t]
+\caption{Ablation results. All configurations produce 10 populated clusters. Bold marks the best silhouette in each group.}
+\label{tab:ablation}
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Configuration & Final MSE & Silhouette & $H_{\text{norm}}$ \\
+\midrule
+$T=10$, $n_h=64$ & 565.8 & \textbf{0.309} & 0.993 \\
+$T=20$, $n_h=64$ & 1118.48 & 0.289 & 0.977 \\
+$T=30$, $n_h=64$ & 1689.2 & 0.271 & 0.977 \\
+$T=40$, $n_h=64$ & 2290.9 & 0.279 & 0.971 \\
+\midrule
+$T=20$, $n_h=32$  & 1162.0 & \textbf{0.308} & 0.982 \\
+$T=20$, $n_h=64$  & 1118.48 & 0.289 & 0.977 \\
+$T=20$, $n_h=128$ & 1096.7 & 0.271 & 0.973 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+Reconstruction MSE rises with $T$ because error accumulates over more steps. Silhouette score is highest at the shortest window tested ($T = 10$: 0.309) and declines through $T = 30$ (0.271), ticking back up slightly at $T = 40$ (0.279). This is overall a mild decline, and none of these differences are large relative to a single run per configuration.
+
+For hidden size, MSE stays nearly flat across configurations (1097--1162), and silhouette declines monotonically as $n_h$ grows, from 0.308 at $n_h = 32$ to 0.271 at $n_h = 128$ ($n_h = 64$ in between at 0.289). Entropy moves in the same direction as silhouette (0.982 down to 0.973), so there is no separation-versus-balance tension to report at this data scale. The values used throughout the rest of this paper, $T = 20$, $n_h = 64$, sit inside this gentle gradient.
+
+\subsection{Determining if Recurrence Matters: A $\mathbf{W}'=0$ Ablation}
+\label{sec:wprime}
+
+The ablations above vary window length and hidden size, but neither tests the paper's central architectural premise directly: does the recurrent connection $\mathbf{W}'$ improve the representation at all? To explore so, we retrain the canonical $T=20$, $n_h=64$ configuration with $\mathbf{W}'$ initialized to zero and frozen throughout training (verified zero at every epoch), which removes the hidden state's dependence on its own history and reduces the model to a per-frame Gaussian RBM with learned variance, mean-pooled over the window exactly as before.
+
+\begin{table}[h]
+\caption{$\mathbf{W}'=0$ ablation. Identical data, seed, and training schedule to the canonical model; only $\mathbf{W}'$ is zeroed and frozen.}
+\label{tab:wprime0}
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+ & Canonical ($\mathbf{W}'$ free) & $\mathbf{W}'=0$ \\
+\midrule
+Final MSE & 1118.48 & 1118.51 \\
+Trainval silhouette & 0.290 & 0.288 \\
+Trainval entropy & 0.976 & 0.977 \\
+Test silhouette & 0.290 & 0.291 \\
+Test entropy & 0.952 & 0.954 \\
+PC1 variance & 56.3\% & 57.2\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+Each metric in Table~\ref{tab:wprime0} is statistically indistinguishable between the two models. However, this is not because $\mathbf{W}'$ fails to learn or influence computation; in the canonical model, $\|\mathbf{W}'\|_F = 0.70$ against $\|\mathbf{W}\|_F = 2.38$, and holding a frame fixed while varying its preceding hidden state, changes the resulting hidden-unit probabilities by a nontrivial amount (mean $\ell_2$ difference of 0.024 across 64 dimensions in $[0,1]^{64}$). Comparing the two models' cluster assignments confirms that they converge to nearly the same partition regardless, as the Adjusted Rand Index is 0.977 and normalized mutual information is 0.970 between the recurrent and non-recurrent $k=10$ clusterings, which is close to the 0.994/0.990 ceiling obtained by clustering the same embeddings twice with different $k$-means seeds. A linear regression predicting the recurrent model's 64-dimensional embedding from the non-recurrent model's embedding achieves $R^2 = 0.9998$, so the two representations are almost perfectly linearly equivalent. This is not an artifact of mean-pooling specifically; repeating the comparison with the last hidden state $\hat{\mathbf{h}}_T$ as the readout instead of the window mean gives the same result (trainval silhouette 0.289 recurrent versus 0.291 non-recurrent). We return to why in \S4.
+
+\subsection{Testing Alternative Memory Mechanisms}
+\label{sec:altmemory}
+
+The $\mathbf{W}'=0$ result (\S3.5) rules out linear recurrence as a source of benefit here, but it does not test to see if a memory mechanism that has more capacity to retain or discard history would perform better. Therefore, we test two mechanisms against the $\mathbf{W}'=0$ configuration while keeping data, seed, and training schedule constant. The first mechanism is a gated recurrence where the linear term $\mathbf{W}'\hat{\mathbf{h}}_{t-1}$ is replaced by an LSTM-style cell -- input, forget, and output gates and a cell state, which are conditioned on $(v_t, h_{t-1})$ -- following \citet{tran2020gscrbm}'s gated sequence-classification RBM and \citet{hochreiter1997long}. Meanwhile, the second mechanism is a CRBM-style history-conditioned hidden bias \citep{taylor2006modeling}, where the hidden bias becomes a linear function of the preceding $N=5$ raw visible frames.
+
+\begin{table}[h]
+\caption{Alternative memory mechanisms compared against the canonical/$\mathbf{W}'=0$ model of Table~\ref{tab:wprime0}. Identical data, seed, and training schedule.}
+\label{tab:altmemory}
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+ & Canonical / $\mathbf{W}'=0$ & Gated & CRBM-style ($N=5$) \\
+\midrule
+Final MSE (train) & 1118.5 & 1098.0 & 1106.3 \\
+Test MSE & 1100.9 & 1083.7 & 1116.0 \\
+Median channel $R^2$ (test) & 0.042 & 0.065 & 0.030 \\
+Trainval silhouette & 0.288 & 0.261 & \textbf{0.347} \\
+Test silhouette & 0.291 & 0.285 & \textbf{0.341} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+Gating produces a small reconstruction improvement (test MSE 1083.7 versus 1100.9) at a small cost to clustering separation (test silhouette 0.285 versus 0.291); this implies a roughly neutral result instead of an explicit win for either single metric. With CRBM-style history-conditioning, there is a different trade; we observe a consistent $\sim$20\% improvement in silhouette score (0.341 versus 0.291 on test) at the cost of weaker per-channel reconstruction (median $R^2$ 0.030 versus 0.042), which is concentrated almost entirely in the muscle-activation channels (\S4).
+
+Furthermore, we also attempted to restore the CRBM's full formulation by adding a symmetric dynamic \emph{visible} bias along with the hidden bias above; we trained this with both CD-1 and Persistent Contrastive Divergence \citep{tieleman2008training} to rule out CD-1's data-anchored negative phase as the cause. Neither training procedure was stable at this data's scale (80 visible units, window order 5). The dynamic visible bias's norm and the training MSE grew without bound within 10--20 epochs across the learning rates and weight-decay settings we tried.
+
+\subsection{Number of Clusters}
+
+We sweep $k \in \{2, \ldots, 20\}$ to verify that $k = 10$ holds up and to look for degenerate behavior at high $k$ (Figure~\ref{fig:cluster_analysis}). Silhouette declines overall, from 0.421 at $k = 2$ down to 0.236 at $k = 20$, although not perfectly monotonically; small upticks appear at $k=8$, $k=12$, and $k=20$, on the order of the run-to-run noise expected from a single $k$-means fit per $k$. The downward trend is expected for data on a low-dimensional manifold, where this metric tends to favor coarser partitions \citep{hayashi2025locomotion}. The within-cluster sum of squares decreases across the full range with no sharp elbow at any single $k$; $k = 10$ is not distinguished by an inertia elbow in this sweep, but every value of $k$ tested populates all $k$ clusters, and it matches the fixed clustering resolution used throughout the rest of the paper's comparisons.
+
+\begin{figure}[h]
+\begin{center}
+\includegraphics[width=\linewidth]{fig4_cluster_analysis.png}
+\end{center}
+\caption{Silhouette score (blue, left) and inertia (orange, right) versus $k$, \texttt{reach\_fixed\_biased\_100}. Silhouette declines overall with minor non-monotonic upticks at $k=8,12,20$. Inertia decreases smoothly with no sharp elbow; the red line marks $k=10$, the value used throughout the rest of the paper.}
+\label{fig:cluster_analysis}
+\end{figure}
+
+\section{Discussion}
+
+The strongest result here is the silhouette score on test data: 0.290 against 0.290 on training and validation, which is only a gap of 0.0005. The $k$-means centroids sort 15 unseen episodes into the same 10 groups, with almost no degradation, which signifies that the clusters capture authentic properties of the reaching movement.
+
+The dominant first principal component (56.3\% of variance, 94.6\% cumulative with PC2) is expected, given the task setup. Every episode reaches toward the same fixed target, so episodes share the same kinematic arc and differ only in timing and starting position. The encoder maps windows from the same phase of different episodes to nearby points, so the arc through embedding space comes out as 1D. This is a useful property as the clusters end up corresponding to time-ordered movement phases, thus making results interpretable.
+
+This structure also explains the $\mathbf{W}'=0$ result (\S3.5). For a system governed by Newtonian dynamics, position and velocity together constitute a complete description of the instantaneous state; knowing both is sufficient to determine the system's future evolution, independent of how it arrived there \citep{goldstein2002classical}. Our 80-dimensional observation provides both directly (\texttt{qpos} and \texttt{qvel}, 40 of 80 channels) at every single frame, alongside reach error and tip position. This is the classical condition under which memory provably cannot improve a fully-observed Markov decision process: an optimal memoryless policy always exists when the current state is completely observed \citep{suttonbarto2018reinforcement}. The near-perfect linear equivalence between the recurrent and non-recurrent embeddings (\S3.5) is consistent with this, as whatever history-dependent computation $\mathbf{W}'$ performs, it operates on a per-frame signal that already nearly determines the task-relevant state and therefore leaves little for temporal integration to add. This pattern has also been shown in other memoryless models, which match or exceed more complex temporal architectures on time series with strong local structure \citep{zeng2023transformers}. We expect this to look different on data where the state is only partially observed per frame, such as real inertial-sensor recordings where individual channels can be noisy or missing. We therefore see this as a natural test for the real-data extensions of this pipeline.
+
+This architectural point is independent of task observability. The RTRBM's recurrence, $h_t = \sigma(\mathbf{W}v_t + \mathbf{b} + \mathbf{W}'h_{t-1})$, takes the same form as an ungated recurrent unit: it has no learned mechanism to selectively retain or discard information across timesteps, unlike gated architectures such as LSTM \citep{hochreiter1997long} that update memory conditionally rather than overwriting it at every step. This is a documented limitation of ungated recurrence in general, and the Boltzmann machine literature has already produced a response to it: \citet{tran2020gscrbm} extend the closely related sequence-classification RBM with LSTM-style gating specifically to address this restriction. We test this directly (\S3.6): a gated RTRBM variant gives a small reconstruction gain at a small cost to clustering separation, a roughly neutral result, while a CRBM-style mechanism that conditions on a fixed window of past frames \citep{taylor2006modeling} rather than a recurrent state gives a clearer, one-directional improvement in cluster separation at some cost to reconstruction. Neither result overturns the argument above -- both mechanisms are still operating on the same fully-observed per-frame signal -- but it narrows what remains open: whether either mechanism's benefit holds, and grows, under genuine partial observability, where memory is more likely to matter than it does here.
+
+The data here are intentionally limited in scope. Every episode uses a random action policy on a single fixed target, which gives us windows that are kinematically diverse but not behaviorally diverse. Variable-target reaching, task-directed policies, or real sensor data would give the encoder more to differentiate and likely produce richer cluster structure. The fact that $n_h = 64$ beats $n_h = 128$ at this data scale is a consequence of the same limitation: with a near-1D structure, 128 dimensions is much more room than needed, and the extra space fills with noise.
+
+Choosing $k$-means over IIC was an intentional decision given how we trained the model. IIC is commonly trained with the encoder and clustering head trained jointly, so the encoder learns features that are explicitly useful for clustering. However, joint training is not strictly necessary in each setting: frozen encoders trained separately from the clustering head can work well for IIC as well. Specifically, the IIC head activates only 8 of the 10 clusters at the default loss weighting ($\lambda = 1$), rising to 10 of 10 when the marginal-entropy term is weighted more heavily ($\lambda = 3$). In our case, pre-training the encoder with Contrastive Divergence and then freezing it caused embeddings to collapse under the IIC head, but we cannot rule out sample count as the explanation instead of freezing. A natural next step is to explore joint training regimes that combine energy-based pretraining with an information-theoretic clustering objective, which would bring the pipeline closer to SIT-FUSE's full approach.
+
+The muscle-activation reconstruction gap (\S3.1) is plausibly a consequence of the data-generating process rather than a limitation of the model architecture: unlike joint positions and velocities, which integrate smoothly over time and are therefore highly predictable from a window's own recent history, the muscle-activation channels are driven directly by the momentum-biased policy (\S2.6), which is predominantly random at each timestep. A channel whose value is close to i.i.d. noise conditioned on the recent window is not reconstructable by any encoder, regardless of capacity. This is testable: a task-directed or trained controller, where muscle activation is itself a smooth function of the movement plan, would be expected to close this gap substantially, and we would want to see that before concluding the encoder itself is at fault.
+
+\section{Conclusion}
+
+RTVarianceGaussianRBM, with its per-feature learned variance and two-phase warmup schedule, avoids the degenerate solutions of the Bernoulli and fixed-variance alternatives and reconstructs joint kinematics well. However, muscle-activation channels remain a weak point (\S4). The RTDBN collapses the resulting temporal hidden states into fixed-length embeddings that cluster into 10 kinematically interpretable movement phases. Test-split silhouette score matches training silhouette to within 0.0005, and the embeddings sit on a low-dimensional manifold. Further, an ablation demonstrates that the recurrent connection measurably shapes the per-timestep representation without improving downstream clustering on this fully-observed task, which can be explained by the completeness of the per-frame mechanical state (\S4). Meanwhile, testing gated and CRBM-style alternatives to plain recurrence (\S3.6) gives mixed and clearly positive results respectively, and enhances a concrete prediction for where recurrence should matter more: partially-observed, real-sensor data. All code is released as open-source extensions of Learnergy and SIT-FUSE.
+
+\subsubsection*{Broader Impact Statement}
+This work develops unsupervised tools for analyzing biomechanical movement data. The methods do not use personal health data or make clinical decisions; all training data is synthetic. Downstream applications would need additional validation. We do not make claims of clinical utility here, and we are not aware of any significant negative impacts.
+
+\bibliography{main}
+\bibliographystyle{tmlr}
+
+\appendix
+\section{Implementation Details}
+
+All models are implemented in PyTorch, extending the Learnergy library \citep{learnergy} and following its existing conventions. Source code for the temporal model classes and the dataset class and training infrastructure will be released publicly upon acceptance.
+
+\section{Supplementary: All-Cluster Kinematic Breakdown}
+
+Figure~\ref{fig:cluster_supplement} and Table~\ref{tab:cluster_all10} extend Figure~\ref{fig:cluster_examples} to all 10 clusters, not only the three largest, to address the concern that showing only the largest clusters risks selecting favorable examples.
+
+\begin{figure}[h]
+\begin{center}
+\includegraphics[width=\linewidth]{fig3_supplement_all10clusters.png}
+\end{center}
+\caption{Reach-error magnitude by $k$-means cluster, all 10 clusters (10 example windows per cluster, thin lines; mean, bold line).}
+\label{fig:cluster_supplement}
+\end{figure}
+
+\begin{table}[h]
+\caption{Per-cluster kinematic summary, all 10 clusters. Trend is the change in reach-error norm from the start to the end of the window (negative = closing distance to target). Joint speed, muscle effort, and tip displacement are window-mean norms.}
+\label{tab:cluster_all10}
+\begin{center}
+\begin{tabular}{lrrrrrr}
+\toprule
+Cluster & $n$ & Reach err. & Trend & Joint spd. & Muscle eff. & Tip disp. \\
+\midrule
+0 & 746  & 0.349 & $-$0.050 & 0.070 & 1.527 & 0.152 \\
+1 & 1{,}813 & 0.449 & $-$0.094 & 0.070 & 1.534 & 0.170 \\
+2 & 904  & 0.286 & $+$0.002 & 0.070 & 1.513 & 0.167 \\
+3 & 882  & 0.418 & $-$0.130 & 0.081 & 1.560 & 0.269 \\
+4 & 675  & 0.278 & $-$0.018 & 0.066 & 1.512 & 0.150 \\
+5 & 932  & 0.220 & $-$0.032 & 0.065 & 1.525 & 0.121 \\
+6 & 1{,}710 & 0.254 & $-$0.021 & 0.065 & 1.467 & 0.146 \\
+7 & 1{,}204 & 0.501 & $-$0.107 & 0.075 & 1.559 & 0.201 \\
+8 & 1{,}417 & 0.529 & $-$0.115 & 0.078 & 1.535 & 0.208 \\
+9 & 937  & 0.318 & $-$0.057 & 0.081 & 1.593 & 0.303 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+\end{document}

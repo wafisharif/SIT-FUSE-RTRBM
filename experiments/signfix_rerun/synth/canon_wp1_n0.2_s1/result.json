@@ -1,0 +1,25 @@
+{
+ "model": "canon_wp1",
+ "seed": 1,
+ "noise": 0.2,
+ "cfg": {
+  "cls": "RTVarianceGaussianRBM",
+  "lr": 0.01,
+  "wpm": 1.0
+ },
+ "train_mse_final": 61.843936920166016,
+ "val_mse_final": 62.1581916809082,
+ "sigma_mean": 0.19874969124794006,
+ "test_mse": 62.8047981262207,
+ "probe_direction_acc": 0.5530864197530864,
+ "probe_direction_train_acc": 0.6606701940035273,
+ "probe_cos_last_r2": 0.9630169464771396,
+ "probe_sin_last_r2": 0.9622705554513351,
+ "pred_mse": 0.7658458352088928,
+ "pred_mse_zero": 1.000953197479248,
+ "pred_skill": 0.2348834719369879,
+ "ref_mean_skill": 0.0,
+ "ref_persistence_skill": 0.8061747642261086,
+ "ref_ar1_ridge_skill": 0.845448871353228,
+ "ref_ar5_ridge_skill": 0.9578588185771295
+}

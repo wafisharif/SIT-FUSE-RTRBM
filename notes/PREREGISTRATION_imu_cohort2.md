@@ -1,0 +1,33 @@
+# Pre-registration: Study E, independent second gait cohort (written BEFORE the data was obtained or inspected)
+Date: 2026-10-07. Follows Study D (notes/PREREGISTRATION_imu_recurrence.md), whose replication on seeds 11-20 of cohort 1 (PhysioNet multimodal gait, 57 subjects) passed H-D1 for the linear and random-forest probes but failed the 3-subjects-per-class cell (Holm p=0.071). Cohort 1 splits share subjects, so Study E tests generalisation to NEW people, lab, sensors and protocol.
+
+## Cohort 2 (chosen before looking at any of its data)
+Bailey et al. 2021, SimTK project "bailey2021_imu": 14 healthy young adults, 7-minute treadmill trials at 70%, 100% and 130% of preferred speed (plus arm-swing conditions, which are EXCLUDED), joint-angle time series from IMU-driven (OpenSense) and optoelectronic-driven (OpenSim) inverse kinematics. Primary dataset E1 = IMU-driven angles; secondary E2 = optoelectronic angles (same trials, same analysis, reported separately; E2 cannot rescue a failed E1).
+Task: 3-class walking-speed classification (70/100/130% of the subject's preferred speed) on unseen subjects. Note the labels are relative speeds, not the absolute 0.5/0.75/1.0 m/s of cohort 1.
+
+## Protocol (fixed now)
+- Channels: rotational joint coordinates only (no pelvis translations); resampled to 60 Hz; non-overlapping T=30 windows; StandardScaler fit on training subjects only. Exact channel list is fixed after file inspection and BEFORE any model is trained or scored; inspection reveals no results.
+- Splits: subject-level, 10 random splits (seeds 1-10): 10 train / 2 val / 2 test subjects. Because 2 test subjects give noisy accuracy, the primary statistic per split is the mean over its test windows and the unit of analysis is the split (n=10); a leave-one-subject-out run (14 folds) is reported as a secondary, descriptive check.
+- Encoders: canon_wp1, w0, canon, pca_frame, pca_win, mlp_ae, gru_ae; 64 hidden/embedding units, 30 epochs, sigma frozen 15 epochs, batch 32, grad-clip 1.0, sampled negative particle: the same code as imu_run.py. RBM learning rate: chosen by validation MSE from {0.01, 0.03, 0.1, 0.3, 1.0} on the validation subjects of split seed 42 only (never from accuracy); baselines at their round-2 settings.
+- Probes: logistic regression (all train labels), logistic regression with 3 labelled subjects per class... with only 10 train subjects this becomes 3 of 10 subjects x 5 draws, RandomForest (40 trees, every 4th window). Metric: test accuracy.
+
+## Hypotheses and decision rule (identical to Study D)
+H-E1: canon_wp1 > w0 in each of the three probes; Holm over 3; paired t over the 10 splits, bootstrap CI excludes 0.
+H-E2: canon_wp1 > each of pca_frame, pca_win, mlp_ae, gru_ae in each probe; Holm over 4 per probe.
+H-E3: canon vs w0 (reported).
+Decision: "recurrence helps on real gait data across two independent cohorts" is claimed only if H-E1 holds in all three probes on E1. A benefit over learned baselines is claimed only for the probe/contrast cells that pass H-E2. If H-E1 fails in any cell the failing cells are reported and the claim is restricted to the cells that hold, together with the Study D result (cohort 1). No retuning of anything after seeing E results; no extra seeds beyond those pre-registered unless Wafi/Nick decide before looking.
+Honest expectation stated now: effect sizes in Study D were +0.016 to +0.062 accuracy; with 14 subjects this study may be underpowered and may fail; a failure is a valid result.
+
+## ADDENDUM A (2026-10-07, after file inspection, before any model was trained or scored)
+- Inspection findings: files are OpenSim .mot, 60 Hz, degrees, 42 coordinates; trial order is randomised per participant and the condition is named in the folder (slow = 70%, normal = 100%, fast = 130% of preferred speed). Speed labels are coded 0.7 / 1.0 / 1.3 (x4 and rounded = 3/4/5, three classes).
+- Channel rule (label-free; code: experiments/signfix_rerun/bailey_prep.py): drop time, pelvis translations, and any coordinate whose pooled std is < 1 degree; drop the first 300 frames (5 s) of each trial. Result: 18 channels (pelvis tilt/list/rotation; hip flexion/adduction/rotation, knee angle, ankle dorsiflexion/inversion for both legs; lumbar extension/bending/rotation). The locked toe/subtalar coordinates, the arm coordinates (arms hang at the side, std < 0.5 degree) and the derived knee_beta coordinate fall out by the rule.
+- Data issues: P11, P13, P14 downloads were empty (0 bytes) and were re-requested; Study E runs only once all 14 participants are present. P10 has no optoelectronic files (E2 secondary only; E1 unaffected). One truncated file (an extraction interrupted by a timeout, not a source defect) was detected by the row-length check and re-extracted from the zip.
+- Deviation: the secondary leave-one-subject-out run is dropped (it would require a separate training pipeline); the 10 random splits are the only analysis. Splits: n_test = 2, n_val = 2, n_train = 10 subjects (int(14 x 0.15) = 2).
+- Learning rate: chosen from {0.01, 0.03, 0.1, 0.3, 1.0} by validation reconstruction MSE of the canonical model on split seed 42 (val subjects only), then fixed for canon, w0 and canon_wp1 on all splits. Baselines use the lrs in baseline_lrs.json ("real:*").
+
+## ADDENDUM B (2026-10-07, before any Study E accuracy was computed)
+All 14 participants obtained (P11/P13/P14 re-downloaded intact); same 18-channel rule re-applied to the full cohort and gave the identical 18 channels; 42 sessions (14 x slow/normal/fast), 25,345-27,216 frames each. Splits 1-10: test subjects (2 each) and val subjects (2 each) are listed by split_imu_subjects (seed-based, same function as cohort 1).
+Learning-rate selection (rule from the pre-registration: validation reconstruction MSE of canon, split seed 42, 30 epochs): lr 0.01 -> 90.65; 0.03 -> 87.67; 0.1 -> 88.18; 0.3 -> 86.69; 1.0 -> 155.68. Selected lr = 0.3 (differences among 0.03-0.3 are small, <2%; the rule is applied mechanically). lr 0.3 is used for canon, w0 and canon_wp1 on all 10 splits. NOTE: cohort 1 used lr 0.1; the change is due solely to the pre-declared validation rule, not to accuracy.
+
+## Addendum C (2026-10-07, before any E1/E2 accuracy was computed)
+The pca_frame baseline cannot have 64 components on cohort 2: it has only 18 channels (PCA requires n_components <= n_features). Rule: pca_frame uses min(64, n_channels) = 18 components (a lossless rotation of the frame). Its embedding is therefore 18-d rather than 64-d; this is a handicap only for pca_frame and is reported. No other model or hypothesis changes. For datasets with >=64 channels (all earlier studies) the code is identical to before.

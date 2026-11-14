@@ -1,0 +1,20 @@
+[Gate] canonical RTRBM recomputed vs stored: max |NMI(progress) diff| 0.0000, max |silhouette diff| 0.0000 (must be <= 0.005)
+train+validation windows per seed: 11220; common window set for ARI: 13200 (all 100 episodes)
+
+Representation | dim | NMI episode progress | NMI reach distance | shuffled-label reference (99th pct, progress / reach) | cross-seed ARI (mean, SD over 45 pairs)
+  RTRBM (canonical)     64 | 0.265 (0.013) | 0.353 (0.029) | 0.0023 / 0.0024 | 0.634 (0.051)
+  RTRBM W'=0            64 | 0.268 (0.010) | 0.345 (0.024) | 0.0023 / 0.0023 | 0.643 (0.043)
+  PCA window            64 | 0.263 (0.005) | 0.363 (0.008) | 0.0023 / 0.0022 | 0.859 (0.091)
+  PCA frame             64 | 0.257 (0.005) | 0.365 (0.007) | 0.0022 / 0.0024 | 0.848 (0.075)
+  MLP-AE                64 | 0.261 (0.009) | 0.383 (0.008) | 0.0024 / 0.0023 | 0.607 (0.092)
+  GRU-AE                64 | 0.261 (0.009) | 0.386 (0.009) | 0.0025 / 0.0024 | 0.594 (0.086)
+  raw windows         1600 | 0.263 (0.005) | 0.363 (0.008) | 0.0023 / 0.0022 | 0.845 (0.091)
+  window means          80 | 0.257 (0.005) | 0.365 (0.007) | 0.0022 / 0.0024 | 0.848 (0.075)
+
+Canonical RTRBM minus raw windows / window means, paired over the 10 seeds (bootstrap CI over seeds, 10,000, seed 0)
+  nmi_progress  canonical - raw windows   +0.003 CI[-0.005,+0.010]  canonical higher in 6/10 seeds
+  nmi_progress  canonical - window means  +0.008 CI[+0.000,+0.015]  canonical higher in 8/10 seeds
+  nmi_progress  canonical - RTRBM W'=0    -0.002 CI[-0.013,+0.006]  canonical higher in 3/10 seeds
+  nmi_reach     canonical - raw windows   -0.010 CI[-0.026,+0.006]  canonical higher in 4/10 seeds
+  nmi_reach     canonical - window means  -0.012 CI[-0.029,+0.004]  canonical higher in 4/10 seeds
+  nmi_reach     canonical - RTRBM W'=0    +0.008 CI[-0.008,+0.025]  canonical higher in 6/10 seeds

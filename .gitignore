@@ -28,3 +28,9 @@ docs/paper/*.blg
 docs/paper/*.log
 docs/paper/*.out
 docs/paper/*.pdf
+.fuse_hidden*
+papers/
+notes/*ZNAr*
+notes/*W18h*
+notes/*tmlr*
+notes/preview_*.pdf

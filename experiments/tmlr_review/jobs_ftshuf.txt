@@ -1,0 +1,10 @@
+FRAME_SHUF_TRAIN=1 MODEL=canon_wp1 SEED=11 LR_OVERRIDE=0.1 OUTSUF=_ftshuf experiments/tmlr_review/rv_gait_train.py
+FRAME_SHUF_TRAIN=1 MODEL=canon_wp1 SEED=12 LR_OVERRIDE=0.1 OUTSUF=_ftshuf experiments/tmlr_review/rv_gait_train.py
+FRAME_SHUF_TRAIN=1 MODEL=canon_wp1 SEED=13 LR_OVERRIDE=0.1 OUTSUF=_ftshuf experiments/tmlr_review/rv_gait_train.py
+FRAME_SHUF_TRAIN=1 MODEL=canon_wp1 SEED=14 LR_OVERRIDE=0.1 OUTSUF=_ftshuf experiments/tmlr_review/rv_gait_train.py
+FRAME_SHUF_TRAIN=1 MODEL=canon_wp1 SEED=15 LR_OVERRIDE=0.1 OUTSUF=_ftshuf experiments/tmlr_review/rv_gait_train.py
+FRAME_SHUF_TRAIN=1 MODEL=canon_wp1 SEED=16 LR_OVERRIDE=0.1 OUTSUF=_ftshuf experiments/tmlr_review/rv_gait_train.py
+FRAME_SHUF_TRAIN=1 MODEL=canon_wp1 SEED=17 LR_OVERRIDE=0.1 OUTSUF=_ftshuf experiments/tmlr_review/rv_gait_train.py
+FRAME_SHUF_TRAIN=1 MODEL=canon_wp1 SEED=18 LR_OVERRIDE=0.1 OUTSUF=_ftshuf experiments/tmlr_review/rv_gait_train.py
+FRAME_SHUF_TRAIN=1 MODEL=canon_wp1 SEED=19 LR_OVERRIDE=0.1 OUTSUF=_ftshuf experiments/tmlr_review/rv_gait_train.py
+FRAME_SHUF_TRAIN=1 MODEL=canon_wp1 SEED=20 LR_OVERRIDE=0.1 OUTSUF=_ftshuf experiments/tmlr_review/rv_gait_train.py
