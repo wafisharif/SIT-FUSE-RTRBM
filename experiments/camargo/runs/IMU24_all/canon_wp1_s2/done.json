@@ -1,0 +1,12 @@
+{
+ "model": "canon_wp1",
+ "seed": 2,
+ "inp": "IMU24",
+ "channels": "S[:, 14:38] (IMU)",
+ "lr": 0.3,
+ "n_train": 8000,
+ "train_mse_final": 224.1078338623047,
+ "val_mse_final": 228.84805297851562,
+ "sigma_mean": 0.5588623285293579,
+ "wprime_absmax": 2.543799877166748
+}

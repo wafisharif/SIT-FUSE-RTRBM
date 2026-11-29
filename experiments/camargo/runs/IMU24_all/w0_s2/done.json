@@ -1,0 +1,12 @@
+{
+ "model": "w0",
+ "seed": 2,
+ "inp": "IMU24",
+ "channels": "S[:, 14:38] (IMU)",
+ "lr": 0.3,
+ "n_train": 8000,
+ "train_mse_final": 257.52593994140625,
+ "val_mse_final": 252.52113342285156,
+ "sigma_mean": 0.6018093824386597,
+ "wprime_absmax": 0.0
+}
