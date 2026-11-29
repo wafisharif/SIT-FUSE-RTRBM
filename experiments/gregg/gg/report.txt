@@ -1,0 +1,46 @@
+PREREGISTRATION_24: external validation, Gregg-lab dataset (10 subjects, 5 folds; trained per fold)
+
+== Confirmatory (exact sign-flip, Holm over 6) ==
+G1: AO-hip - X overall: +9.605 [+7.863, +11.362] p=0.0020 holm=0.0117 10/10 -> SUPPORTED
+G2: AO-hip - X at SD: +6.744 [+3.380, +9.958] p=0.0098 holm=0.0117 9/10 -> SUPPORTED
+G3: AO-hip - X at TR: +1.539 [+0.614, +2.707] p=0.0039 holm=0.0117 9/10 -> SUPPORTED
+G4: AO-fused - X overall: +6.319 [+5.189, +7.474] p=0.0020 holm=0.0117 10/10 -> SUPPORTED
+G5: LIN - X overall: +5.143 [+3.204, +7.031] p=0.0020 holm=0.0117 10/10 -> SUPPORTED
+G6: X-w0 - X overall: +0.823 [+0.422, +1.233] p=0.0039 holm=0.0117 9/10 -> SUPPORTED
+
+== Mean error (% cycle), right leg, t >= 2 s ==
+estimator       LG      RA      RD      SA      SD      TR     LGs     ALL
+X             3.29    4.06    3.65    4.39    7.26    6.18    5.89    4.05
+X-w0          3.89    4.15    4.72    4.72   12.91    8.10    6.52    4.88
+LIN           5.68    4.73   14.05    6.31   21.99   11.80   10.93    9.20
+AO-hip       10.89   11.34   19.36    6.82   14.00    7.72    7.05   13.66
+AO-fused      8.95    8.20   14.31    5.72   12.40    7.15    6.48   10.37
+
+== Median error ==
+estimator       LG      RA      RD      SA      SD      TR     LGs     ALL
+X             2.06    2.54    2.32    3.70    6.17    5.47    5.10    2.48
+X-w0          2.66    2.70    3.02    3.90    9.39    6.22    5.31    2.98
+LIN           4.11    3.31   11.23    5.65   21.25    9.01    8.62    5.07
+AO-hip        6.47    5.67   16.38    5.75   11.59    5.39    5.00    7.55
+AO-fused      5.00    4.65   10.16    4.79   11.01    5.93    5.72    6.03
+
+== Mean error, stair groups scored from t >= 0 (secondary) ==
+estimator       LG      RA      RD      SA      SD      TR     LGs     ALL
+X             3.32    4.06    3.67    4.40    7.24    6.23    6.00    4.09
+X-w0          3.92    4.15    4.74    4.72   12.84    7.95    6.62    4.92
+LIN           5.69    4.73   14.06    6.29   21.81   11.36   10.73    9.20
+AO-hip       10.92   11.34   19.38    6.80   13.80    7.50    7.10   13.59
+AO-fused      8.98    8.20   14.33    5.70   12.29    7.15    6.51   10.35
+
+Per-subject overall (X / AO-hip / AO-fused / LIN / X-w0):
+  AB01: 3.19 / 8.46 / 8.49 / 9.27 / 4.00
+  AB02: 3.68 / 15.33 / 12.43 / 10.48 / 5.33
+  AB03: 4.44 / 11.48 / 10.68 / 6.98 / 4.51
+  AB04: 4.48 / 14.29 / 8.12 / 5.08 / 4.47
+  AB05: 3.99 / 9.93 / 9.89 / 5.65 / 5.63
+  AB06: 4.54 / 19.14 / 12.37 / 12.27 / 5.89
+  AB07: 4.58 / 12.93 / 9.56 / 12.61 / 6.19
+  AB08: 3.80 / 13.58 / 7.65 / 14.18 / 4.26
+  AB09: 3.80 / 15.03 / 12.22 / 9.14 / 4.37
+  AB10: 4.03 / 16.43 / 12.31 / 6.30 / 4.12
+VERDICTS: {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': True, 'G6': True}
