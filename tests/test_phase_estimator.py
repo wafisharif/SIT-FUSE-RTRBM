@@ -99,3 +99,35 @@ def test_calibrate_sign_offset():
 def test_jpca_requires_prev():
     with pytest.raises(ValueError):
         PlaneProjector(method="jpca").fit(np.random.randn(100, 6))
+
+
+def test_harmonic_selection_picks_stride_plane_over_step_plane():
+    """left/right channels in anti-phase: the dominant (fastest) rotation is the step cycle, harmonic selection must
+    recover the stride cycle (PREREGISTRATION_26)."""
+    rng = np.random.RandomState(7)
+    n = 8000
+    t = np.arange(n) / FS
+    th = 2 * np.pi * 0.9 * t
+    L = np.stack([np.cos(th), np.sin(th)], 1)                 # left leg: stride rotation
+    Rr = -L                                                   # right leg: half a cycle later
+    step = 3.0 * np.stack([np.cos(2 * th), np.sin(2 * th)], 1)  # large symmetric step-frequency component
+    X = np.concatenate([L + step[:, :1], Rr + step[:, :1], step], 1) + rng.normal(0, 0.05, (n, 6))
+    Xp = np.vstack([X[:1], X[:-1]])
+    errs = {}
+    for sel in ("dominant", "harmonic"):
+        pp = PlaneProjector(method="jpca", select=sel).fit(X[1:], Xp[1:])
+        psi, _ = pp.transform(X[1:])
+        cyc = (np.unwrap(psi)[-1] - np.unwrap(psi)[0]) / (th[-1] - th[1])
+        s, d = calibrate(psi, np.mod(th[1:], 2 * np.pi) / (2 * np.pi) * 100)
+        errs[sel] = (round(cyc, 2), circ_pct(apply_calibration(psi, s, d), np.mod(th[1:], 2 * np.pi)).mean())
+    assert abs(errs["dominant"][0] - 2) < 0.1, errs     # step-locked
+    assert abs(errs["harmonic"][0] - 1) < 0.05, errs    # stride-locked
+    assert errs["harmonic"][1] < 3.0, errs
+
+
+def test_dominant_default_unchanged():
+    X, th = rot_data()
+    Xp = np.vstack([X[:1], X[:-1]])
+    a = PlaneProjector(method="jpca").fit(X[1:], Xp[1:]).basis_
+    b = PlaneProjector(method="jpca", select="dominant").fit(X[1:], Xp[1:]).basis_
+    assert np.array_equal(a, b)

@@ -53,10 +53,25 @@ class PlaneProjector:
     direction_: int = 1
     median_radius_: float = 1.0
     scale_: Optional[np.ndarray] = None
+    select: str = "dominant"                 # jpca only: "dominant" (largest rotation rate) | "harmonic" (PREREG 26)
+    max_select_frames: int = 20000
+    pair_scores_: Optional[list] = None      # harmonic selection: (rotation rate rad/frame, mean R^2) per pair
 
-    def fit(self, X: np.ndarray, X_prev: Optional[np.ndarray] = None, scale: Optional[np.ndarray] = None):
+    @staticmethod
+    def _harmonic_r2(psi, Z):
+        """mean over channels of the R^2 of Z regressed on [1, cos psi, sin psi, cos 2psi, sin 2psi]."""
+        A = np.stack([np.ones_like(psi), np.cos(psi), np.sin(psi), np.cos(2 * psi), np.sin(2 * psi)], 1)
+        coef, *_ = np.linalg.lstsq(A, Z, rcond=None)
+        res = Z - A @ coef
+        var = Z.var(0)
+        ok = var > 1e-12
+        return float(np.mean(1.0 - res[:, ok].var(0) / var[ok]))
+
+    def fit(self, X: np.ndarray, X_prev: Optional[np.ndarray] = None, scale: Optional[np.ndarray] = None,
+            Z: Optional[np.ndarray] = None):
         """X: (N, d) features at training frames; X_prev: the same features one frame earlier (needed for jpca and
-        for the label-free direction). scale: optional per-feature divisor applied before everything."""
+        for the label-free direction). scale: optional per-feature divisor applied before everything.
+        Z: (N, c) channels the phase must explain for select="harmonic" (default: the scaled features)."""
         X = np.asarray(X, np.float64)
         self.scale_ = None if scale is None else np.asarray(scale, np.float64)
         if self.scale_ is not None:
@@ -75,12 +90,29 @@ class PlaneProjector:
             dY = (X - X_prev) @ V
             M = fit_skew(Y, dY)
             ev, evec = np.linalg.eig(M)
-            i = int(np.argmax(np.abs(ev.imag)))
-            u, w = evec[:, i].real, evec[:, i].imag
-            u = u / np.linalg.norm(u)
-            w = w - (w @ u) * u
-            w = w / np.linalg.norm(w)
-            self.basis_ = V @ np.stack([u, w], axis=1)
+
+            def plane(i):
+                u, w = evec[:, i].real, evec[:, i].imag
+                u = u / np.linalg.norm(u)
+                w = w - (w @ u) * u
+                w = w / np.linalg.norm(w)
+                return V @ np.stack([u, w], axis=1)
+            if self.select == "dominant":
+                self.basis_ = plane(int(np.argmax(np.abs(ev.imag))))
+            elif self.select == "harmonic":
+                cand = [i for i in range(len(ev)) if ev[i].imag > 1e-12]
+                Zc = Xc if Z is None else np.asarray(Z, np.float64)
+                sub = np.arange(len(Xc))
+                if len(sub) > self.max_select_frames:
+                    sub = np.sort(np.random.RandomState(0).choice(len(Xc), self.max_select_frames, replace=False))
+                scores = []
+                for i in cand:
+                    B = plane(i); zz = Xc[sub] @ B
+                    scores.append((float(ev[i].imag), self._harmonic_r2(np.arctan2(zz[:, 1], zz[:, 0]), Zc[sub])))
+                self.pair_scores_ = scores
+                self.basis_ = plane(cand[int(np.argmax([s for _, s in scores]))])
+            else:
+                raise ValueError(self.select)
         else:
             raise ValueError(self.method)
         self.direction_ = 1
@@ -210,15 +242,16 @@ class UnsupervisedPhaseEstimator:
     two-parameter map to a reference phase; step() returns the phase for one new frame.
     """
 
-    def __init__(self, plane: str = "pca2", tracker: Optional[dict] = None, k: int = 6, fs: float = 60.0):
-        self.projector = PlaneProjector(method=plane, k=k)
+    def __init__(self, plane: str = "pca2", tracker: Optional[dict] = None, k: int = 6, fs: float = 60.0,
+                 select: str = "dominant"):
+        self.projector = PlaneProjector(method=plane, k=k, select=select)
         self.tracker = None if tracker is None else PLL(fs=fs, **tracker)
         self.sign, self.offset = 1, 0.0
         if self.tracker is not None:
             self.tracker.reset()
 
-    def fit(self, X, X_prev=None, scale=None):
-        self.projector.fit(X, X_prev, scale)
+    def fit(self, X, X_prev=None, scale=None, Z=None):
+        self.projector.fit(X, X_prev, scale, Z)
         return self
 
     def raw_phase(self, X):
