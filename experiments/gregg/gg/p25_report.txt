@@ -1,0 +1,35 @@
+PREREGISTRATION_25 (Gregg data, 10 participants, exact sign-flip, Holm within part)
+
+Part A: AO gains selected per fold on training participants (tau_w, tau_a): [[8, 1], [8, 1], [8, 2], [8, 1], [8, 1]]
+A1: AO-tuned - X overall: +3.630 [+2.630, +4.856] p=0.0020 holm=0.0059 10/10 -> SUPPORTED
+A2: AO-tuned - X at SD: +6.307 [+3.582, +10.437] p=0.0020 holm=0.0059 10/10 -> SUPPORTED
+A3: AO-tuned - X at TR: +4.544 [+2.075, +7.690] p=0.0039 holm=0.0059 9/10 -> SUPPORTED
+
+F1: AO-thigh - X-SEG overall: -11.843 [-13.337, -10.234] p=0.0020 holm=0.0059 0/10 -> not supported
+F2: LIN-SEG - X-SEG overall: +0.461 [+0.038, +0.899] p=0.0840 holm=0.0840 7/10 -> not supported
+F3: (X-SEG - X-G12 matched) - 1.0: +19.093 [+18.663, +19.552] p=0.0020 holm=0.0059 0/10 -> not supported
+
+estimator                       LG      RA      RD      SA      SD      TR     ALL
+X (G12, RESULTS_24)           3.29    4.06    3.65    4.39    7.26    6.18    4.05
+AO-tuned (hip)                6.45    7.67    7.31    6.03   13.57   10.73    7.68
+AO-fused-tuned (12 ch)        6.74    6.45    7.89    8.50   10.13   11.25    7.52
+X-SEG                        24.41   24.08   24.41   23.55   22.53   23.04   24.13
+X-SEG-w0                     23.71   23.41   23.81   22.79   23.25   23.00   23.54
+LIN-SEG                      24.70   24.61   24.72   24.07   23.81   24.25   24.59
+AO-thigh (frozen gains)       9.53    9.49   17.73    6.73   14.31    8.34   12.28
+AO-fused SEG7                 6.92    7.14    8.77    6.15    8.55    6.88    7.62
+X-G12 on SEG frames           3.29    4.04    3.65    4.39    7.18    6.16    4.03
+
+Part D: training participants n -> X overall (mean over 10 test participants)
+  n=2: overall 5.46  SD 12.30  TR 8.27
+  n=4: overall 4.75  SD 9.86  TR 7.73
+  n=6: overall 4.15  SD 7.44  TR 6.60
+  n=8: overall 4.05  SD 7.26  TR 6.18
+
+Part E: running (models trained on walking + stairs only); mean error % over 10 test participants
+  X: walking calibration 4.92   running calibration 2.73   (median of medians 1.63)
+  AO-hip: walking calibration 3.06   running calibration 3.04   (median of medians 1.58)
+
+Parts B/C: left leg and per-participant offset (first 10 right strides)
+  X: left leg overall 3.92 (SD 6.74)   per-participant offset overall 4.23 over 10 participants
+  AO-hip: left leg overall 13.58 (SD 13.28)   per-participant offset overall 16.82 over 10 participants

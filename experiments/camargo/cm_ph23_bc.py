@@ -24,6 +24,10 @@ from sit_fuse_rtrbm.temporal.phase_estimator import UnsupervisedPhaseEstimator
 OUT = f"{HERE}/ph23"
 PARTS = {"B": dict(inp="IMU24", cfgs={"X-IMU": "RT|jpca|pll2", "LIN-IMU": "LIN|jpca|pll2", "X-IMU-w0": "RT0|jpca|pll2"}),
          "C": dict(inp="P14", cfgs={"X-pll0.5": "RT|jpca|pll0.5", "X-pll1": "RT|jpca|pll1", "X-pll2": "RT|jpca|pll2"})}
+# PREREGISTRATION_26 development: dominant vs harmonic plane selection on three inputs
+for _inp in ("P14", "R3", "IMU24"):
+    PARTS[f"H_{_inp}"] = dict(inp=_inp, cfgs={"X-dom": "RT|jpca|pll2", "X-harm": "RT|jpca|pll2|harmonic"})
+R3_COLS = ("hip_flexion_r", "knee_angle_r", "ankle_angle_r")
 
 
 def imu_trials(subj):
@@ -43,6 +47,10 @@ def imu_trials(subj):
 
 
 def raw_input(inp, subj, sc):
+    if inp == "R3":
+        import cm_split as S
+        cols = S.global_data()[3]; idx = [cols.index(c) for c in R3_COLS]
+        return [((t["P"] - sc.mean_[:14]) / sc.scale_[:14]).astype(np.float32)[:, idx] for t in D.subject(subj)]
     if inp == "P14":
         return [((t["P"] - sc.mean_[:14]) / sc.scale_[:14]).astype(np.float32) for t in D.subject(subj)]
     return [((x - sc.mean_[14:38]) / sc.scale_[14:38]).astype(np.float32) for x in imu_trials(subj)]
@@ -77,7 +85,7 @@ def run(part, seed):
     sp = S.get_split(seed, "S" if inp == "IMU24" else "P"); sc = sp["sc"]
     tr_subj = [S.SUBJECTS[i] for i in sp["tr_subj"]]
     held = [S.SUBJECTS[i] for i in list(sp["va_subj"]) + list(sp["te_subj"])]
-    mdir = "IMU24_all" if inp == "IMU24" else "P_all"
+    mdir = {"IMU24": "IMU24_all", "R3": "R3_all"}.get(inp, "P_all")
     models = {k: torch.load(f"{HERE}/runs/{mdir}/{n}_s{seed}/m.pt", weights_only=False).eval()
               for k, n in (("RT", "canon_wp1"), ("RT0", "w0")) if any(c.startswith(k + "|") for c in P["cfgs"].values())}
     cache = {}
@@ -91,19 +99,25 @@ def run(part, seed):
         return cache[(kind, s)]
     res = {"part": part, "seed": seed, "tr_subj": tr_subj, "held": held, "est": {}}
     for lab, cfg in P["cfgs"].items():
-        k, pl, tn = cfg.split("|")
-        est = UnsupervisedPhaseEstimator(plane=pl, tracker=dict(wn=float(tn[3:])))
-        Xs, Xp = [], []
+        parts_ = cfg.split("|"); k, pl, tn = parts_[:3]; sel = parts_[3] if len(parts_) > 3 else "dominant"
+        est = UnsupervisedPhaseEstimator(plane=pl, tracker=dict(wn=float(tn[3:])), select=sel)
+        Xs, Xp, Zs = [], [], []
         for s in tr_subj:
-            Fs = F(k, s)
+            Fs = F(k, s); Rw = raw_input(inp, s, sc) if (sel == "harmonic" and k != "LIN") else None
             for i, tr in enumerate(D.subject(s)):
                 c = D.scored(tr, "R", D.DECISION)
                 if len(c):
                     Xs.append(Fs[i][c].astype(np.float64)); Xp.append(Fs[i][c - 1].astype(np.float64))
+                    if Rw is not None:
+                        Zs.append(Rw[i][c].astype(np.float64))
         Xs, Xp = np.concatenate(Xs), np.concatenate(Xp)
         nC = Xs.shape[1] // 2
-        est.fit(Xs, Xp, scale=np.r_[np.ones(nC), Xs[:, nC:].std(0)] if k == "LIN" else None)
-        del Xs, Xp
+        Zarg = None
+        if sel == "harmonic":
+            Zarg = np.concatenate(Zs) if k != "LIN" else Xs[:, :nC]
+        est.fit(Xs, Xp, scale=np.r_[np.ones(nC), Xs[:, nC:].std(0)] if k == "LIN" else None, Z=Zarg)
+        res.setdefault("pair_scores", {})[lab] = est.projector.pair_scores_
+        del Xs, Xp, Zs
 
         def phases(s, decision, calibrated):
             Fs = F(k, s); P_, Y_, G_ = [], [], []

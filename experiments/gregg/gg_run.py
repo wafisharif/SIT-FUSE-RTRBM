@@ -22,6 +22,28 @@ from sit_fuse_rtrbm.temporal.phase_estimator import UnsupervisedPhaseEstimator
 
 OUT = f"{HERE}/gg"
 T, CAP = 30, 400
+INPUT = os.environ.get("GG_INPUT", "G12")          # G12 (PREREGISTRATION_24) | SEG7 (PREREGISTRATION_25 Part F)
+SCOREMASK = os.environ.get("GG_SCOREMASK", "own")  # own | SEG (Amendment F-1: score test frames with the SEG7 gap mask)
+MAXABS = 120 if INPUT == "G12" else 180            # Amendment F-2
+MODELS = f"{OUT}/models" if INPUT == "G12" else f"{OUT}/models_{INPUT}"
+SELECT = os.environ.get("GG_SELECT", "dominant")   # PREREGISTRATION_26: dominant | harmonic
+TAG = "" if (INPUT == "G12" and SCOREMASK == "own") else f"_{INPUT}_{SCOREMASK}"
+if SELECT != "dominant":
+    TAG += f"_{SELECT}"
+AO_COL = G.HIP_R if INPUT == "G12" else G.SEG_R_THIGH
+AO_LAB = "AO-hip" if INPUT == "G12" else "AO-thigh"
+
+
+def subj(s):
+    return G.subject(s) if INPUT == "G12" else G.subject_seg(s)
+
+
+def subj_test(s):
+    """test-subject trials; with SCOREMASK=SEG the gap mask is the combined G12+SEG7 mask (labels unchanged)."""
+    trs = subj(s)
+    if SCOREMASK == "SEG" and INPUT == "G12":
+        trs = [dict(t, gap=t2["gap"]) for t, t2 in zip(trs, G.subject_seg(s))]
+    return trs
 
 
 def fold_subjects(fold):
@@ -35,13 +57,13 @@ def windows(subjects, fold):
     for s in subjects:
         for mode in ("Tread", "Stair"):
             ws = []
-            for tr in G.subject(s):
+            for tr in subj(s):
                 if tr["mode"] != mode:
                     continue
                 for k in range(len(tr["P"]) // T):
                     a, b = k * T, (k + 1) * T
                     w = tr["P"][a:b]
-                    if tr["gap"][a:b].any() or w.std(0).mean() < 1.0 or np.abs(w).max() > 120 or np.abs(np.diff(w, axis=0)).max() > 40:
+                    if tr["gap"][a:b].any() or w.std(0).mean() < 1.0 or np.abs(w).max() > MAXABS or np.abs(np.diff(w, axis=0)).max() > 40:
                         continue
                     ws.append(w)
             ws = np.stack(ws)
@@ -59,7 +81,7 @@ def scaler(fold):
 
 
 def train(fold, model, deadline):
-    out = f"{OUT}/models/{model}_f{fold}"
+    out = f"{MODELS}/{model}_f{fold}"
     os.makedirs(out, exist_ok=True)
     if os.path.exists(f"{out}/done.json"):
         return "done"
@@ -119,16 +141,16 @@ def feats(kind, trials, sc, model, batch=16):
 
 
 def evaluate(fold):
-    f_out = f"{OUT}/eval_f{fold}.json"
+    f_out = f"{OUT}/eval{TAG}_f{fold}.json"
     if os.path.exists(f_out):
         return
     torch.set_num_threads(2)
     t0 = time.time()
     trs, tes = fold_subjects(fold)
     sc, _ = scaler(fold)
-    models = {k: torch.load(f"{OUT}/models/{n}_f{fold}/m.pt", weights_only=False).eval() for k, n in (("RT", "canon_wp1"), ("RT0", "w0"))}
+    models = {k: torch.load(f"{MODELS}/{n}_f{fold}/m.pt", weights_only=False).eval() for k, n in (("RT", "canon_wp1"), ("RT0", "w0"))}
     res = {"fold": fold, "train": trs, "test": tes, "est": {}}
-    TR = {s: G.subject(s) for s in trs + tes}
+    TR = {s: (subj_test(s) if s in tes else subj(s)) for s in trs + tes}
 
     def score(lab, phase_fn, cal_s):
         """phase_fn(subj) -> list of per-trial phase arrays (radians, uncalibrated); calibrate on training subjects."""
@@ -151,17 +173,23 @@ def evaluate(fold):
         Xs = np.concatenate([F[s][i][G.scored(t, "R", G.DECISION)] for s in trs for i, t in enumerate(TR[s])]).astype(np.float64)
         Xp = np.concatenate([F[s][i][G.scored(t, "R", G.DECISION) - 1] for s in trs for i, t in enumerate(TR[s])]).astype(np.float64)
         nC = Xs.shape[1] // 2
-        est = UnsupervisedPhaseEstimator(plane="jpca", tracker=dict(wn=2.0))
-        est.fit(Xs, Xp, scale=np.r_[np.ones(nC), Xs[:, nC:].std(0)] if kind == "LIN" else None)
+        est = UnsupervisedPhaseEstimator(plane="jpca", tracker=dict(wn=2.0), select=SELECT)
+        Zarg = None
+        if SELECT == "harmonic":   # channels to explain: the model's standardised inputs (RT) or the frame half (LIN)
+            Zarg = Xs[:, :nC] if kind == "LIN" else np.concatenate(
+                [((t["P"] - sc.mean_) / sc.scale_)[G.scored(t, "R", G.DECISION)] for s in trs for t in TR[s]]).astype(np.float64)
+        est.fit(Xs, Xp, scale=np.r_[np.ones(nC), Xs[:, nC:].std(0)] if kind == "LIN" else None, Z=Zarg)
+        res.setdefault("pair_scores", {})[lab] = est.projector.pair_scores_
         score(lab, lambda s: [est.track(*est.raw_phase(x.astype(np.float64))) for x in F[s]], None)
         del F
     # ---- AO-hip and AO-fused (frozen gains)
     allP = np.concatenate([t["P"] for s in trs for t in TR[s]]).astype(np.float64)
     mu, sd = allP.mean(0), allP.std(0)
-    ao_ch = {s: [np.stack([E.ao((t["P"][:, j] - mu[j]) / sd[j], 4.0, 2.0)[0] for j in range(12)], 1) for t in TR[s]] for s in trs + tes}
-    score("AO-hip", lambda s: [a[:, G.HIP_R] for a in ao_ch[s]], None)
+    nch = allP.shape[1]
+    ao_ch = {s: [np.stack([E.ao((t["P"][:, j] - mu[j]) / sd[j], 4.0, 2.0)[0] for j in range(nch)], 1) for t in TR[s]] for s in trs + tes}
+    score(AO_LAB, lambda s: [a[:, AO_COL] for a in ao_ch[s]], None)
     cal = []
-    for j in range(12):
+    for j in range(nch):
         P_ = np.concatenate([a[G.scored(t, "R", G.DECISION), j] for s in trs for a, t in zip(ao_ch[s], TR[s])])
         Y_ = np.concatenate([t["phR"][G.scored(t, "R", G.DECISION)] for s in trs for t in TR[s]])
         cal.append(E.calibrate(P_, Y_))
@@ -169,7 +197,7 @@ def evaluate(fold):
     def fused(s):
         out = []
         for a in ao_ch[s]:
-            z = sum(np.exp(1j * E.apply_cal(a[:, j], *cal[j])) for j in range(12))
+            z = sum(np.exp(1j * E.apply_cal(a[:, j], *cal[j])) for j in range(nch))
             out.append(np.mod(np.angle(z), 2 * np.pi))
         return out
     score("AO-fused", fused, None)
@@ -179,7 +207,7 @@ def evaluate(fold):
 
 
 if __name__ == "__main__":
-    os.makedirs(f"{OUT}/models", exist_ok=True)
+    os.makedirs(MODELS, exist_ok=True)
     os.environ["TQDM_DISABLE"] = "1"
     torch.set_num_threads(2)
     if sys.argv[1] == "train":

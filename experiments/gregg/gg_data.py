@@ -127,6 +127,67 @@ def subject(subj):
     return load_subject(subj)[0]
 
 
+# ---------------------------------------------------------------- PREREGISTRATION_25 Part F: segment inclinations
+SEG7_NAMES = ["pelvis_pitch", "L_thigh", "R_thigh", "L_shank", "R_shank", "L_foot", "R_foot"]
+SEG_R_THIGH = SEG7_NAMES.index("R_thigh")
+_SEGS = [("L", "GT", "KNE"), ("R", "GT", "KNE"), ("L", "KNE", "ANK"), ("R", "KNE", "ANK"), ("L", "HEE", "TOE"), ("R", "HEE", "TOE")]
+_NEED = ["LASI", "RASI", "LPSI", "RPSI"] + sorted({f"{s}{m}" for s, a, b in _SEGS for m in (a, b)})
+
+
+def seg_inclinations(mk):
+    """mk: dict marker -> (n, 4) [x, y, z, exists]. Returns (n, 7) degrees and a (n,) missing-marker mask."""
+    pos = {k: v[:, :3] for k, v in mk.items()}
+    miss = np.zeros(len(next(iter(mk.values()))), bool)
+    for k in _NEED:
+        miss |= (mk[k][:, 3] == 0) | ~np.isfinite(mk[k][:, :3]).all(1)
+    asis = (pos["LASI"] + pos["RASI"]) / 2; psis = (pos["LPSI"] + pos["RPSI"]) / 2
+    p = asis - psis
+    fwd = p.copy(); fwd[:, 2] = 0
+    nrm = np.linalg.norm(fwd, axis=1, keepdims=True); bad = nrm[:, 0] < 1e-9
+    fwd = fwd / np.where(nrm < 1e-9, 1.0, nrm)
+    z = np.array([0.0, 0.0, 1.0])
+    out = [np.degrees(np.arctan2(p @ z, np.sum(p * fwd, 1)))]
+    for side, a, b in _SEGS:
+        s = pos[f"{side}{b}"] - pos[f"{side}{a}"]
+        out.append(np.degrees(np.arctan2(np.sum(s * fwd, 1), -(s @ z))))
+    return np.stack(out, 1), miss | bad
+
+
+def load_seg(subj):
+    """same trial order as subject(); per trial SEG7 at 60 Hz (gap-interpolated) and the combined long-gap mask."""
+    f_c = f"{CACHE}/seg_{subj}.pkl"
+    if os.path.exists(f_c):
+        return pickle.load(open(f_c, "rb"))
+    import h5py
+    f = h5py.File(MAT, "r"); S = f["Streaming"][subj]
+    out = []
+    for tr in subject(subj):
+        mode, tn = tr["trial"].split("__", 1)
+        g = S[mode][tn]
+        mk = {k: g["markers"][k][()].T for k in _NEED}
+        raw = np.concatenate([g["jointAngles"][j][()].T for j in JOINTS], 1)
+        gap = gaps100(raw)
+        seg, miss = seg_inclinations(mk)
+        gap_all = gap | miss
+        Xi = interp_gaps(seg, gap_all)
+        X60 = resample_poly(Xi, 3, 5, axis=0)[:len(tr["P"])]
+        assert len(X60) == len(tr["P"]), (subj, tr["trial"])
+        n60 = len(X60)
+        g60 = long_gap_mask(gap_all)[np.minimum(np.round(np.arange(n60) * 5 / 3).astype(int), len(gap_all) - 1)]
+        out.append(dict(SEG=X60.astype(np.float32), gap=g60, miss_frac=float(miss.mean())))
+    os.makedirs(CACHE, exist_ok=True)
+    pickle.dump(out, open(f_c + ".tmp", "wb"), protocol=4); os.replace(f_c + ".tmp", f_c)
+    return out
+
+
+def subject_seg(subj):
+    """trial dicts with P replaced by SEG7 and gap by the combined gap mask (labels identical to subject())."""
+    out = []
+    for tr, sg in zip(subject(subj), load_seg(subj)):
+        d = dict(tr); d["P"] = sg["SEG"]; d["gap"] = sg["gap"] | tr["gap"]; out.append(d)
+    return out
+
+
 def scored(tr, side="R", groups=None, start=START):
     ph = tr["ph" + side]; t = np.arange(len(ph))
     ok = (t % STEP == 0) & (t >= start) & np.isfinite(ph) & (tr["grp"] >= 0) & ~tr["gap"]
