@@ -1,0 +1,16 @@
+{
+ "model": "w0",
+ "seed": 2,
+ "inp": "R3",
+ "channels": [
+  "hip_flexion_r",
+  "knee_angle_r",
+  "ankle_angle_r"
+ ],
+ "lr": 0.3,
+ "n_train": 8000,
+ "train_mse_final": 36.00346755981445,
+ "val_mse_final": 43.0733528137207,
+ "sigma_mean": 0.6680045127868652,
+ "wprime_absmax": 0.0
+}

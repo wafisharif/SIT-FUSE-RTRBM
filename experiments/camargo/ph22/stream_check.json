@@ -1,0 +1,8 @@
+{
+ "max_abs_phase_diff_rad": 2.6645352591003757e-15,
+ "frames": 5928,
+ "ms_mean": 0.08948841165019421,
+ "ms_p99": 0.23241342045366764,
+ "ms_max": 0.9679190116003156,
+ "note": "streaming step vs batch path; one thread; includes encoder + plane + PLL + calibration"
+}

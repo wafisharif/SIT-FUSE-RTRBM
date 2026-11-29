@@ -1,0 +1,16 @@
+{
+ "model": "canon_wp1",
+ "seed": 5,
+ "inp": "R3",
+ "channels": [
+  "hip_flexion_r",
+  "knee_angle_r",
+  "ankle_angle_r"
+ ],
+ "lr": 0.3,
+ "n_train": 8000,
+ "train_mse_final": 17.7296199798584,
+ "val_mse_final": 17.332422256469727,
+ "sigma_mean": 0.4132688045501709,
+ "wprime_absmax": 2.9344539642333984
+}
