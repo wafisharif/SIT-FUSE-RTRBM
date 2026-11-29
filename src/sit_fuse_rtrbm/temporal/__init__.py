@@ -2,3 +2,4 @@ from sit_fuse_rtrbm.temporal.rtrbm import RTRBM
 from sit_fuse_rtrbm.temporal.rt_gaussian_rbm import RTGaussianRBM
 from sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm import RTVarianceGaussianRBM
 from sit_fuse_rtrbm.temporal.rtdbn import RTDBN, IICClusteringHead
+from sit_fuse_rtrbm.temporal.phase_estimator import PLL, PlaneProjector, UnsupervisedPhaseEstimator
