@@ -1,0 +1,106 @@
+2026-11-11 00:00:14,367 - sit_fuse_rtrbm.temporal.rtrbm — INFO — Epoch 1/1
+2026-11-11 00:00:30,187 - sit_fuse_rtrbm.temporal.rtrbm — INFO — MSE: 643.799316
+2026-11-11 00:00:30,511 - sit_fuse_rtrbm.temporal.rtrbm — INFO — Epoch 1/1
+2026-11-11 00:00:44,292 - sit_fuse_rtrbm.temporal.rtrbm — INFO — MSE: 629.378906
+2026-11-11 00:00:44,524 - sit_fuse_rtrbm.temporal.rtrbm — INFO — Epoch 1/1
+2026-11-11 00:00:58,432 - sit_fuse_rtrbm.temporal.rtrbm — INFO — MSE: 617.623230
+2026-11-11 00:00:58,768 - sit_fuse_rtrbm.temporal.rtrbm — INFO — Epoch 1/1
+2026-11-11 00:01:12,741 - sit_fuse_rtrbm.temporal.rtrbm — INFO — MSE: 607.671021
+2026-11-11 00:01:13,009 - sit_fuse_rtrbm.temporal.rtrbm — INFO — Epoch 1/1
+2026-11-11 00:01:27,022 - sit_fuse_rtrbm.temporal.rtrbm — INFO — MSE: 598.967163
+2026-11-11 00:01:27,258 - sit_fuse_rtrbm.temporal.rtrbm — INFO — Epoch 1/1
+2026-11-11 00:01:43,571 - sit_fuse_rtrbm.temporal.rtrbm — INFO — MSE: 556.002563
+2026-11-11 00:01:43,899 - sit_fuse_rtrbm.temporal.rtrbm — INFO — Epoch 1/1
+2026-11-11 00:02:00,263 - sit_fuse_rtrbm.temporal.rtrbm — INFO — MSE: 526.800720
+2026-11-11 00:02:00,781 - sit_fuse_rtrbm.temporal.rtrbm — INFO — Epoch 1/1
+2026-11-11 00:02:17,811 - sit_fuse_rtrbm.temporal.rtrbm — INFO — MSE: 515.153870
+2026-11-11 00:02:18,136 - sit_fuse_rtrbm.temporal.rtrbm — INFO — Epoch 1/1
+2026-11-11 00:02:34,733 - sit_fuse_rtrbm.temporal.rtrbm — INFO — MSE: 507.348114
+2026-11-11 00:02:59,488 - sit_fuse_rtrbm.temporal.rtrbm — INFO — Epoch 1/1
+2026-11-11 00:02:59,545 - sit_fuse_rtrbm.temporal.rtrbm — INFO — Epoch 1/1
+2026-11-11 00:03:18,098 - sit_fuse_rtrbm.temporal.rtrbm — INFO — MSE: 486.853790
+2026-11-11 00:03:18,100 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — Reconstructing new samples ...
+2026-11-11 00:03:18,268 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — MSE: 1099.840088
+2026-11-11 00:03:18,324 - sit_fuse_rtrbm.temporal.rtrbm — INFO — Epoch 1/1
+2026-11-11 00:03:18,776 - sit_fuse_rtrbm.temporal.rtrbm — INFO — MSE: 502.044769
+2026-11-11 00:03:18,778 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — Reconstructing new samples ...
+2026-11-11 00:03:18,955 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — MSE: 687.521057
+2026-11-11 00:03:19,001 - sit_fuse_rtrbm.temporal.rtrbm — INFO — Epoch 1/1
+2026-11-11 00:03:34,464 - sit_fuse_rtrbm.temporal.rtrbm — INFO — MSE: 483.588135
+2026-11-11 00:03:34,466 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — Reconstructing new samples ...
+2026-11-11 00:03:34,618 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — MSE: 1101.468994
+2026-11-11 00:03:34,690 - sit_fuse_rtrbm.temporal.rtrbm — INFO — Epoch 1/1
+2026-11-11 00:03:35,770 - sit_fuse_rtrbm.temporal.rtrbm — INFO — MSE: 497.767792
+2026-11-11 00:03:35,772 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — Reconstructing new samples ...
+2026-11-11 00:03:35,947 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — MSE: 690.024841
+2026-11-11 00:03:36,078 - sit_fuse_rtrbm.temporal.rtrbm — INFO — Epoch 1/1
+2026-11-11 00:03:50,867 - sit_fuse_rtrbm.temporal.rtrbm — INFO — MSE: 479.873962
+2026-11-11 00:03:50,869 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — Reconstructing new samples ...
+2026-11-11 00:03:51,015 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — MSE: 1115.030396
+2026-11-11 00:03:51,063 - sit_fuse_rtrbm.temporal.rtrbm — INFO — Epoch 1/1
+2026-11-11 00:03:52,849 - sit_fuse_rtrbm.temporal.rtrbm — INFO — MSE: 493.879883
+2026-11-11 00:03:52,851 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — Reconstructing new samples ...
+2026-11-11 00:03:53,004 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — MSE: 693.968201
+2026-11-11 00:03:53,048 - sit_fuse_rtrbm.temporal.rtrbm — INFO — Epoch 1/1
+2026-11-11 00:04:07,173 - sit_fuse_rtrbm.temporal.rtrbm — INFO — MSE: 477.794189
+2026-11-11 00:04:07,175 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — Reconstructing new samples ...
+2026-11-11 00:04:07,315 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — MSE: 1103.823486
+2026-11-11 00:04:07,370 - sit_fuse_rtrbm.temporal.rtrbm — INFO — Epoch 1/1
+2026-11-11 00:04:09,798 - sit_fuse_rtrbm.temporal.rtrbm — INFO — MSE: 491.168732
+2026-11-11 00:04:09,800 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — Reconstructing new samples ...
+2026-11-11 00:04:09,961 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — MSE: 686.038879
+2026-11-11 00:04:10,075 - sit_fuse_rtrbm.temporal.rtrbm — INFO — Epoch 1/1
+2026-11-11 00:04:23,655 - sit_fuse_rtrbm.temporal.rtrbm — INFO — MSE: 475.802399
+2026-11-11 00:04:23,657 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — Reconstructing new samples ...
+2026-11-11 00:04:23,798 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — MSE: 1103.218994
+2026-11-11 00:04:23,881 - sit_fuse_rtrbm.temporal.rtrbm — INFO — Epoch 1/1
+2026-11-11 00:04:26,980 - sit_fuse_rtrbm.temporal.rtrbm — INFO — MSE: 488.233246
+2026-11-11 00:04:26,982 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — Reconstructing new samples ...
+2026-11-11 00:04:27,129 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — MSE: 693.959290
+2026-11-11 00:04:27,187 - sit_fuse_rtrbm.temporal.rtrbm — INFO — Epoch 1/1
+2026-11-11 00:04:40,416 - sit_fuse_rtrbm.temporal.rtrbm — INFO — MSE: 474.941162
+2026-11-11 00:04:40,418 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — Reconstructing new samples ...
+2026-11-11 00:04:40,565 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — MSE: 1103.002563
+2026-11-11 00:04:40,626 - sit_fuse_rtrbm.temporal.rtrbm — INFO — Epoch 1/1
+2026-11-11 00:04:44,358 - sit_fuse_rtrbm.temporal.rtrbm — INFO — MSE: 485.841553
+2026-11-11 00:04:44,360 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — Reconstructing new samples ...
+2026-11-11 00:04:44,527 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — MSE: 688.484009
+2026-11-11 00:04:44,593 - sit_fuse_rtrbm.temporal.rtrbm — INFO — Epoch 1/1
+2026-11-11 00:04:57,585 - sit_fuse_rtrbm.temporal.rtrbm — INFO — MSE: 472.979248
+2026-11-11 00:04:57,588 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — Reconstructing new samples ...
+2026-11-11 00:04:57,739 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — MSE: 1085.739014
+2026-11-11 00:04:57,797 - sit_fuse_rtrbm.temporal.rtrbm — INFO — Epoch 1/1
+2026-11-11 00:05:02,122 - sit_fuse_rtrbm.temporal.rtrbm — INFO — MSE: 483.231232
+2026-11-11 00:05:02,124 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — Reconstructing new samples ...
+2026-11-11 00:05:02,270 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — MSE: 690.564270
+2026-11-11 00:05:02,318 - sit_fuse_rtrbm.temporal.rtrbm — INFO — Epoch 1/1
+2026-11-11 00:05:14,768 - sit_fuse_rtrbm.temporal.rtrbm — INFO — MSE: 472.244080
+2026-11-11 00:05:14,773 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — Reconstructing new samples ...
+2026-11-11 00:05:14,927 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — MSE: 1090.008423
+2026-11-11 00:05:14,970 - sit_fuse_rtrbm.temporal.rtrbm — INFO — Epoch 1/1
+2026-11-11 00:05:19,707 - sit_fuse_rtrbm.temporal.rtrbm — INFO — MSE: 481.797852
+2026-11-11 00:05:19,709 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — Reconstructing new samples ...
+2026-11-11 00:05:19,981 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — MSE: 691.123901
+2026-11-11 00:05:31,945 - sit_fuse_rtrbm.temporal.rtrbm — INFO — MSE: 470.864441
+2026-11-11 00:05:31,948 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — Reconstructing new samples ...
+2026-11-11 00:05:32,088 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — MSE: 1089.702271
+2026-11-11 00:05:51,339 - sit_fuse_rtrbm.temporal.rtrbm — INFO — Epoch 1/1
+2026-11-11 00:05:51,456 - sit_fuse_rtrbm.temporal.rtrbm — INFO — Epoch 1/1
+2026-11-11 00:06:10,119 - sit_fuse_rtrbm.temporal.rtrbm — INFO — MSE: 470.820221
+2026-11-11 00:06:10,121 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — Reconstructing new samples ...
+2026-11-11 00:06:10,287 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — MSE: 1097.941406
+2026-11-11 00:06:10,356 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — Reconstructing new samples ...
+2026-11-11 00:06:10,520 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — MSE: 3895.745605
+2026-11-11 00:06:10,551 - sit_fuse_rtrbm.temporal.rtrbm — INFO — MSE: 479.782623
+2026-11-11 00:06:10,557 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — Reconstructing new samples ...
+2026-11-11 00:06:10,737 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — MSE: 690.074524
+2026-11-11 00:06:10,787 - sit_fuse_rtrbm.temporal.rtrbm — INFO — Epoch 1/1
+2026-11-11 00:06:28,897 - sit_fuse_rtrbm.temporal.rtrbm — INFO — MSE: 478.173126
+2026-11-11 00:06:28,900 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — Reconstructing new samples ...
+2026-11-11 00:06:29,108 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — MSE: 699.658752
+2026-11-11 00:06:29,166 - sit_fuse_rtrbm.temporal.rtrbm — INFO — Epoch 1/1
+2026-11-11 00:06:47,000 - sit_fuse_rtrbm.temporal.rtrbm — INFO — MSE: 477.235291
+2026-11-11 00:06:47,004 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — Reconstructing new samples ...
+2026-11-11 00:06:47,149 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — MSE: 686.053284
+2026-11-11 00:06:47,211 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — Reconstructing new samples ...
+2026-11-11 00:06:47,378 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — MSE: 644.284180

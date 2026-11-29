@@ -1,0 +1,19 @@
+(i) class.energy vs brute-force free energy: 0.9658219771 vs 0.9658219773  diff=2.22e-10
+(ii-a) p(h=1|v): class vs from joint energy, max diff: 3.00e-11
+(ii-b) mean of p(v|h): class vs from joint energy, max diff: 2.22e-16 ; implied var = sigma^2 by construction of E (class samples N(mean, sigma)).
+       empirical std of visible_sampling: ['1.183', '1.590', '0.733', '0.840']  sigma: ['1.181', '1.587', '0.732', '0.839']
+(iii) surrogate(exact-negative, M=4e5) vs exact ML gradient:
+     W     max|diff|=0.0079 max|g|=12.200 cos=1.00000
+     a     max|diff|=0.0078 max|g|=14.343 cos=1.00000
+     b     max|diff|=0.0002 max|g|=3.000 cos=1.00000
+     W'    max|diff|=0.0001 max|g|=2.010 cos=1.00000
+     h0    max|diff|=0.0000 max|g|=0.880 cos=1.00000
+     sigma max|diff|=0.0048 max|g|=25.134 cos=1.00000
+(iv) code CD-1 (batch-mean over 4e5 copies) vs independent CD-1 expectation:
+     W     max|diff|=0.0075 max|g|=2.621 cos=1.00000
+     a     max|diff|=0.0101 max|g|=3.013 cos=1.00000
+     b     max|diff|=0.0016 max|g|=1.270 cos=1.00000
+     W'    max|diff|=0.0011 max|g|=0.861 cos=1.00000
+     h0    max|diff|=0.0003 max|g|=0.294 cos=1.00000
+     sigma max|diff|=0.0254 max|g|=9.237 cos=1.00000
+     cos(CD-1, ML): ['0.846', '0.813', '0.971', '0.970', '0.998', '0.803']

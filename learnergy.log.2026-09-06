@@ -1,0 +1,18 @@
+2026-09-06 14:06:09,360 - learnergy.models.temporal.rtdbn — INFO — Overriding class: Model -> RTDBN.
+2026-09-06 14:06:09,511 - learnergy.models.temporal.rtdbn — INFO — Class overrided.
+2026-09-06 14:06:09,512 - learnergy.models.temporal.rtdbn — DEBUG — Number of layers: 1.
+2026-09-06 14:06:40,693 - learnergy.models.temporal.rtdbn — INFO — Overriding class: Model -> RTDBN.
+2026-09-06 14:06:40,996 - learnergy.models.temporal.rtdbn — INFO — Class overrided.
+2026-09-06 14:06:40,998 - learnergy.models.temporal.rtdbn — DEBUG — Number of layers: 1.
+2026-09-06 14:07:28,985 - learnergy.models.temporal.rtdbn — INFO — Overriding class: Model -> RTDBN.
+2026-09-06 14:07:28,991 - learnergy.core.model — DEBUG — Device: cpu.
+2026-09-06 14:07:29,004 - learnergy.models.temporal.rt_variance_gaussian_rbm — INFO — Overriding class: RTRBM -> RTVarianceGaussianRBM.
+2026-09-06 14:07:29,009 - learnergy.models.temporal.rtrbm — INFO — Overriding class: RBM -> RTRBM.
+2026-09-06 14:07:29,022 - learnergy.models.bernoulli.rbm — INFO — Overriding class: Model -> RBM.
+2026-09-06 14:07:29,037 - learnergy.core.model — DEBUG — Device: cpu.
+2026-09-06 14:07:29,056 - learnergy.models.bernoulli.rbm — INFO — Class overrided.
+2026-09-06 14:07:29,058 - learnergy.models.bernoulli.rbm — DEBUG — Size: (80, 64) | Learning: CD-1 | Hyperparameters: lr = 0.001, momentum = 0.0, decay = 0.0, T = 1.0.
+2026-09-06 14:07:29,061 - learnergy.models.temporal.rtrbm — INFO — Class overrided.
+2026-09-06 14:07:29,066 - learnergy.models.temporal.rt_variance_gaussian_rbm — INFO — Class overrided.
+2026-09-06 14:07:29,069 - learnergy.models.temporal.rtdbn — INFO — Class overrided.
+2026-09-06 14:07:29,072 - learnergy.models.temporal.rtdbn — DEBUG — Number of layers: 1.

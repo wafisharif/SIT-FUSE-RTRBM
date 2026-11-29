@@ -1,0 +1,16 @@
+{
+ "model": "canon",
+ "seed": 8,
+ "n_train": 25706,
+ "n_val": 5256,
+ "n_test": 5134,
+ "warm": 30,
+ "lr": 0.3,
+ "wpm": 0.01,
+ "train_mse_final": 192.01344299316406,
+ "val_mse_final": 251.83335876464844,
+ "sigma_mean": 1.0,
+ "test_mse": 343.9071960449219,
+ "r2_median": 0.35236746072769165,
+ "r2_neg": 4
+}

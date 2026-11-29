@@ -1,0 +1,16 @@
+{
+ "model": "w0",
+ "seed": 14,
+ "n_train": 14336,
+ "n_val": 2880,
+ "n_test": 2880,
+ "warm": 30,
+ "lr": 0.1,
+ "wpm": 1.0,
+ "train_mse_final": 774.6484375,
+ "val_mse_final": 2037.404541015625,
+ "sigma_mean": 1.0,
+ "test_mse": 1108.88818359375,
+ "r2_median": 0.28720250725746155,
+ "r2_neg": 19
+}

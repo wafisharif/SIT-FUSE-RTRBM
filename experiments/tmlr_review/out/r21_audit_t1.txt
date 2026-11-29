@@ -1,0 +1,9 @@
+(b) surrogate(exact neg) vs exact ML, max abs diff per param: ['2.22e-16', '2.22e-16', '2.22e-16', '1.39e-16', '4.44e-16']
+(c) mean sampled CD-1 grad vs exact CD-1 expectation (mean±; MC err ~ 1/sqrt(N)):
+   W   max|diff|=0.0037   max|grad|=1.4064
+   a   max|diff|=0.0061   max|grad|=1.8026
+   b   max|diff|=0.0009   max|grad|=0.5016
+   W'  max|diff|=0.0008   max|grad|=0.2920
+   h0  max|diff|=0.0011   max|grad|=0.4132
+   cosine(sampled-mean, exact CD-1): ['1.0000', '1.0000', '1.0000', '1.0000', '1.0000']
+   cosine(CD-1 exact, ML exact): ['0.999', '0.999', '0.999', '0.999', '1.000']

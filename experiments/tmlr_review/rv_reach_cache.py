@@ -90,9 +90,18 @@ def nested():
     return J
 
 
+def fv():
+    """PREREGISTRATION_20: fixed-variance (sigma frozen at 1 for all 30 epochs) canonical and W'=0 reach runs, runs/reach/{canon,w0}_s{s}_fv -> cache names fv, fv_w0."""
+    J = []
+    for s in SEEDS:
+        for dn, nm in (("canon_s%d_fv", "fv"), ("w0_s%d_fv", "fv_w0")):
+            J.append((nm, nm, "rbm", f"{NEWR}/{dn % s}", s))
+    return J
+
+
 if __name__ == "__main__":
     man = sys.argv[1]; budget = float(sys.argv[2]) if len(sys.argv) > 2 else 150; t0 = time.time(); n = 0
-    J = {"models": models, "nested": nested}[man]()
+    J = {"models": models, "nested": nested, "fv": fv}[man]()
     for name, _, kind, path, s in J:
         if time.time() - t0 > budget: print("TIME_BUDGET_REACHED"); break
         res = json.load(open(f"{path}/result.json")) if os.path.exists(f"{path}/result.json") else None

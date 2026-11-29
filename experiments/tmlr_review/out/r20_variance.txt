@@ -1,0 +1,129 @@
+==============================================================================================================
+REACH (seeds 1-10)
+  [gate] canon / W'=0 probe means equal the paper's Table 2; fv / fv_w0 probe means equal their stored result.json values
+  probe R^2, mean over splits:
+    learned var., W' x0.01   phase 0.786  reach_trend 0.365  speed 0.790
+    learned var., W'=0       phase 0.779  reach_trend 0.376  speed 0.825
+    fixed var., W' x0.01     phase 0.751  reach_trend 0.411  speed 0.915
+    fixed var., W'=0         phase 0.743  reach_trend 0.399  speed 0.909
+  V1 learned - fixed variance, with recurrence (canon - fv) (episode-cluster, Holm over 3 probes)
+      phase       +0.036 CI[+0.016,+0.054] p=0.0003 Holm=0.0006
+      reach_trend -0.046 CI[-0.093,-0.002] p=0.0419 Holm=0.0419
+      speed       -0.125 CI[-0.173,-0.095] p=0.0001 Holm=0.0003
+  V0 learned - fixed variance, without recurrence (w0 - fv_w0) (episode-cluster, Holm over 3 probes)
+      phase       +0.036 CI[+0.008,+0.061] p=0.0123 Holm=0.0246
+      reach_trend -0.023 CI[-0.063,+0.018] p=0.2767 Holm=0.2767
+      speed       -0.085 CI[-0.110,-0.067] p=0.0001 Holm=0.0003
+  R1 recurrence under fixed variance (fv - fv_w0) (episode-cluster, Holm over 3 probes)
+      phase       +0.008 CI[-0.000,+0.017] p=0.0615 Holm=0.123
+      reach_trend +0.012 CI[-0.011,+0.037] p=0.2985 Holm=0.2985
+      speed       +0.006 CI[+0.000,+0.014] p=0.0387 Holm=0.1161
+  R0 recurrence under learned variance (canon - w0), reference (episode-cluster, Holm over 3 probes)
+      phase       +0.008 CI[-0.005,+0.021] p=0.2415 Holm=0.483
+      reach_trend -0.011 CI[-0.036,+0.013] p=0.3743 Holm=0.483
+      speed       -0.034 CI[-0.065,-0.008] p=0.0103 Holm=0.0309
+  interaction (canon - fv) - (w0 - fv_w0), descriptive (episode-cluster)
+      phase       -0.000 CI[-0.016,+0.016] p=0.9413
+      reach_trend -0.022 CI[-0.057,+0.007] p=0.1227
+      speed       -0.040 CI[-0.074,-0.013] p=0.0023
+  split-level means (SD over splits):
+    test MSE         learned var., W' x0.01 539.459 (26.772) | learned var., W'=0 538.240 (31.226) | fixed var., W' x0.01 723.754 (18.891) | fixed var., W'=0 729.994 (14.929)
+      test MSE       canon  - fv     -184.2953 CI[-195.5763,-173.0397]
+      test MSE       w0     - fv_w0  -191.7540 CI[-207.6730,-176.4448]
+      test MSE       fv     - fv_w0  -6.2399 CI[-11.3577,-0.3385]
+      test MSE       canon  - w0     +1.2188 CI[-14.3598,+19.3094]
+      test MSE       interaction    +7.4587 CI[-5.8176,+21.9515]
+    median R^2       learned var., W' x0.01 0.608 (0.012) | learned var., W'=0 0.615 (0.018) | fixed var., W' x0.01 0.423 (0.026) | fixed var., W'=0 0.415 (0.024)
+      median R^2     canon  - fv     +0.1854 CI[+0.1712,+0.2025]
+      median R^2     w0     - fv_w0  +0.1999 CI[+0.1866,+0.2122]
+      median R^2     fv     - fv_w0  +0.0083 CI[+0.0007,+0.0176]
+      median R^2     canon  - w0     -0.0062 CI[-0.0167,+0.0048]
+      median R^2     interaction    -0.0145 CI[-0.0278,-0.0009]
+    test silhouette  learned var., W' x0.01 0.170 (0.018) | learned var., W'=0 0.174 (0.018) | fixed var., W' x0.01 0.218 (0.019) | fixed var., W'=0 0.213 (0.028)
+      test silhouette canon  - fv     -0.0478 CI[-0.0607,-0.0335]
+      test silhouette w0     - fv_w0  -0.0391 CI[-0.0486,-0.0293]
+      test silhouette fv     - fv_w0  +0.0051 CI[-0.0088,+0.0217]
+      test silhouette canon  - w0     -0.0036 CI[-0.0137,+0.0070]
+      test silhouette interaction    -0.0087 CI[-0.0267,+0.0084]
+==============================================================================================================
+GAIT COHORT 1 (splits 11-20)
+  [gate] stored canon / W'=0 split accuracies equal r19_gait.json (paper Table 5)
+  split-level accuracy, mean (SD over splits):
+    learned var., W' x0.01   linear 0.496 (0.035)   RF 0.542 (0.025)
+    learned var., W'=0       linear 0.470 (0.040)   RF 0.515 (0.033)
+    fixed var., W' x0.01     linear 0.532 (0.055)   RF 0.508 (0.039)
+    fixed var., W'=0         linear 0.518 (0.052)   RF 0.514 (0.036)
+  V1 learned - fixed variance, with recurrence (canon - fv) (subject level, Holm over 2 probes)
+      lin -0.037 CI[-0.069,-0.007] perm p=0.02546 Holm=0.02546  (positive in 42% of 48 subjects)
+      rf  +0.039 CI[+0.018,+0.060] perm p=0.00067 Holm=0.00134  (positive in 73% of 48 subjects)
+  V0 learned - fixed variance, without recurrence (w0 - fv_w0) (subject level, Holm over 2 probes)
+      lin -0.050 CI[-0.082,-0.019] perm p=0.00322 Holm=0.00644  (positive in 29% of 48 subjects)
+      rf  +0.008 CI[-0.016,+0.032] perm p=0.5287 Holm=0.5287  (positive in 52% of 48 subjects)
+  R1 recurrence under fixed variance (fv - fv_w0) (subject level, Holm over 2 probes)
+      lin +0.022 CI[-0.005,+0.050] perm p=0.1251 Holm=0.2501  (positive in 58% of 48 subjects)
+      rf  -0.005 CI[-0.020,+0.011] perm p=0.5317 Holm=0.5317  (positive in 42% of 48 subjects)
+  R0 recurrence under learned variance (canon - w0), reference (subject level, Holm over 2 probes)
+      lin +0.035 CI[+0.012,+0.058] perm p=0.0051 Holm=0.0102  (positive in 67% of 48 subjects)
+      rf  +0.025 CI[+0.006,+0.044] perm p=0.01404 Holm=0.01404  (positive in 60% of 48 subjects)
+  interaction (canon - fv) - (w0 - fv_w0), descriptive (subject level)
+      lin +0.013 CI[-0.020,+0.045] perm p=0.4584
+      rf  +0.031 CI[+0.004,+0.056] perm p=0.02727
+  descriptive: fixed-variance models minus each learned baseline (subject level, Holm over 4 per probe)
+      fixed var., W' x0.01     lin pca_frame +0.040 (Holm 0.0631) | pca_win +0.069 (Holm 0.00396) | mlp_ae +0.038 (Holm 0.0631) | gru_ae +0.044 (Holm 0.0616)
+      fixed var., W' x0.01     rf  pca_frame +0.056 (Holm 0.00056) | pca_win +0.001 (Holm 0.969) | mlp_ae +0.039 (Holm 0.0299) | gru_ae +0.040 (Holm 0.0325)
+      fixed var., W'=0         lin pca_frame +0.017 (Holm 0.615) | pca_win +0.047 (Holm 0.0757) | mlp_ae +0.016 (Holm 0.615) | gru_ae +0.022 (Holm 0.615)
+      fixed var., W'=0         rf  pca_frame +0.061 (Holm 0.0002) | pca_win +0.006 (Holm 0.682) | mlp_ae +0.045 (Holm 0.0212) | gru_ae +0.045 (Holm 0.0212)
+  split-level means (SD over splits):
+    test MSE         learned var., W' x0.01 1589.122 (1371.117) | learned var., W'=0 1577.950 (1357.920) | fixed var., W' x0.01 1863.411 (1449.969) | fixed var., W'=0 1882.823 (1481.599)
+      test MSE       canon  - fv     -274.2887 CI[-324.1578,-230.7004]
+      test MSE       w0     - fv_w0  -304.8727 CI[-386.3305,-238.1712]
+      test MSE       fv     - fv_w0  -19.4123 CI[-45.1833,+1.7769]
+      test MSE       canon  - w0     +11.1717 CI[-5.8366,+31.7099]
+      test MSE       interaction    +30.5840 CI[+1.9078,+69.7705]
+    median R^2       learned var., W' x0.01 0.421 (0.032) | learned var., W'=0 0.431 (0.028) | fixed var., W' x0.01 0.288 (0.055) | fixed var., W'=0 0.280 (0.062)
+      median R^2     canon  - fv     +0.1326 CI[+0.0990,+0.1633]
+      median R^2     w0     - fv_w0  +0.1507 CI[+0.1184,+0.1806]
+      median R^2     fv     - fv_w0  +0.0083 CI[-0.0131,+0.0281]
+      median R^2     canon  - w0     -0.0099 CI[-0.0250,+0.0048]
+      median R^2     interaction    -0.0182 CI[-0.0422,+0.0091]
+==============================================================================================================
+GAIT COHORT 2 (splits 1-10)
+  [gate] stored canon / W'=0 split accuracies equal r19_gait.json (paper Table 5)
+  split-level accuracy, mean (SD over splits):
+    learned var., W' x0.01   linear 0.554 (0.085)   RF 0.602 (0.090)
+    learned var., W'=0       linear 0.518 (0.066)   RF 0.591 (0.115)
+    fixed var., W' x0.01     linear 0.520 (0.050)   RF 0.461 (0.063)
+    fixed var., W'=0         linear 0.501 (0.070)   RF 0.492 (0.062)
+  V1 learned - fixed variance, with recurrence (canon - fv) (subject level, Holm over 2 probes)
+      lin +0.037 CI[-0.012,+0.085] perm p=0.1937 Holm=0.1937  (positive in 64% of 11 subjects)
+      rf  +0.129 CI[+0.078,+0.185] perm p=0.00092 Holm=0.00184  (positive in 100% of 11 subjects)
+  V0 learned - fixed variance, without recurrence (w0 - fv_w0) (subject level, Holm over 2 probes)
+      lin +0.013 CI[-0.055,+0.080] perm p=0.711 Holm=0.711  (positive in 64% of 11 subjects)
+      rf  +0.089 CI[+0.031,+0.141] perm p=0.01664 Holm=0.03328  (positive in 82% of 11 subjects)
+  R1 recurrence under fixed variance (fv - fv_w0) (subject level, Holm over 2 probes)
+      lin +0.011 CI[-0.044,+0.075] perm p=0.7197 Holm=0.7197  (positive in 55% of 11 subjects)
+      rf  -0.039 CI[-0.093,+0.011] perm p=0.1918 Holm=0.3837  (positive in 45% of 11 subjects)
+  R0 recurrence under learned variance (canon - w0), reference (subject level, Holm over 2 probes)
+      lin +0.035 CI[-0.022,+0.099] perm p=0.3368 Holm=0.6735  (positive in 64% of 11 subjects)
+      rf  +0.001 CI[-0.028,+0.025] perm p=0.9538 Holm=0.9538  (positive in 64% of 11 subjects)
+  interaction (canon - fv) - (w0 - fv_w0), descriptive (subject level)
+      lin +0.023 CI[-0.065,+0.121] perm p=0.6634
+      rf  +0.040 CI[-0.017,+0.102] perm p=0.2443
+  descriptive: fixed-variance models minus each learned baseline (subject level, Holm over 4 per probe)
+      fixed var., W' x0.01     lin pca_frame +0.094 (Holm 0.00368) | pca_win +0.073 (Holm 0.00368) | mlp_ae +0.083 (Holm 0.00884) | gru_ae +0.028 (Holm 0.318)
+      fixed var., W' x0.01     rf  pca_frame +0.059 (Holm 0.227) | pca_win -0.095 (Holm 0.0074) | mlp_ae -0.024 (Holm 0.968) | gru_ae -0.010 (Holm 0.968)
+      fixed var., W'=0         lin pca_frame +0.082 (Holm 0.0764) | pca_win +0.062 (Holm 0.0909) | mlp_ae +0.071 (Holm 0.0909) | gru_ae +0.017 (Holm 0.641)
+      fixed var., W'=0         rf  pca_frame +0.098 (Holm 0.012) | pca_win -0.055 (Holm 0.0837) | mlp_ae +0.016 (Holm 0.62) | gru_ae +0.029 (Holm 0.62)
+  split-level means (SD over splits):
+    test MSE         learned var., W' x0.01 117.360 (22.213) | learned var., W'=0 117.777 (22.050) | fixed var., W' x0.01 249.879 (51.632) | fixed var., W'=0 297.538 (64.162)
+      test MSE       canon  - fv     -132.5185 CI[-152.0198,-114.3438]
+      test MSE       w0     - fv_w0  -179.7614 CI[-205.6546,-155.2967]
+      test MSE       fv     - fv_w0  -47.6593 CI[-60.8986,-36.6154]
+      test MSE       canon  - w0     -0.4164 CI[-4.4424,+3.3352]
+      test MSE       interaction    +47.2429 CI[+35.8001,+61.3558]
+    median R^2       learned var., W' x0.01 0.765 (0.045) | learned var., W'=0 0.760 (0.048) | fixed var., W' x0.01 0.520 (0.092) | fixed var., W'=0 0.469 (0.099)
+      median R^2     canon  - fv     +0.2444 CI[+0.2145,+0.2760]
+      median R^2     w0     - fv_w0  +0.2913 CI[+0.2542,+0.3323]
+      median R^2     fv     - fv_w0  +0.0517 CI[+0.0373,+0.0665]
+      median R^2     canon  - w0     +0.0048 CI[-0.0077,+0.0190]
+      median R^2     interaction    -0.0469 CI[-0.0691,-0.0232]

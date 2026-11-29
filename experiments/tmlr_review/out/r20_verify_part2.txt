@@ -1,0 +1,3 @@
+(2) probes refit for all 40 gait runs: done
+
+20 checks; ALL PASSED

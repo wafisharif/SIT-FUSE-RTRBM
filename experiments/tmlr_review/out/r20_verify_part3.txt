@@ -1,0 +1,3 @@
+(3) gait contrasts: done
+
+96 checks; ALL PASSED

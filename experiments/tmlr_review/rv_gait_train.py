@@ -13,7 +13,7 @@ import baselines_lib as BL
 
 MODEL = os.environ["MODEL"]; SEED = int(os.environ["SEED"]); BUDGET = int(os.environ.get("TIME_BUDGET_S", "100")); SUF = os.environ.get("OUTSUF", "")
 DATASET = os.environ.get("DATASET", "imu_full"); DDIR = f"data/{DATASET}"; IROOT = "experiments/tmlr_review/runs/" + ("c1" if DATASET == "imu_full" else "c2")
-T, NH, TOTAL, WARM, BS = 30, 64, 30, 15, 32; NV = int(json.load(open(f"{DDIR}/metadata.json"))["sessions"][next(iter(json.load(open(f"{DDIR}/metadata.json"))["sessions"]))]["n_channels"])
+T, NH, TOTAL, WARM, BS = 30, 64, 30, int(os.environ.get("WARM", "15")), 32; NV = int(json.load(open(f"{DDIR}/metadata.json"))["sessions"][next(iter(json.load(open(f"{DDIR}/metadata.json"))["sessions"]))]["n_channels"])
 RBM = {"canon": dict(lr=1.0, wpm=0.01), "w0": dict(lr=1.0, wpm=1.0, zero=True), "canon_wp1": dict(lr=1.0, wpm=1.0), "canon_wp01": dict(lr=1.0, wpm=0.1)}
 OUT = f"{IROOT}/{MODEL}_s{SEED}{SUF}"; os.makedirs(OUT, exist_ok=True); RES = f"{OUT}/result.json"
 if os.path.exists(RES): print("ALREADY_DONE", MODEL, SEED); sys.exit(0)
@@ -49,7 +49,7 @@ def dset(w):
     d = SFTemporalDataset(); d.data_full, d.targets_full, d.seq_len, d.transform = np.ascontiguousarray(w), np.zeros(len(w)), T, None; return d
 
 
-r = {"model": MODEL, "seed": SEED, "n_train": len(trw), "n_val": len(vaw), "n_test": len(tew)}
+r = {"model": MODEL, "seed": SEED, "n_train": len(trw), "n_val": len(vaw), "n_test": len(tew), "warm": WARM}
 st = time.time()
 if MODEL in RBM:
     cfg = dict(RBM[MODEL]); cfg["lr"] = float(os.environ.get("LR_OVERRIDE", cfg["lr"])); r["lr"] = cfg["lr"]; r["wpm"] = cfg["wpm"]
@@ -63,6 +63,7 @@ if MODEL in RBM:
             if any(p is m.W_prime for p in g["params"]): g["lr"] = cfg["lr"] * cfg["wpm"]
         h = {"epoch": 0, "train": [], "val": [], "sig": []}
     for ep in range(h["epoch"], TOTAL):
+        if os.environ.get("EPOCH_SEED") == "1": torch.manual_seed(SEED * 1000 + ep)  # gate runs only (PREREGISTRATION_20 amendment): makes each epoch's random draws independent of where a run was resumed; off by default
         m.sigma.requires_grad_(ep >= WARM)
         if cfg.get("zero"): m.W_prime.requires_grad_(False)
         try: m.fit(trd, batch_size=BS, epochs=1)

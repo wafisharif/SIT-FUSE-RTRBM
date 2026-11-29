@@ -76,7 +76,7 @@ etv=embed(np.ascontiguousarray(tvw[:,:,KEEP])); ete=embed(np.ascontiguousarray(t
 km=KMeans(10,n_init=20,random_state=SEED).fit(etv); a=km.labels_
 def ent(l): c=np.bincount(l,minlength=10)/len(l); return float(sp_entropy(c[c>0])/np.log(10))
 r={"model":MODEL,"seed":SEED,"cfg":{k:(v if not isinstance(v,type) else v.__name__) for k,v in cfg.items() if k!="kw"}}
-r["train_mse_final"]=h["train"][-1]; r["val_mse_final"]=h["val"][-1]; r["sigma_mean"]=h["sig"][-1]
+r["train_mse_final"]=h["train"][-1]; r["val_mse_final"]=h["val"][-1]; r["sigma_mean"]=h["sig"][-1]; r["warm"]=WARM
 r["tv_sil"]=float(silhouette_score(etv,a,sample_size=5000,random_state=SEED)); r["tv_ent"]=ent(a); r["tv_min_cluster"]=int(np.bincount(a).min()); r["tv_max_cluster"]=int(np.bincount(a).max())
 ta=km.predict(ete); r["te_sil"]=float(silhouette_score(ete,ta,sample_size=5000,random_state=SEED)); r["te_ent"]=ent(ta)
 pc=PCA(2).fit(etv).explained_variance_ratio_; r["pc1"]=float(pc[0]); r["pc2"]=float(pc[1])

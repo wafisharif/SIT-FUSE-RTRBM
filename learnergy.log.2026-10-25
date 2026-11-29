@@ -1,0 +1,2 @@
+2026-10-26 06:43:52,353 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — Overriding class: RTRBM -> RTVarianceGaussianRBM.
+2026-10-26 06:43:56,177 - sit_fuse_rtrbm.temporal.rt_variance_gaussian_rbm — INFO — Class overrided.
