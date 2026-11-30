@@ -1,6 +1,0 @@
-test_mse         warmup 533.481±26.077  no-warmup 716.045±36.295  diff +182.564 p=0.0000 dz=+17.19
-r2_median        warmup 0.610±0.012  no-warmup 0.627±0.024  diff +0.017 p=0.3229 dz=+0.50
-tv_sil           warmup 0.153±0.010  no-warmup 0.179±0.013  diff +0.027 p=0.0306 dz=+1.46
-sigma_mean       warmup 0.578±0.010  no-warmup 0.641±0.008  diff +0.063 p=0.0003 dz=+5.18
-train_mse_final  warmup 508.171±9.132  no-warmup 667.281±4.175  diff +159.110 p=0.0000 dz=+14.25
-r2_neg [9, 13, 13, 11, 10]

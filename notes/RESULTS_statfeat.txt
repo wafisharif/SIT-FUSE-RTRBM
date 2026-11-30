@@ -1,4 +1,0 @@
-cohort 1 lin: stats 0.730 (sd 0.050) | RTRBM 0.514 | diff +0.216 CI[+0.174,+0.258] p=5.33e-06 Holm=2.13e-05
-cohort 1 rf : stats 0.649 (sd 0.050) | RTRBM 0.577 | diff +0.072 CI[+0.048,+0.094] p=0.000242 Holm=0.000726
-cohort 2 lin: stats 0.567 (sd 0.080) | RTRBM 0.529 | diff +0.038 CI[-0.008,+0.078] p=0.139 Holm=0.278
-cohort 2 rf : stats 0.649 (sd 0.070) | RTRBM 0.610 | diff +0.039 CI[-0.009,+0.087] p=0.163 Holm=0.278
