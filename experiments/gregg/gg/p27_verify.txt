@@ -1,0 +1,10 @@
+PASS  V1 C7/S0 reproduces eval_SEG7_own_harmonic_f*.json  max |diff| 0.00000 points; frame counts identical
+PASS  V1 J12/S0 reproduces eval_harmonic_f*.json  max |diff| 0.00124 points; frame counts identical
+PASS  V2 per-frame errors reproduce JSON overall means  570 estimator-participant pairs, max |diff| 1.92e-08
+PASS  V3 new models: channels, 30 epochs, same windows, W'=0 for w0, no divergence  
+      S1: noise 0.500/0.5  drift 0.0190/0.02  offset 2.02/2.0
+      S2: noise 1.000/1.0  drift 0.0483/0.05  offset 5.05/5.0
+      S3: noise 1.999/2.0  drift 0.0966/0.1  offset 10.10/10.0
+PASS  V4 corruption: S0 untouched and S1-S3 SDs within 10 % of the specification  {"S0": true, "S1": true, "S2": true, "S3": true}
+PASS  V5 stride index agrees with the frame-count method  mean share within 0.04: 1.000; median r 1.000
+PASS  V6 all registered statistics recomputed independently  

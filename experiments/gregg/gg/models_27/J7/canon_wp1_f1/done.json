@@ -1,0 +1,9 @@
+{
+ "model": "canon_wp1",
+ "fold": 1,
+ "level": "J7",
+ "n_windows": 6362,
+ "train_mse_final": 32.3643684387207,
+ "sigma_mean": 0.39973416924476624,
+ "wprime_absmax": 2.822434186935425
+}

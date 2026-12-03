@@ -1,0 +1,9 @@
+{
+ "model": "w0",
+ "fold": 1,
+ "level": "C1",
+ "n_windows": 6357,
+ "train_mse_final": 31.17825698852539,
+ "sigma_mean": 0.9697222113609314,
+ "wprime_absmax": 0.0
+}
