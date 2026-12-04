@@ -1,0 +1,3 @@
+PASS  K-V1 identical scored frames to base.json (AO-hip and PP-vel)  []
+PASS  K-V2 streaming equals batch (longest AB15 trial)  max |diff| 3.55e-15 rad over 8636 frames
+PASS  K-V3 features [z, diff z] with stored statistics; one rotation pair  pairs [[0.09524399948991834, 0.8250110830226729]]

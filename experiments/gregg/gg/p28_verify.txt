@@ -1,0 +1,5 @@
+PASS  V-V1 C1v windows at batch 27 positions, second column = diff  
+PASS  V-V1 J1v windows at batch 27 positions, second column = diff  
+PASS  V-V2 C1v/J1v models: 2 visible, 30 epochs, batch 27 window count, W'=0 for w0, no divergence  
+PASS  V-V3 per-frame errors reproduce JSON  max |diff| 5.91e-09
+PASS  S all Part K and V statistics recomputed independently  
