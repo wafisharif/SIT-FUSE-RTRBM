@@ -1,0 +1,7 @@
+PASS  V1 windows and lags (G12)  
+PASS  V1 windows and lags (SEG7)  
+PASS  V6 interrupted at epoch 5 and resumed = uninterrupted run (J2/DE f1)  max |param diff| 0.0e+00
+PASS  V2 X and X-w0 reproduce batches 24/27/28  max |diff| 0.00000; frame counts identical
+PASS  V3 controls: epochs, learning rate, visible units, W'=0, no divergence  
+PASS  V4 per-frame files reproduce JSON  max |diff| 1.46e-08
+PASS  V5 F1-F5 recomputed independently  

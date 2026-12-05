@@ -1,0 +1,54 @@
+{
+ "set": "P1v",
+ "model": "canon_wp1",
+ "config": "base",
+ "recipe": {
+  "lr": 0.3,
+  "sigma_from": 15,
+  "epochs": 30
+ },
+ "n_train": 2400,
+ "n_val": 1200,
+ "val_zero_baseline": 76.93917501491305,
+ "hist": [
+  {
+   "epoch": 5,
+   "train_mse": 65.7415542602539,
+   "val_mse": 82.57479858398438,
+   "val_explained": -0.07324777745509992
+  },
+  {
+   "epoch": 10,
+   "train_mse": 64.41378021240234,
+   "val_mse": 81.62944030761719,
+   "val_explained": -0.06096069124467518
+  },
+  {
+   "epoch": 15,
+   "train_mse": 63.867042541503906,
+   "val_mse": 77.70208740234375,
+   "val_explained": -0.009915785908580776
+  },
+  {
+   "epoch": 20,
+   "train_mse": 62.539695739746094,
+   "val_mse": 79.37300109863281,
+   "val_explained": -0.03163311906123267
+  },
+  {
+   "epoch": 25,
+   "train_mse": 60.93947982788086,
+   "val_mse": 75.81266021728516,
+   "val_explained": 0.014641628239574156
+  },
+  {
+   "epoch": 30,
+   "train_mse": 18.025182723999023,
+   "val_mse": 20.960756301879883,
+   "val_explained": 0.7275671815064682
+  }
+ ],
+ "final_val_explained": 0.7275671815064682,
+ "wprime_absmax": 1.05448317527771,
+ "seconds": 66
+}

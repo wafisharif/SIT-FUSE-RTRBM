@@ -1,0 +1,11 @@
+{
+ "level": "J2",
+ "ctrl": "DE",
+ "fold": 3,
+ "n_windows": 6307,
+ "train_mse_final": 30.15526580810547,
+ "zero_baseline": 180.00000000159824,
+ "explained": 0.8324707455120127,
+ "sigma_mean": 0.4150097370147705,
+ "wprime_absmax": 0.0
+}

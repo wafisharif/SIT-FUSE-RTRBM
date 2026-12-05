@@ -1,0 +1,54 @@
+{
+ "set": "P2",
+ "model": "w0",
+ "config": "base",
+ "recipe": {
+  "lr": 0.3,
+  "sigma_from": 15,
+  "epochs": 30
+ },
+ "n_train": 2400,
+ "n_val": 1200,
+ "val_zero_baseline": 72.5321141325358,
+ "hist": [
+  {
+   "epoch": 5,
+   "train_mse": 65.81098175048828,
+   "val_mse": 78.98381805419922,
+   "val_explained": -0.0889496190594199
+  },
+  {
+   "epoch": 10,
+   "train_mse": 62.62031936645508,
+   "val_mse": 80.6640853881836,
+   "val_explained": -0.11211545882681007
+  },
+  {
+   "epoch": 15,
+   "train_mse": 61.781795501708984,
+   "val_mse": 58.579010009765625,
+   "val_explained": 0.1923713969962888
+  },
+  {
+   "epoch": 20,
+   "train_mse": 56.434486389160156,
+   "val_mse": 66.935302734375,
+   "val_explained": 0.07716321887342081
+  },
+  {
+   "epoch": 25,
+   "train_mse": 52.66862487792969,
+   "val_mse": 62.77320861816406,
+   "val_explained": 0.13454599567495817
+  },
+  {
+   "epoch": 30,
+   "train_mse": 46.276084899902344,
+   "val_mse": 51.611778259277344,
+   "val_explained": 0.2884285964011932
+  }
+ ],
+ "final_val_explained": 0.2884285964011932,
+ "wprime_absmax": 0.0,
+ "seconds": 63
+}
