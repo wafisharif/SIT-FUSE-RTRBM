@@ -1,0 +1,9 @@
+PASS  V1 J12: lags exact for all spans, batch positions, DE-10 = batch 29 input (folds 1,3,5)  
+PASS  V1 C2: lags exact for all spans, batch positions, DE-10 = batch 29 input (folds 1,3,5)  
+PASS  V1 J12: lags exact for all spans, batch positions, DE-10 = batch 29 input (folds 1,3,5)  
+PASS  V2a C2: truncated recurrence with k = trial length equals model.forward (test trials <= 1500 frames)  79 trials, max |diff| 3.3e-07
+PASS  V2a J12: truncated recurrence with k = trial length equals model.forward (test trials <= 1500 frames)  79 trials, max |diff| 5.9e-06
+PASS  V2b X-kinf and DE-10 reproduce RESULTS_29 X and DE  max |diff| 0.00000; frame counts identical True
+PASS  V3 DE-L models: 30 epochs, lags, 3c visible, W'=0, no divergence  
+PASS  V4 per-frame files reproduce JSON  max |diff| 9.70e-09
+PASS  V5 T1-T4 recomputed independently  

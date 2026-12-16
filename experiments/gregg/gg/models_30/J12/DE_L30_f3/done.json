@@ -1,0 +1,10 @@
+{
+ "level": "J12",
+ "L": 30,
+ "fold": 3,
+ "n_windows": 6307,
+ "train_mse_final": 180.81234741210938,
+ "zero_baseline": 1080.0000000026337,
+ "explained": 0.8325811598040107,
+ "wprime_absmax": 0.0
+}

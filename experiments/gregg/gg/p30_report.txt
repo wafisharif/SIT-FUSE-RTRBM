@@ -1,0 +1,109 @@
+=== PREREGISTRATION_30: how much history does the encoder need? (Holm over 4) ===
+  T1: DE-0 - DE-10 at J12 (167 ms of history helps)           +0.531 [+0.304, +0.777]  p 0.0020  Holm 0.0078  10/10  SUPPORTED
+  T2: DE-0 - DE-10 at C2                                      +1.519 [+1.068, +2.046]  p 0.0020  Holm 0.0078  10/10  SUPPORTED
+  T3: X-k1 - X-kinf at J12 (the RTRBM's memory helps)         +0.726 [+0.434, +1.078]  p 0.0020  Holm 0.0078  10/10  SUPPORTED
+  T4: history gain, high minus low steadiness tertile, J12    -0.062 [-0.280, +0.187]  p 0.6270  Holm 0.6270  2/10  not supported
+
+  J12: mean error vs history length, delay-embedded encoder
+                     0 ms    50 ms   100 ms   167 ms   333 ms   500 ms  1000 ms
+  DE (explicit)      4.56     4.41     4.16     4.03     3.93     4.18     9.68
+    95 % CI of the gain over no history: 50 ms -0.02..+0.32, 100 ms +0.27..+0.58, 167 ms +0.30..+0.78, 333 ms +0.22..+1.11, 500 ms -0.17..+1.05, 1000 ms -10.36..-1.32
+    participants better than no history: 50 ms 7/10, 100 ms 10/10, 167 ms 10/10, 333 ms 9/10, 500 ms 4/10, 1000 ms 1/10
+  J12: mean error vs RTRBM memory (k frames, inf = unlimited)
+                      k=1      k=4      k=7     k=11     k=21     k=31     k=61    k=inf
+  RTRBM (cut to k)     4.78     4.14     4.08     4.06     4.05     4.05     4.05     4.05
+    95 % CI of the gain over k=1: k=4 +0.35..+0.98, k=7 +0.41..+1.05, k=11 +0.43..+1.08, k=21 +0.43..+1.08, k=31 +0.43..+1.08, k=61 +0.43..+1.08, k=inf +0.43..+1.08
+    best DE span 333 ms; 1000 ms minus best: +5.742 [+1.840, +11.280], worse in 10/10
+    saturation (shortest span with 90 % of the participant's largest gain): DE median 167 ms [50, 500]; RTRBM (finite k) median 117 ms [67, 350]
+  J12 DE curve by condition group
+                       LG       RA       RD       SA       SD       TR
+  DE-0               3.81     4.06     4.46     4.63     9.31     7.34
+  DE-3               3.72     3.91     4.19     5.05     8.93     7.39
+  DE-6               3.52     3.82     3.71     4.91     8.52     7.10
+  DE-10              3.25     3.95     3.54     4.70     7.76     6.75
+  DE-20              3.21     3.67     3.56     4.61     7.84     6.71
+  DE-30              3.48     3.74     3.86     4.62     9.23     7.12
+  DE-60              9.13     9.46     9.55     8.91    13.87    10.97
+  J12 DE curve by stride steadiness tertile
+                   steady      mid unsteady
+  DE-0               2.92     3.09     5.88
+  DE-3               2.69     2.88     5.80
+  DE-6               2.47     2.70     5.49
+  DE-10              2.33     2.58     5.36
+  DE-20              2.20     2.50     5.37
+  DE-30              2.40     2.73     5.82
+  DE-60              8.22     8.54    11.31
+  J12 RTRBM curve by condition group
+                       LG       RA       RD       SA       SD       TR
+  X-k1               3.84     4.18     4.73     4.71    10.42     7.77
+  X-k4               3.40     4.09     3.74     4.49     7.52     6.46
+  X-k7               3.32     4.07     3.68     4.42     7.32     6.30
+  X-k11              3.30     4.06     3.65     4.39     7.27     6.20
+  X-k21              3.30     4.06     3.65     4.39     7.26     6.18
+  X-k31              3.29     4.06     3.65     4.39     7.26     6.18
+  X-k61              3.29     4.06     3.65     4.39     7.26     6.18
+  X-kinf             3.29     4.06     3.65     4.39     7.26     6.18
+  J12 RTRBM curve by stride steadiness tertile
+                   steady      mid unsteady
+  X-k1               3.04     3.23     6.28
+  X-k4               2.58     2.75     5.38
+  X-k7               2.52     2.70     5.30
+  X-k11              2.51     2.69     5.28
+  X-k21              2.51     2.68     5.27
+  X-k31              2.51     2.68     5.27
+  X-k61              2.51     2.68     5.27
+  X-kinf             2.51     2.68     5.27
+
+  C2: mean error vs history length, delay-embedded encoder
+                     0 ms    50 ms   100 ms   167 ms   333 ms   500 ms  1000 ms
+  DE (explicit)      6.09     6.26     5.38     4.57     4.28     4.25     5.29
+    95 % CI of the gain over no history: 50 ms -0.25..-0.09, 100 ms +0.02..+1.47, 167 ms +1.07..+2.05, 333 ms +1.08..+2.61, 500 ms +1.18..+2.60, 1000 ms -0.03..+1.84
+    participants better than no history: 50 ms 1/10, 100 ms 7/10, 167 ms 10/10, 333 ms 10/10, 500 ms 10/10, 1000 ms 6/10
+  C2: mean error vs RTRBM memory (k frames, inf = unlimited)
+                      k=1      k=4      k=7     k=11     k=21     k=31     k=61    k=inf
+  RTRBM (cut to k)     5.87     5.66     5.55     5.48     5.39     5.38     5.38     5.38
+    95 % CI of the gain over k=1: k=4 -0.12..+0.48, k=7 +0.10..+0.51, k=11 +0.17..+0.57, k=21 +0.26..+0.66, k=31 +0.26..+0.67, k=61 +0.26..+0.67, k=inf +0.26..+0.67
+    best DE span 500 ms; 1000 ms minus best: +1.033 [+0.624, +1.435], worse in 9/10
+    saturation (shortest span with 90 % of the participant's largest gain): DE median 333 ms [167, 333]; RTRBM (finite k) median 267 ms [67, 350]
+  C2 DE curve by condition group
+                       LG       RA       RD       SA       SD       TR
+  DE-0               4.85     5.64     5.92     9.08    10.81     8.40
+  DE-3               5.06     5.86     5.96     9.13    11.77     8.68
+  DE-6               4.19     5.05     5.32     8.58     7.91     7.38
+  DE-10              3.42     4.24     4.42     6.77     8.06     7.04
+  DE-20              3.70     3.68     4.38     5.57     7.57     6.03
+  DE-30              3.81     3.61     4.38     5.58     7.39     5.84
+  DE-60              5.04     5.17     5.05     5.32     7.50     7.04
+  C2 DE curve by stride steadiness tertile
+                   steady      mid unsteady
+  DE-0               4.52     4.86     7.45
+  DE-3               4.70     4.99     7.64
+  DE-6               3.85     4.15     6.70
+  DE-10              2.91     3.22     5.80
+  DE-20              2.57     2.87     5.59
+  DE-30              2.50     2.84     5.56
+  DE-60              3.52     3.81     6.92
+  C2 RTRBM curve by condition group
+                       LG       RA       RD       SA       SD       TR
+  X-k1               4.27     5.52     5.73     8.74    10.80     8.47
+  X-k4               3.97     5.19     5.69     9.06     9.31     8.32
+  X-k7               3.77     5.23     5.52     8.88     9.19     8.04
+  X-k11              3.72     5.24     5.38     8.88     9.07     7.90
+  X-k21              3.69     5.23     5.23     8.82     8.60     7.69
+  X-k31              3.68     5.23     5.23     8.83     8.48     7.70
+  X-k61              3.68     5.23     5.23     8.83     8.49     7.70
+  X-kinf             3.68     5.23     5.23     8.83     8.49     7.73
+  C2 RTRBM curve by stride steadiness tertile
+                   steady      mid unsteady
+  X-k1               4.32     4.64     7.23
+  X-k4               3.99     4.35     7.12
+  X-k7               3.95     4.31     6.84
+  X-k11              3.91     4.26     6.74
+  X-k21              3.85     4.18     6.64
+  X-k31              3.85     4.18     6.63
+  X-k61              3.85     4.18     6.63
+  X-kinf             3.85     4.18     6.63
+
+  reconstruction (fraction of training windows explained, mean over folds) per DE span:
+    J12: 0 ms 0.890, 50 ms 0.882, 100 ms 0.872, 167 ms 0.860, 333 ms 0.837, 500 ms 0.827, 1000 ms 0.815
+    C2: 0 ms 0.872, 50 ms 0.865, 100 ms 0.854, 167 ms 0.849, 333 ms 0.829, 500 ms 0.800, 1000 ms 0.748
