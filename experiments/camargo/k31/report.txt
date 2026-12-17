@@ -1,0 +1,36 @@
+=== PREREGISTRATION_31: Camargo confirmation subjects AB15-AB30 (13), Holm over 5 ===
+  K1: AO-hip - DE-10 overall                                  +2.683 [+2.048, +3.376]  p 0.00029  Holm 0.00145  13/13  SUPPORTED
+  K2: DE-0 - DE-10 overall (history helps)                    +0.847 [+0.611, +1.209]  p 0.00029  Holm 0.00145  13/13  SUPPORTED
+  K3: DE-0 - X overall (recurrent memory beats none)          +0.459 [+0.228, +0.835]  p 0.00029  Holm 0.00145  13/13  SUPPORTED
+  K4: X - DE-10 + 0.5 (DE-10 non-inferior to X, margin 0.5)   +0.888 [+0.755, +1.025]  p 0.00029  Holm 0.00145  13/13  SUPPORTED
+  K5: LIN - DE-10 overall                                     +0.427 [+0.163, +0.622]  p 0.00779  Holm 0.00779  12/13  SUPPORTED
+
+  mean error by group (% of cycle, right leg; RBM encoders averaged over 3 seeds)
+                              LG      RA      RD      SA      SD      TR     ALL
+  X (RTRBM)                 2.76    2.96    4.24    4.93    9.76    6.11    3.87
+  DE-0 (no history)         3.32    2.96    4.86    5.28   10.32    6.48    4.33
+  DE-10 (167 ms)            2.36    2.49    3.97    4.48   10.24    5.63    3.48
+  DE-20 (333 ms)            2.63    2.45    3.80    3.86   11.66    5.77    3.66
+  LIN (no encoder)          2.97    2.45    4.62    6.36    6.56    6.05    3.91
+  AO-hip                    4.00    2.60   12.42    5.07   21.33    8.62    6.16
+  PP-vel                    7.14    5.04   10.07    6.75   28.87   12.39    8.93
+  X batch 22 (ref)          2.85    2.89    4.18    4.62   10.33    6.08    3.90
+
+  (reported) DE-20 - DE-10 overall: +0.181 [-0.016, +0.339], DE-20 better in 3/13
+  (reported) X - DE-10 overall (no margin): +0.388 [+0.255, +0.525], DE-10 better in 13/13
+  seed spread (overall mean per seed): X 4.25, 3.71, 3.64; DE0 4.34, 4.24, 4.40; DE10 3.56, 3.47, 3.41; DE20 3.74, 3.71, 3.53
+
+  mean error by stride steadiness tertile (steady, mid, unsteady)
+    X     2.74  3.34  5.73
+    DE0   3.24  3.80  6.14
+    DE10  2.26  2.96  5.44
+    DE20  2.55  3.12  5.53
+    LIN   2.93  3.39  5.57
+    history gain DE-0 - DE-10 by tertile: +0.98, +0.84, +0.70  (unsteady minus steady -0.27, larger in 5/13)
+    memory gain DE-0 - X by tertile:      +0.49, +0.46, +0.41  (unsteady minus steady -0.09, larger in 5/13)
+
+  reconstruction (fraction of training windows explained, per seed):
+    X     0.845, 0.848, 0.847   |W'|max 3.95, 3.90, 4.64
+    DE0   0.880, 0.880, 0.880   |W'|max 0.00, 0.00, 0.00
+    DE10  0.824, 0.823, 0.823   |W'|max 0.00, 0.00, 0.00
+    DE20  0.776, 0.776, 0.776   |W'|max 0.00, 0.00, 0.00

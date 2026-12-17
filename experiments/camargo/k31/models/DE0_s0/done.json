@@ -1,0 +1,9 @@
+{
+ "enc": "DE0",
+ "seed": 0,
+ "n_windows": 14400,
+ "train_mse_final": 150.96014404296875,
+ "zero_baseline": 1260.0000000580517,
+ "explained": 0.8801903618761797,
+ "wprime_absmax": 0.0
+}

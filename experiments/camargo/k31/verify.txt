@@ -1,0 +1,5 @@
+PASS  V1 windows: shared positions, cap, exact delayed copies  14400 windows, max per subject-mode 400
+PASS  V2 models: 30 epochs, visible units, W' learned for X and zero for DE, no divergence  
+PASS  V3 every evaluation scores exactly the base.json frames  13 evaluation files; []
+PASS  V4 K1-K5 recomputed independently  
+PASS  V5 interrupted at epoch 8 and resumed = uninterrupted (DE0 seed 0)  max |param diff| 0.0e+00
